@@ -1,8 +1,4 @@
-# Personal job-hunt data - never commit
-profile.json
-scores.json
-applications.xlsx
-jds/
-out/
-*.docx
-*.pdf
+# Personal job-hunt data - tracked for workflow sync
+# profile.json and scores.json are structured for auto-population
+# applications.xlsx is cleared to 0 rows daily
+# jds/ contains job descriptions fetched daily
