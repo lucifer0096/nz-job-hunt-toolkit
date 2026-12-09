@@ -1102,6 +1102,7 @@ def _enrich_tracker(df: pd.DataFrame) -> pd.DataFrame:
     scores = _scores_by_url()
 
     extra_cols = [
+        "Date Posted", "Date Closing",
         "Posting Date", "End Date", "Job Type", "Company Size", "Company Size Rating",
         "Department", "Days Since Posted", "Days Until Close",
         "Match Skills", "Missing Skills", "Required Missing", "Eligibility",
@@ -1145,7 +1146,7 @@ def _enrich_tracker(df: pd.DataFrame) -> pd.DataFrame:
 
         # Posting Date
         posting_candidates = []
-        for v in (meta.get("Date Posted", ""), jd.get("date_posted", "")):
+        for v in (row.get("Date Posted", ""), meta.get("Date Posted", ""), jd.get("date_posted", ""), row.get("Posting Date", "")):
             if v in (None, ""):
                 continue
             try:
@@ -1158,11 +1159,12 @@ def _enrich_tracker(df: pd.DataFrame) -> pd.DataFrame:
             posting_candidates.append(v)
         posting = posting_candidates[0] if posting_candidates else ""
         out.at[idx, "Posting Date"] = _format_date(posting)
+        out.at[idx, "Date Posted"] = out.at[idx, "Posting Date"]
         out.at[idx, "Days Since Posted"] = _days_since(posting)
 
         # End Date
         end_candidates = []
-        for v in (meta.get("Date Closed", ""), jd.get("valid_through", ""), _extract_end_date(jd_text)):
+        for v in (row.get("Date Closing", ""), meta.get("Date Closed", ""), jd.get("valid_through", ""), _extract_end_date(jd_text), row.get("End Date", "")):
             if v in (None, ""):
                 continue
             try:
@@ -1175,6 +1177,7 @@ def _enrich_tracker(df: pd.DataFrame) -> pd.DataFrame:
             end_candidates.append(v)
         end = end_candidates[0] if end_candidates else ""
         out.at[idx, "End Date"] = _format_date(end) or ("" if not end else _str(end))
+        out.at[idx, "Date Closing"] = out.at[idx, "End Date"]
         out.at[idx, "Days Until Close"] = _days_until(end)
 
         # Company size
@@ -1281,14 +1284,14 @@ def render_tracker():
 
     full_display = [
         "Company", "Job Title", "Status", "Match Score", "ATS Score", "Recommended Fit",
-        "Date", "Posting Date", "End Date", "Days Since Posted", "Days Until Close",
+        "Date Posted", "Date Closing", "Date", "Days Since Posted", "Days Until Close",
         "Location", "Work Mode", "Job Type", "Source", "Department",
         "Company Size", "Company Size Rating", "Job URL", "Notes",
     ]
 
     slim_display = [
         "Company", "Job Title", "Match Score", "ATS Score", "Recommended Fit",
-        "Posting Date", "End Date", "Location", "Work Mode", "Job URL",
+        "Date Posted", "Date Closing", "Location", "Work Mode", "Job URL",
     ]
 
     column_config = {
@@ -1398,7 +1401,7 @@ def render_tracker():
         st.markdown("**Companies with matching roles + details**")
         company_table_cols = [
             "Company", "Job Title", "Match Score", "ATS Score", "Recommended Fit",
-            "Company Size", "Company Size Rating", "Posting Date", "End Date", "Job URL",
+            "Company Size", "Company Size Rating", "Date Posted", "Date Closing", "Job URL",
         ]
         _render_table(filtered, company_table_cols, 480, "nz-jobs-company-insights.csv", "Download Company insights (CSV)", "dl_company")
 
@@ -1452,8 +1455,8 @@ def render_tracker():
 
     with tab_dates:
         st.markdown("**Posting date + end date + closing**")
-        posting_series = pd.to_datetime(master.get("Posting Date", pd.Series(dtype="object")), errors="coerce").dropna()
-        end_series = pd.to_datetime(master.get("End Date", pd.Series(dtype="object")), errors="coerce").dropna()
+        posting_series = pd.to_datetime(master.get("Date Posted", pd.Series(dtype="object")), errors="coerce").dropna()
+        end_series = pd.to_datetime(master.get("Date Closing", pd.Series(dtype="object")), errors="coerce").dropna()
 
         d1, d2, d3, d4 = st.columns(4)
         d1.metric("Oldest posting", posting_series.min().strftime("%Y-%m-%d") if len(posting_series) else "n/a")
@@ -1483,14 +1486,14 @@ def render_tracker():
 
         date_cols = [
             "Company", "Job Title", "Match Score", "Recommended Fit",
-            "Posting Date", "End Date", "Days Since Posted", "Days Until Close",
+            "Date Posted", "Date Closing", "Days Since Posted", "Days Until Close",
             "Status", "Job URL",
         ]
         st.markdown("**Closing soon (end date within 14 days)**")
         if len(closing_soon):
             df_master = master.copy()
-            df_master["End Date"] = pd.to_datetime(df_master["End Date"], errors="coerce")
-            soon = df_master[df_master["End Date"].notna() & (df_master["End Date"] <= today + pd.Timedelta(days=14)) & (df_master["End Date"] >= today)]
+            df_master["Date Closing"] = pd.to_datetime(df_master["Date Closing"], errors="coerce")
+            soon = df_master[df_master["Date Closing"].notna() & (df_master["Date Closing"] <= today + pd.Timedelta(days=14)) & (df_master["Date Closing"] >= today)]
             _render_table(soon, date_cols, 400, "nz-jobs-closing-soon.csv", "Download Closing soon (CSV)", "dl_closing_soon")
         else:
             st.info("No roles with end dates in the next 14 days.")
