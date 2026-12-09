@@ -875,69 +875,10 @@ def main():
 
     render_header()
 
-
-    st.header("Job Market + Applications")
-    st.markdown("""
-    *Combined view of your tracked roles and the full job market.*
-    *Filters above apply to both sections.*
-    """)
-    
-    ## Your Tracked Roles
-    st.markdown(f"*{len(df_tracker)} tracked roles*")
-    if not df_tracker.empty:
-        for _, row in df_tracker.iterrows():
-            job_url = row["Job URL"]
-            score_entry = None
-            for k, v in scores.items():
-                if v.get("jd", "").endswith(job_url.split("/")[-1]) or v.get("jd") == job_url:
-                    score_entry = v
-                    break
-            if score_entry:
-                fit = score_entry.get("fit_score", row["Match Score"])
-                ats = score_entry.get("ats_score", row["ATS Score"])
-                band = score_entry.get("band", "possible")
-            else:
-                fit = row["Match Score"]
-                ats = row["ATS Score"]
-                band = "possible" if fit >= 60 else "skip"
-            st.markdown(f"**{row["Company"]}** — {row["Job Title"]}")
-            st.caption(f"Match: {row["Match Score"]} | ATS: {row["ATS Score"]} | **{("Apply" if fit >= 75 else ("Consider" if fit >= 60 else "Skip"))}**")
-            st.markdown(f"[Open role]({job_url})")
-    
-    st.divider()
-    
-    ## Available Jobs from All Boards
-    st.markdown(f"*{len(df_gold)} jobs from all boards*")
-    display_rows = []
-    for _, row in df_gold.iterrows():
-        job_key = row["Application Link"].split("/")[-1]
-        score_entry = scores.get(job_key)
-        r = row.copy()
-        if score_entry:
-            r["Match Score"] = score_entry.get("fit_score", row.get("Match Score", 0))
-            r["ATS Score"] = score_entry.get("ats_score", row.get("ATS Score", 0))
-            fit = score_entry.get("fit_score", row.get("Match Score", 0))
-            if fit >= 75: r["Recommended Fit"] = "Apply"
-            elif fit >= 60: r["Recommended Fit"] = "Consider"
-            else: r["Recommended Fit"] = "Skip"
-        else:
-            r["Match Score"] = 0
-            r["ATS Score"] = 0
-            r["Recommended Fit"] = "Skip"
-        display_rows.append(r)
-    df_market = pd.DataFrame(display_rows)
-    st.dataframe(
-        df_market[["Company", "Job Title", "Match Score", "ATS Score", "Recommended Fit", "Application Link"]],
-        hide_index=True,
-        height=400,
-        column_config={
-            "Application Link": st.column_config.LinkColumn("Open role", display_text="Apply"),
-            "Match Score": st.column_config.NumberColumn("Match Score", format="%.0f"),
-            "ATS Score": st.column_config.NumberColumn("ATS Score", format="%.0f"),
-        }
-    )
-    st.caption("Filter above to refine the market view. Tracked roles appear with personal scores.")
-    st.divider()
+    render_overview(filtered_df, file_updated_text)
+    render_explorer(filtered_df)
+    render_tracker()
+    render_footer()
 
 
 
