@@ -10,3 +10,6 @@ logs/
 data/raw/
 
 .streamlit/secrets.toml
+
+# Master CVs (private reference, not committed)
+Master CVs/
