@@ -33,6 +33,9 @@ except ImportError as exc:  # pragma: no cover
     ) from exc
 
 MASTER_SHEET = "Applications"
+FILTERED_SHEET = "Filtered"
+FIT_THRESHOLD = 60.0
+ATS_THRESHOLD = 70.0
 GROUPS = [
     ("Submitted", ["Submitted"], "2E7D32"),
     ("Needs User Input", ["Needs user input"], "E65100"),
@@ -128,6 +131,57 @@ def rebuild_workbook(wb, path) -> dict:
         ws.freeze_panes = "A2"
         ws.auto_filter.ref = f"A1:{get_column_letter(len(MASTER_COLUMNS))}{max(2, len(picked) + 1)}"
 
+    # ---------- Filtered sheet (master list + filtered view) ----------
+    # Master = Applications (all jobs); Filtered = next tab with only
+    # roles meeting match (fit >= FIT_THRESHOLD) and ATS >= ATS_THRESHOLD.
+    FIT_COL_IDX = 7   # Column H - Match Score (0-based index)
+    ATS_COL_IDX = 12  # Column M - ATS Score (0-based index)
+
+    def _num(v):
+        try:
+            return float(v) if v not in (None, "") else 0.0
+        except (TypeError, ValueError):
+            return 0.0
+
+    if FILTERED_SHEET in wb.sheetnames:
+        del wb[FILTERED_SHEET]
+    fs = wb.create_sheet(FILTERED_SHEET)
+    fs.sheet_properties.tabColor = "FF6600"
+    for i, h in enumerate(header, 1):
+        cell = fs.cell(1, i, h.value)
+        scell = src.cell(1, i, h.value)
+        cell.font = copy(scell.font)
+        cell.fill = copy(scell.fill)
+        cell.alignment = copy(scell.alignment)
+        cell.border = copy(scell.border)
+
+    def _fit(r):
+        return _num(r[FIT_COL_IDX].value if FIT_COL_IDX < len(r) else None)
+
+    def _ats(r):
+        return _num(r[ATS_COL_IDX].value if ATS_COL_IDX < len(r) else None)
+
+    filtered = [r for r in rows if _fit(r) >= FIT_THRESHOLD and _ats(r) >= ATS_THRESHOLD]
+    filtered.sort(key=_fit, reverse=True)
+    for ri, r in enumerate(filtered, 2):
+        for ci, c in enumerate(r, 1):
+            n = fs.cell(ri, ci, datekey(c.value) if ci == 1 else c.value)
+            if c.has_style:
+                n.font = c.font
+                n.alignment = c.alignment
+                n.number_format = c.number_format
+            tgt = c.hyperlink.target if c.hyperlink else None
+            if tgt and not any(ch.isspace() for ch in tgt):
+                n.hyperlink = tgt
+            elif ci == 5 and isinstance(c.value, str) and str(c.value).startswith("http") and not any(ch.isspace() for ch in str(c.value).strip()):
+                n.hyperlink = c.value
+                n.font = Font(color="0563C1", underline="single")
+    for k, w in widths.items():
+        fs.column_dimensions[k].width = w
+    fs.freeze_panes = "A2"
+    fs.auto_filter.ref = f"A1:{get_column_letter(len(MASTER_COLUMNS))}{max(2, len(filtered) + 1)}"
+
+    # Summary section
     s = wb["Summary"]
     s.sheet_properties.tabColor = "6A1B9A"
     s.cell(11, 1, "By sheet").font = Font(bold=True)
@@ -136,7 +190,7 @@ def rebuild_workbook(wb, path) -> dict:
         s.cell(i, 1, name)
         s.cell(i, 2, "=" + f)
 
-    order = ["Summary", MASTER_SHEET] + [g[0] for g in GROUPS]
+    order = ["Summary", MASTER_SHEET, FILTERED_SHEET] + [g[0] for g in GROUPS]
     wb._sheets = [wb[n] for n in order] + [x for x in wb._sheets if x.title not in order]
     wb.active = 0
     wb.save(path)
@@ -207,7 +261,7 @@ def add_row(workspace: str | Path, sheet: str, values: dict) -> bool:
         values.get("cover_file", ""),
         values.get("status", ""),
         values.get("notes", ""),
-        values.get("ats", ""),
+        values.get("ats", "") or values.get("fit", ""),  # ATS Score fallback to match score when no separate ATS provided
     ]
     ws.append(row)
     ws.freeze_panes = "A2"
@@ -222,13 +276,11 @@ def import_scores(workspace: str | Path, scores_path: str | Path, sheet: str = "
                   min_score: float = 0) -> None:
     data = json.loads(Path(scores_path).read_text(encoding="utf-8"))
     if isinstance(data, dict):
-        data = [data]
+        data = list(data.values())
     added = 0
     for item in data:
-        if float(item.get("fit_score", 0)) < min_score:
-            continue
-        if float(item.get("ats_score", 0)) < 70:
-            continue
+        # Master list: accept all scored roles.
+        # Filtered tab applies ATS >= 70 + match/fit thresholds automatically.
         if add_row(workspace, sheet, {
             "company": item.get("company", ""),
             "role": item.get("title", ""),
