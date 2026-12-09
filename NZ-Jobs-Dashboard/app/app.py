@@ -1104,12 +1104,36 @@ def _enrich_tracker(df: pd.DataFrame) -> pd.DataFrame:
         out.at[idx, "Department"] = _str(meta.get("Department", ""))
 
         # Posting Date
-        posting = meta.get("Date Posted", "") or jd.get("date_posted", "")
+        posting_candidates = []
+        for v in (meta.get("Date Posted", ""), jd.get("date_posted", "")):
+            if v in (None, ""):
+                continue
+            try:
+                if v != v:  # NaN / NaT
+                    continue
+            except Exception:
+                pass
+            if isinstance(v, str) and not v.strip():
+                continue
+            posting_candidates.append(v)
+        posting = posting_candidates[0] if posting_candidates else ""
         out.at[idx, "Posting Date"] = _format_date(posting)
         out.at[idx, "Days Since Posted"] = _days_since(posting)
 
         # End Date
-        end = meta.get("Date Closed", "") or jd.get("valid_through", "") or _extract_end_date(jd_text)
+        end_candidates = []
+        for v in (meta.get("Date Closed", ""), jd.get("valid_through", ""), _extract_end_date(jd_text)):
+            if v in (None, ""):
+                continue
+            try:
+                if v != v:  # NaN / NaT
+                    continue
+            except Exception:
+                pass
+            if isinstance(v, str) and not v.strip():
+                continue
+            end_candidates.append(v)
+        end = end_candidates[0] if end_candidates else ""
         out.at[idx, "End Date"] = _format_date(end) or ("" if not end else _str(end))
         out.at[idx, "Days Until Close"] = _days_until(end)
 
