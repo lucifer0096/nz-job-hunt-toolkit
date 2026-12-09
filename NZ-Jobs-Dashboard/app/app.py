@@ -1336,9 +1336,11 @@ def _enrich_tracker(df: pd.DataFrame) -> pd.DataFrame:
         if not _str(out.at[idx, "Location"]):
             out.at[idx, "Location"] = _str(jd.get("location", "")) or _extract_location(jd_text)
         # Work Mode
-        if not _str(out.at[idx, "Work Mode"]):
-            wm = _str(meta.get("Work Setup", "")) or _str(meta.get("Remote", "")) or _str(jd.get("employment_type", ""))
-            out.at[idx, "Work Mode"] = wm
+        if not _str(out.at[idx, "Work Mode"]) or _str(out.at[idx, "Work Mode"]).lower() == "unknown":
+            wm_candidates = [_str(meta.get("Work Setup", "")), _str(meta.get("Remote", "")), _str(jd.get("employment_type", ""))]
+            wm_candidates = [x for x in wm_candidates if x and x.lower() not in ("unknown", "not specified", "no", "nan", "none")]
+            if wm_candidates:
+                out.at[idx, "Work Mode"] = wm_candidates[0]
         # Source
         if not _str(out.at[idx, "Source"]):
             out.at[idx, "Source"] = _str(meta.get("Source", "")) or _str(jd.get("source", "")) or _str(score.get("source", ""))
@@ -2171,7 +2173,13 @@ def render_discovery(df: pd.DataFrame):
                 discovery.add_watchlist_company(workspace, new_company.strip())
                 st.success(f"Added {new_company.strip()}")
 
-    watchlist_checks = discovery.check_watchlist(workspace, search_df if not search_df.empty else (df or pd.DataFrame()))
+    if search_df is not None and not search_df.empty:
+        watchlist_input = search_df
+    elif df is not None and not df.empty:
+        watchlist_input = df
+    else:
+        watchlist_input = pd.DataFrame()
+    watchlist_checks = discovery.check_watchlist(workspace, watchlist_input)
     if not watchlist_checks:
         st.info("No companies on watch-list.")
     else:
@@ -2855,6 +2863,209 @@ def render_apply_workflow(df: pd.DataFrame):
                             st.text_area("Body", value=sr.get("body",""), height=120, key=f"email_sugg_body_{i}")
 
 
+
+def _reporting_module():
+    try:
+        sys_path_rep = str(PROJECT_DIR / ".opencode" / "skills" / "nz-job-hunt" / "scripts")
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("_reporting", sys_path_rep + "/reporting.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)  # type: ignore
+        return mod
+    except Exception:
+        return None
+
+
+def render_reporting(df_tracker: pd.DataFrame, period="weekly"):
+    rep = _reporting_module()
+    if rep is None:
+        st.error("reporting.py not found.")
+        return
+
+    workspace = PROJECT_DIR / "nz-job-hunt"
+    if df_tracker is None or df_tracker.empty:
+        st.info("No tracked roles."); return
+
+    st.markdown(
+        '<div class="section-note">Insights + reporting: digests + source + company + location + work + salary + '
+        'seniority + market trends + run history. Real data; honest insufficient history; no synthetic.</div>',
+        unsafe_allow_html=True,
+    )
+
+    period_pick = st.radio("Period", ["weekly", "monthly"], horizontal=True, key="reporting_period", index=0 if period == "weekly" else 1)
+
+    tab_digest, tab_source, tab_company, tab_dashboards, tab_market, tab_history = st.tabs([
+        "Weekly + monthly digest", "Board / source performance", "Company insights",
+        "Location + work + salary + seniority", "Market trends", "Snapshot + run history",
+    ])
+
+    # ---------- Digest ----------
+    with tab_digest:
+        d = rep.digest(df_tracker, period=period_pick, workspace=workspace)
+        if not d.get("available"):
+            st.info(d.get("reason", "No digest data.")); return
+
+        k1, k2, k3, k4 = st.columns(4)
+        k1.metric("Matching", d["matching_total"])
+        k2.metric(f"New in {d['days']}d", d["new_matching_count"])
+        k3.metric("Closing soon", d["closing_soon_count"])
+        k4.metric("Total", d["pipeline_health"].get("total_roles", 0))
+
+        st.markdown("**Pipeline health**")
+        ph = d["pipeline_health"]
+        st.dataframe([ph], hide_index=True, width="stretch")
+
+        left, right = st.columns(2)
+        with left:
+            st.markdown("**Top companies**")
+            if d["top_companies"]:
+                st.bar_chart(pd.DataFrame(d["top_companies"]).set_index("company")["roles"].head(10), width="stretch")
+            st.dataframe(d["top_companies"][:15], hide_index=True, width="stretch")
+        with right:
+            st.markdown("**Top roles**")
+            if d["top_roles"]:
+                st.bar_chart(pd.DataFrame(d["top_roles"]).set_index("role")["roles"].head(10), width="stretch")
+            st.dataframe(d["top_roles"][:15], hide_index=True, width="stretch")
+
+        st.markdown("**New matching**")
+        st.dataframe(d["new_matching"], hide_index=True, width="stretch")
+        st.markdown("**Closing soon**")
+        st.dataframe(d["closing_soon"], hide_index=True, width="stretch")
+        st.markdown("**Source quality**")
+        st.dataframe(d["source_quality"], hide_index=True, width="stretch")
+        st.markdown("**Score trends**"); st.json(d["score_trends"])
+        st.markdown("**What changed**"); st.json(d["what_changed"])
+
+        md = rep.render_digest_markdown(d)
+        st.download_button("Download digest (Markdown)", data=md.encode("utf-8"), file_name=f"nz-jobs-{period_pick}-digest.md", mime="text/markdown", key="dl_digest_md")
+        csv_frames = []
+        for section, rows in [("new_matching", d["new_matching"]), ("closing_soon", d["closing_soon"]), ("top_companies", d["top_companies"]), ("top_roles", d["top_roles"]), ("source_quality", d["source_quality"])]:
+            for r in rows:
+                csv_frames.append({"section": section, **{k: r.get(k) for k in r}})
+        if csv_frames:
+            st.download_button("Download digest tables (CSV)", data=pd.DataFrame(csv_frames).to_csv(index=False).encode("utf-8"), file_name=f"nz-jobs-{period_pick}-digest.csv", mime="text/csv", key="dl_digest_csv")
+
+    # ---------- Source ----------
+    with tab_source:
+        source_rows = rep.source_performance(df_tracker, workspace)
+        if source_rows:
+            st.bar_chart(pd.DataFrame(source_rows).set_index("source")["matching"].rename("Matching").head(15), width="stretch")
+            st.dataframe(source_rows, hide_index=True, width="stretch")
+            st.download_button("Download source performance (CSV)", data=pd.DataFrame(source_rows).to_csv(index=False).encode("utf-8"), file_name="source-performance.csv", mime="text/csv", key="dl_source_perf")
+        else:
+            st.info("No source data.")
+
+    # ---------- Company ----------
+    with tab_company:
+        ci = rep.company_insights(df_tracker)
+        if not ci.get("available"):
+            st.info(ci.get("note", "No company data.")); 
+        else:
+            c1, c2, c3, c4 = st.columns(4)
+            c1.metric("Companies", ci.get("n_companies",0))
+            c2.metric("Repeat employers", len(ci.get("repeat_employers",[])))
+            c3.metric("NZ-presence listings", ci.get("nz_presence_count",0))
+            salary = ci.get("salary", {}) or {}
+            c4.metric("Salary known", salary.get("known_count",0))
+
+            l1, r1 = st.columns(2)
+            with l1:
+                st.markdown("**Repeat employers**")
+                st.dataframe(ci.get("repeat_employers", [])[:20], hide_index=True, width="stretch")
+                st.markdown("**Matching by company**")
+                st.dataframe(ci.get("matching_by_company", [])[:20], hide_index=True, width="stretch")
+            with r1:
+                st.markdown("**Hiring velocity**")
+                st.dataframe(ci.get("hiring_velocity", [])[:20], hide_index=True, width="stretch")
+                st.markdown("**Company size rating**")
+                if ci.get("company_size_rating"):
+                    st.bar_chart(pd.DataFrame(ci["company_size_rating"]).set_index("group")["roles"].head(10), width="stretch")
+            st.markdown("**Work mode**"); st.bar_chart(pd.DataFrame(ci["work_mode"]).set_index("group")["roles"].head(10) if ci.get("work_mode") else pd.Series(dtype="int"), width="stretch")
+            st.markdown("**Location**"); st.dataframe(ci.get("location", [])[:20], hide_index=True, width="stretch")
+            st.markdown("**Salary**"); st.json(salary)
+            st.caption(ci.get("note",""))
+
+    # ---------- Dashboards ----------
+    with tab_dashboards:
+        d1, d2 = st.columns(2)
+        with d1:
+            st.markdown("**Location**")
+            loc = rep.location_dashboard(df_tracker, 25)
+            if loc: st.bar_chart(pd.DataFrame(loc).set_index("location")["roles"].head(15), width="stretch")
+            st.dataframe(loc, hide_index=True, width="stretch")
+
+            st.markdown("**Seniority**")
+            sen = rep.seniority_dashboard(df_tracker)
+            if sen: st.bar_chart(pd.DataFrame(sen).set_index("seniority")["roles"], width="stretch")
+        with d2:
+            st.markdown("**Work mode**")
+            wm = rep.work_mode_dashboard(df_tracker)
+            if wm: st.bar_chart(pd.DataFrame(wm).set_index("work_mode")["roles"], width="stretch")
+            st.markdown("**Salary**")
+            sd = rep.salary_dashboard(df_tracker)
+            if sd.get("available"):
+                st.dataframe(sd.get("histogram", []), hide_index=True, width="stretch")
+                s1,s2,s3,s4 = st.columns(4)
+                s1.metric("Known", sd.get("known_count",0)); s2.metric("Min", sd.get("min")); s3.metric("Max", sd.get("max")); s4.metric("Median", sd.get("median"))
+                st.caption("Salary range extracted from listings where stated; not benchmarks; no invented.")
+            else:
+                st.info(sd.get("note","No salary data."))
+
+    # ---------- Market trends ----------
+    with tab_market:
+        mt = rep.market_trends(df_tracker, workspace, period="weeks")
+        if not mt.get("available"):
+            st.info(mt.get("note","No trends."))
+        st.caption(mt.get("note",""))
+
+        l1, r1 = st.columns(2)
+        with l1:
+            st.markdown("**Title trends**")
+            if mt.get("title_trends"):
+                st.bar_chart(pd.DataFrame(mt["title_trends"]).set_index("title")["roles"].head(15), width="stretch")
+            st.markdown("**Skill trends**")
+            if mt.get("skill_trends"):
+                st.bar_chart(pd.DataFrame(mt["skill_trends"]).set_index("skill")["roles"].head(15), width="stretch")
+            st.markdown("**Keyword gaps / emerging**")
+            st.dataframe(mt.get("keyword_gaps_emerging", [])[:20], hide_index=True, width="stretch")
+        with r1:
+            st.markdown("**Location trends**"); st.dataframe(mt.get("location_trends", [])[:20], hide_index=True, width="stretch")
+            st.markdown("**Salary trends**"); st.json(mt.get("salary_trends", {}))
+            st.markdown("**Postings per week**")
+            if mt.get("posting_weekly"):
+                pwdf = pd.DataFrame(mt["posting_weekly"]).set_index("week")["roles"]
+                st.bar_chart(pwdf, width="stretch")
+
+        st.markdown("**Snapshot trends**"); st.json(mt.get("snapshot_trends", {}))
+
+    # ---------- Run history ----------
+    with tab_history:
+        history = rep.run_history(workspace)
+        st.markdown(f"**Persistent run snapshots:** {len(history)}")
+        if history:
+            per_day = rep.compare_per_day(workspace, n=30)
+            per_week = rep.compare_weekly(workspace, n=12)
+            st.markdown("**Per-day compare**")
+            st.dataframe(per_day, hide_index=True, width="stretch")
+            st.markdown("**Per-week compare**")
+            st.dataframe(per_week, hide_index=True, width="stretch")
+
+            # chart matching trend
+            if len(history) >= 2:
+                hdf = pd.DataFrame(history)
+                if "timestamp" in hdf.columns:
+                    hdf["timestamp"] = pd.to_datetime(hdf["timestamp"], errors="coerce")
+                    hdf = hdf.dropna(subset=["timestamp"]).set_index("timestamp")
+                    chart_cols = [x for x in ["matching_roles","total_roles","avg_match","avg_ats","apply_count","consider_count"] if x in hdf.columns]
+                    if chart_cols:
+                        st.line_chart(hdf[chart_cols], width="stretch")
+
+            raw_json = json.dumps(history, indent=2)
+            st.download_button("Download run history (JSON)", data=raw_json.encode("utf-8"), file_name="nz-jobs-run-history.json", mime="application/json", key="dl_run_history")
+        else:
+            st.info("No run snapshots. Honest; snapshots created by render_score_trends / scheduled runs; no synthetic.")
+
+
 def render_tracker():
     st.markdown(
         '<div class="section-note">Your application tracker, read from the master <strong>Applications</strong> sheet. '
@@ -3422,7 +3633,7 @@ def main():
 
     render_header()
 
-    tab_overview, tab_discovery, tab_market, tab_tracker = st.tabs(["Overview", "Discovery", "Job Market", "Tracker"])
+    tab_overview, tab_discovery, tab_market, tab_tracker, tab_reporting = st.tabs(["Overview", "Discovery", "Job Market", "Tracker", "Reporting"])
 
     with tab_overview:
         render_overview(filtered_df, file_updated_text)
@@ -3435,6 +3646,10 @@ def main():
 
     with tab_tracker:
         render_tracker()
+
+    with tab_reporting:
+        tracker_df = _load_sheet("Applications") if JOB_HUNT_TRACKER_PATH.exists() else pd.DataFrame()
+        render_reporting(_add_recommendation(_enrich_tracker(tracker_df)) if not tracker_df.empty else tracker_df)
 
     render_footer()
 
