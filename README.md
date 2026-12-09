@@ -4,154 +4,184 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![GitHub repo](https://img.shields.io/badge/repo-lucifer0096%2Fnz--job--hunt--toolkit-181717)](https://github.com/lucifer0096/nz-job-hunt-toolkit)
 
-Automated NZ job hunt toolkit with live SEEK data, ATS scoring, and Streamlit dashboard.
+Automated NZ job hunt toolkit with live SEEK data, profile-driven matching, ATS scoring, an Excel tracker, a Streamlit dashboard, automation, reporting, and quality checks.
 
 **Repository:** [lucifer0096/nz-job-hunt-toolkit](https://github.com/lucifer0096/nz-job-hunt-toolkit)
 
-**App:** [Open local app](http://localhost:8501) · [App source code](https://github.com/lucifer0096/nz-job-hunt-toolkit/tree/main/NZ-Jobs-Dashboard/app/app.py) · [Streamlit Cloud deploy](https://share.streamlit.io) · **Cloud URL:** `https://nz-jobs-dashboard.streamlit.app` (once deployed)
+**App:** [Open local app](http://localhost:8501) · [App source code](https://github.com/lucifer0096/nz-job-hunt-toolkit/tree/main/NZ-Jobs-Dashboard/app/app.py) · [Streamlit Cloud](https://share.streamlit.io) · **Cloud URL:** `https://nz-jobs-dashboard.streamlit.app`
 
-This toolkit automates the process of fetching, scoring, and tracking data analyst and BI roles from New Zealand job portals. It consists of:
+## What it does
 
-- **Live SEEK data** fetched and refreshed daily via GitHub Actions
-- **ATS-style fit scoring** against your profile (target titles, salary, skills, seniority)
-- **Streamlit dashboard** — a merged "Job Market + Applications" tab view
-- **Excel tracker** — your personal application ledger with Match/ATS scores and Fit recommendations
-- **Daily workflow** — 4× daily automatic runs (every 6 hours, timed for Auckland NZDT)
+Fetches data-analytics, business-analytics, insights, reporting, BI, application-specialist, implementation, systems, and related roles across New Zealand. Scans jobs posted in the **previous 3 weeks** (configurable `--weeks-back`) across SEEK NZ, Trade Me Jobs, LinkedIn NZ, NZ Government, plus **apply-link** intake for any listing. Scores roles against `profile.json` + your **Master CVs** with match score, ATS score, recommended fit, match/missing skills, seniority, salary, eligibility, location, work mode, company, dates, company size, scoring evidence, flags. Maintains `applications.xlsx` master + filtered + group sheets. Renders a multi-tab dashboard. Runs scheduled automation + digests + calendar + checks. No invented claims, salary, company size, dates, sources, results, or experience.
 
-## 📊 Workflow Automation Flowchart
+## App tabs
+
+1. **Overview** - KPIs, jobs by group/work/status/source, postings, freshness, about
+2. **Discovery** - source registry + status; apply-link (URL / paste JD / text + PDF if reader); canonical cross-board dedupe; saved searches + alerts; watch-list companies; honest stub + blocked sources
+3. **Job Market** - full filtered job table; sidebar filters; sort; source/board; work + location + type; rendered + applied scoring when available
+4. **Tracker**
+   - **Filtered matching** - match >= 60 + ATS >= 70, best-first
+   - **Master list** - all scored roles from last 3 weeks
+   - **Company insights** - name + repeat + hiring + size + rating + matching + work + salary + location + honest missing
+   - **Scoring details** - match + ATS + recommended + score + match/missing + required + evidence + section breakdown + eligibility + clearance + licence + visa + sponsorship + seniority + salary + rewards + title + role family + semantic status + flags + recommendations + clustering + skills matrix + upskilling + calibration + rubric + trends + charts
+   - **Dates & closing** - Date Posted + Date Closing + days since posted + days until close + closing soon + `.ics` + reminders
+   - **Applications workflow** - Kanban + per-stage counts + move + notes + attachments + reminders + interviews + outcomes + conversion + packages + local inbox scan + suggested responses
+   - **Role detail + apply workflow** - per-role score + evidence + flags + match/missing + honest gaps + **CV match + recommended master CV + tailored CV + cover letter + ATS keywords + interview prep + recruiter outreach + follow-up + versions + profile suggestions + checklist + apply/status/notes + mailto**
+   - Filters: search + full-text JD + match + ATS + recommended + company size + location + source + work mode + type + seniority + salary + closing + posted + remote + matching; sort + pagination; CSV + `.ics` + Markdown + DOCX + PDF + calendar + email; honest missing
+5. **Reporting** - weekly + monthly digest; new matching; closing; pipeline; source + board; company + repeat + hiring velocity + size + NZ + work + salary + location; location + work + salary + seniority dashboards; title + skill + salary + location trends; keyword emergence; per-day + per-week + per-run history + diffs; downloads; honest insufficient
+6. **Automation** - digest preview + channels + dry-run + send (Slack / Teams / Discord / Telegram / email); digest; GitHub Actions + scheduled + dispatch + outputs + rendered + secrets names; n8n / Make / Zapier + payload + templates + webhook + local-first + CRM + calendar + Slack; calendar per-role + combined + follow-up + interview + response + closing + posted + inbound + `.ics`; mobile + PWA + responsive + print + lightweight; voice note honest; no secrets printed + no synthetic + no pressure
+7. **Quality + Privacy** - **59 tests**; schema validation; rendering + filters; scoring + tracker rebuild; e2e screenshot; retry + backoff + rate + stale + source health + canary + rendered/API + screenshot; PII + secrets scan + masked; committed artifacts; verify `.gitignore`; no personal CVs committed verification; local-first; data retention + export + delete confirmation; `.env.example`; secrets in env + GitHub; **RUNBOOK.md**; pre-commit; branch protection; LFS guide; no remediation without explicit confirmation
+
+## Tracker
+
+`applications.xlsx` at `NZ-Jobs-Dashboard/nz-job-hunt/applications.xlsx`.
+
+**Sheets:** Summary, Applications, Filtered, Submitted, Needs User Input, Ready (Not Submitted), Skipped, Interviews & Outcomes.
+
+**Applications (master) columns:**
+
+Date · Company · Job Title · Source · Job URL · Location · Work Mode · Match Score · Resume Used · Cover Letter · Status · Notes · ATS Score · **Date Posted** · **Date Closing**
+
+Filtered + group sheets are rebuilt from master. Filtered shows only matching roles (Match >= 60 + ATS >= 70) sorted best-first. Added render-time fields include Posting Date, End Date, days, job type, department, company size + rating, match skills + missing + required + evidence, eligibility, seniority, salary + range, rewards, score band + summary + flags, recommended fit.
+
+**Matching criteria:** `Match Score >= 60`, `ATS Score >= 70`, title relevance, skills, seniority, location, salary, work-rights + clearance + eligibility, recency, company + honest gap. **No job limit** (`--limit 9999`; GitHub Actions `limit` default `9999`; legacy `min-fit` `60`; `--min-fit`, `--weeks-back`, `--skip-sync`; `min_fit` + `weeks_back` in workflow dispatch). **ATS filtering + matching implemented.**
+
+**Data coverage:** depends on what listings disclose + what is scraped; honestly **Not specified** / blank when unknown. No invented company, size, salary, dates, location, industry, website, rating, or results.
+
+## Scanning + scoring
+
+Sources (active / fallback / stub / blocked registered honestly): SEEK NZ (primary); Trade Me Jobs; LinkedIn NZ; NZ Government; OpenJobData mirror fallback; Indeed blocked (apply-link); WowJobs / Jora / Hays / Robert Half / Randstad / SI News / company careers stubs. **Apply-link** intake scores any pasted or fetched job. Canonical matching keys normalize SEEK `/job/NNNN`, `nz.seek.com` vs `www.seek.co.nz`, query/fragment, trailing slash.
+
+**Scoring rubric v1.0:** skills 40 · title 15 · seniority 15 · location 15 · salary 10 · rights 5; match/fit threshold 60; ATS + matching threshold 70; master CV + profile evidence; match/missing/required; required / preferred / nice-to-have sections; per-skill evidence; honest gaps; no fabricated keyword insertion; keyword presence cannot substitute verified experience. Master CVs in `NZ-Jobs-Dashboard/Master CVs/` (or `Master CVs/`, env `NZ_MASTER_CVS`) - **not committed**; supported `.docx` `.md` `.txt` `.html` `.pdf` (PDF needs `pypdf`); master variants (Data Analyst / Business Analyst / Application Specialist / Implementation Consultant); local Ollama optional.
+
+**Profile** at `NZ-Jobs-Dashboard/nz-job-hunt/profile.json`; `profile.example.json` safe copy; target titles; skills; seniority; salary; experience; location; work rights; `profile` suggestions need explicit approval.
+
+## Workflow
+
+GitHub Actions `.github/workflows/`:
+
+- **daily-job-hunt** - scheduled **4x daily** at 6-hour intervals + dispatch. Scheduled (UTC): `0 5`, `0 11`, `0 17`, `0 23` = Auckland NZDT **6pm / 12am / 6am / 12pm**. Steps: checkout; Python; deps + Playwright; profile; `daily_job_hunt.py --limit 9999 --min-fit 60 --weeks-back 3`; sync + fetch + score + tracker + Filtered; snapshot; artifact `applications-xlsx`; commit `applications.xlsx`, `scores.json`, `jds/`, `runs/`; failure alert. Conditional `profile.json`; never hides failure; always exits 0 only on graceful skip as coded (honest).
+- **weekly-digest** - Monday + dispatch; period; Slack + Teams + Discord + Telegram + email if secrets; digest content; failure alert
+- **run-checks** - compile + render + selftest; rendered check uses `NZ-Jobs-Dashboard/scripts/render_check.py`
+- **screenshot-checks** - headless Chromium + screenshot + rendered content + artifact + failure; `screenshot_check.py`
+- **run-app-check** - app check (existing)
+- **sync-nz-jobs** - NZ job sync (existing)
+- Failure alerts; no secrets in logs; standalone scripts replace heredoc; verified `Run Checks`, `Screenshot Checks`, `Weekly Digest` passed; `Daily Job Hunt Run` corrected
+
+Scheduled pushes: matching + closing; digest; tracker + scores + JDs + runs committed. Generated workflow templates rendered in app.
+
+## Workflow automation flowchart
 
 ```mermaid
 flowchart TD
-    subgraph "GitHub Actions Scheduler"
-        A1[ cron: 0 5 * * * ] -->|5am UTC| A2[6pm NZDT]
-        A3[ cron: 0 11 * * * ] -->|11am UTC| A4[12am midnight NZDT]
-        A5[ cron: 0 17 * * * ] -->|17pm UTC| A6[6am NZDT]
-        A7[ cron: 0 23 * * * ] -->|23pm UTC| A8[12pm noon NZDT]
+    subgraph Scheduler
+        A1[cron 0 5 * * *] --> A2[6pm NZDT]
+        A3[cron 0 11 * * *] --> A4[12am NZDT]
+        A5[cron 0 17 * * *] --> A6[6am NZDT]
+        A7[cron 0 23 * * *] --> A8[12pm NZDT]
     end
 
-    subgraph "Daily Job Hunt Pipeline"
-        B1[Start: workflow_dispatch or scheduled trigger] --> B2[Check profile.json]
-        B2 -- No --> B3[Exit 0: Graceful skip]
-        B2 -- Yes --> B4[Install dependencies]
-        B4 --> B5[Fetch jobs from SEEK, Trade Me, LinkedIn, Govt]
-        B5 --> B6[Filter: scan previous 3 weeks]
-        B6 --> B7[Score against profile.json]
-        B7 --> B8[Update scores.json with fit/ats/band]
-        B8 --> B9[Update tracker Excel]
+    subgraph DailyJobHunt
+        B1[Scheduled or dispatch trigger] --> B2[Check profile.json]
+        B2 -- No --> B3[Graceful skip]
+        B2 -- Yes --> B4[Install dependencies + Playwright]
+        B4 --> B5[Fetch from SEEK + Trade Me + LinkedIn + Govt + apply-link]
+        B5 --> B6[Filter previous 3 weeks]
+        B6 --> B7[Score against profile + master CVs]
+        B7 --> B8[Update scores.json + components + evidence + sections]
+        B8 --> B9[Update applications.xlsx master]
     end
 
-    subgraph "Tracker Tabs (applications.xlsx)"
-        B9 --> T1[Tab 1: Applications - master list with all scored roles from last 3 weeks]
-        B9 --> T2[Tab 2: Filtered - next tab with only roles matching ATS >= 70 and Fit >= 60]
-        T1 --> T3[Summary, Submitted, Needs User Input, Ready, Skipped, Interviews & Outcomes groups]
+    subgraph TrackerTabs
+        B9 --> T1[Applications master list]
+        B9 --> T2[Filtered matching Match >= 60 ATS >= 70]
+        B9 --> T3[Company + Scoring + Dates + Applications workflow + Role detail + CV + apply]
+        B9 --> T4[Group sheets + Summary]
     end
 
-    subgraph "Final Steps"
-        T1 --> B10[Upload applications.xlsx as artifact]
-        T2 --> B10
-        B10 --> B11[Always exit 0: Workflow never fails]
+    subgraph Reporting
+        B9 --> R1[Digest + source + company + location + salary + seniority + trends + run history]
     end
 
-    style B1 fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px
-    style B3 fill:#fff3e0,stroke:#ef6c00,stroke-width:2px
-    style B2 fill:#fff3e0,stroke:#ef6c00,stroke-width:2px
-    style B6 fill:#e1f5fe,stroke:#01579b,stroke-width:2px
-    style T1 fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px
-    style T2 fill:#ffeb3b,stroke:#f57f17,stroke-width:2px
-    style B11 fill:#ffeb3b,stroke:#f57f17,stroke-width:2px
+    subgraph Automation
+        B9 --> X1[Notifications + calendar + n8n + Make + Zapier + GitHub Actions + mobile]
+    end
+
+    subgraph Quality
+        B9 --> Q1[Tests + schema + scraper + privacy + PII + runbook + LFS + branch hygiene]
+    end
+
+    B9 --> B10[Artifact + snapshot]
+    B9 --> B11[Commit tracker + scores + JDs + runs]
+    B10 --> B12[Render checks + screenshot checks + failure alerts + weekly digest]
 ```
 
-*The workflow runs **4× daily** at 6-hour intervals (UTC), converted for Auckland NZDT:*
-- **6:00 PM NZDT** (5am UTC)
-- **12:00 AM midnight NZDT** (11am UTC)
-- **6:00 AM NZDT** (17pm UTC)
-- **12:00 PM noon NZDT** (23pm UTC)
+## Run locally
 
-## Features
-
-- ✅ Fetches jobs from SEEK, Trade Me, LinkedIn, and Govt Jobs portals
-- ✅ Scans jobs posted in the **previous 3 weeks** (configurable with `--weeks-back`)
-- ✅ Rules-based fit scoring (model-free, deterministic, reproducible)
-- ✅ **Master list** on Applications tab with all scored roles from last 3 weeks
-- ✅ **Filtered** tab (next tab) with only roles matching **ATS >= 70** and **Fit >= 60**
-- ✅ Auto-populated tracker Excel with Match Score, ATS Score, and Fit recommendations
-- ✅ Daily GitHub Actions workflow (4× daily, guaranteed exit 0)
-- ✅ Profile-driven scoring (11 target titles, $80–100k NZD, 5 years experience, 17 skills)
-- ✅ Dark themed Streamlit dashboard with KPI cards, freshness pill, and horizontal bar charts
-- ✅ All four NZ job portals covered (SEEK primary, Trade Me/LinkedIn/Govt via browser adapters)
-- ✅ Source tagging on all job data (seek, linkedin, trademe, govt)
-
-## App
-
-**Run locally:**
 ```bash
 git clone https://github.com/lucifer0096/nz-job-hunt-toolkit.git
 cd nz-job-hunt-toolkit
 
-# Install dependencies
+python3 -m venv .venv
+source .venv/bin/activate    # Windows PowerShell: .venv\Scripts\Activate.ps1
+
 pip install -r NZ-Jobs-Dashboard/requirements.txt
 pip install -r NZ-Jobs-Dashboard/requirements-jobhunt.txt
+python -m playwright install chromium   # for rendered sources + PDF + screenshots
 
-# Launch the Streamlit dashboard
-streamlit run NZ-Jobs-Dashboard/app/app.py
-```
-
-**Open in browser:** http://localhost:8501
-
-**App source code:** [`NZ-Jobs-Dashboard/app/app.py`](NZ-Jobs-Dashboard/app/app.py)
-
-**Deploy online (Streamlit Community Cloud):**
-1. Go to https://share.streamlit.io
-2. Connect GitHub repo `lucifer0096/nz-job-hunt-toolkit`
-3. **Main file path:** `NZ-Jobs-Dashboard/app/app.py`
-4. Deploy → app will be live at `https://nz-jobs-dashboard.streamlit.app`
-
-## Quick Start
-
-```bash
-# Clone the repo
-git clone https://github.com/lucifer0096/nz-job-hunt-toolkit.git
-
-# Run daily sync + score + tracker update
+# Full scan + score + tracker update
 python3 daily_job_hunt.py --limit 9999 --min-fit 60 --weeks-back 3
 
-# Launch the Streamlit dashboard
+# Launch app
 streamlit run NZ-Jobs-Dashboard/app/app.py
 ```
 
-## Workflow
+Open http://localhost:8501. `streamlit cache clear` if stale. Copy `.env.example` to `.env`; never commit real secrets. Voice + CVs private. Copy `NZ-Jobs-Dashboard/nz-job-hunt/profile.example.json` to `profile.json`. Add private `Master CVs/`.
 
-The GitHub Actions workflow runs **4× daily** at 6-hour intervals (UTC), converted for Auckland NZDT:
-- 6:00 PM NZDT, 12:00 AM NZDT, 6:00 AM NZDT, 12:00 PM NZDT
+**Corrected commands:** `python3 daily_job_hunt.py` (repo root; auto-detects `NZ-Jobs-Dashboard`); NOT `python3 scripts/daily_job_hunt.py`. `streamlit run NZ-Jobs-Dashboard/app/app.py`; NOT `streamlit run app.py` from repo root.
 
-Each run:
-1. Syncs job data from all four boards
-2. Filters to jobs posted in the **previous 3 weeks**
-3. Scores jobs against your profile
-4. Updates `scores.json` with fit/ats/band data
-5. Updates the tracker Excel:
-   - **Applications** tab (master): every scored role from last 3 weeks
-   - **Filtered** tab (next tab): roles matching **ATS >= 70** and **Fit >= 60**
-6. Uploads artefact — always exits 0
+## Scripts + modules
 
-**Tracker structure:** `applications.xlsx` with sheets Summary, Applications, Filtered, Submitted, Needs User Input, Ready (Not Submitted), Skipped, Interviews & Outcomes.
+`.opencode/skills/nz-job-hunt/scripts/` - `score.py`, `tracker.py`, `fetch_jd.py`, `matching.py`, `discovery.py`, `cv_prep.py`, `apply_workflow.py`, `reporting.py`, `automation.py`, `quality_privacy.py`, `common.py`, `ats_score.py`, `selftest.py`; `NZ-Jobs-Dashboard/scripts/` - `daily_job_hunt.py`, `sync_nz_jobs.py`, `browser_sources.py`, `job_taxonomy.py`, `render_check.py`, `save_run_snapshot.py`, `weekly_digest.py`, `screenshot_check.py`; app `NZ-Jobs-Dashboard/app/app.py`.
 
-**Run manually:** `python3 daily_job_hunt.py --limit 9999 --min-fit 60 --weeks-back 3`
+## Tests + checks
 
-## Data Sources
+```bash
+python3 -m unittest discover -s tests -p "test_*.py"   # 59 tests
+python3 NZ-Jobs-Dashboard/.opencode/skills/nz-job-hunt/scripts/selftest.py
+python3 NZ-Jobs-Dashboard/scripts/render_check.py
+```
 
-- **Primary:** [SEEK NZ](https://www.seek.co.nz) — live API integration
-- **Browser-rendered:** Trade Me (JS-gated), LinkedIn (Playwright), Govt Jobs (AJAX)
-- **Fallback:** OpenJobData mirror (staleness guard >3 days)
+**59 tests run + OK.** Unit + integration + rendering + filters + scoring + tracker rebuild + discovery + CV + apply + reporting + automation + quality; test fixtures separate from personal data. Schema + PII + secret + runbook checks. Screenshot e2e.
 
-## Profile
+## Deploy online (Streamlit Community Cloud)
 
-Your job preferences are stored in `nz-job-hunt/profile.json`:
-- 11 target titles (Data Analyst, Business Intelligence Analyst, etc.)
-- Salary: $80–100k NZD
-- 5 years experience, senior seniority
-- 17 skills (SQL, Python, R, Tableau, Power BI, Excel, Git, etc.)
+1. Push repo to GitHub
+2. https://share.streamlit.io - connect `lucifer0096/nz-job-hunt-toolkit`
+3. Branch `main`
+4. **Main file path:** `NZ-Jobs-Dashboard/app/app.py`
+5. Requirements `NZ-Jobs-Dashboard/requirements.txt` (+ `requirements-jobhunt.txt` if deploying scraping; don't commit secrets; tracker `applications.xlsx` in repo if sharing personal data - otherwise keep repo private)
+6. Cloud URL `https://nz-jobs-dashboard.streamlit.app`
+
+Reboot + hard refresh if cached.
+
+## Privacy + hygiene
+
+- Local-first; no personal CVs committed; `Master CVs/` gitignored; `profile.json`, `applications.xlsx`, `scores.json`, `jds/`, `runs/`, `tailored_cvs/`, `cv_versions.json`, `letter_versions.json`, attachments, packages, snapshots may contain personal data - verify repo visibility; keep private or scrub
+- No secrets in commits / logs / messages; secrets in env + platform secrets; `.env.example` names only; PII scan + secret scan masked; honest scan output; no external sending without explicit configuration; verify accuracy; no misrepresentation; no pressure
+- Data retention + export + delete; deletion requires explicit `confirm=True` + explicit patterns; backup first; no destructive commands without approval; no `git lfs migrate` without explicit approval + backup + coordination
+- Git LFS `.gitattributes` for `*.xlsx`, `*.xls`, `*.csv`, `*.RData`, `*.rdata`, etc. if shared + large; not migrated; local-only personal data doesn't need LFS
+- Pre-commit hooks; branch protection on `main`; required checks; no force-push; PR review; run checks; screenshot checks; Node.js 20 deprecation warnings harmless
+- No external company industry + website + ratings + salary benchmarks unless separate verified source; no fabricated PII in tests
+
+## Source repo separation
+
+This repo contains only the NZ Jobs Toolkit. The separate **data-portfolio** repo no longer contains NZ Jobs Dashboard, leftover tracker artifacts, `applications.xlsx`, NZ Jobs workflows, or NZ Jobs references.
+
+## RUNBOOK
+
+See [RUNBOOK.md](RUNBOOK.md).
 
 ## License
 
-MIT
+MIT - see [LICENSE](LICENSE).
