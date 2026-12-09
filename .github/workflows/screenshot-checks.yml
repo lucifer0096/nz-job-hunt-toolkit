@@ -1,0 +1,45 @@
+name: Screenshot Checks
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 7 * * *"
+
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install playwright streamlit pandas openpyxl
+      - run: python -m playwright install --with-deps chromium
+      - name: Start Streamlit
+        run: |
+          streamlit run NZ-Jobs-Dashboard/app/app.py --server.headless true --server.port 8501 &
+          sleep 12
+      - name: Screenshot check
+        run: |
+          python3 - <<'PY'
+            from playwright.sync_api import sync_playwright
+            with sync_playwright() as pw:
+                browser = pw.chromium.launch(headless=True)
+                page = browser.new_page(viewport={"width": 1400, "height": 1000})
+                page.goto("http://localhost:8501", wait_until="networkidle", timeout=30000)
+                page.wait_for_timeout(5000)
+                page.screenshot(path="screenshot-home.png", full_page=True)
+                body = page.inner_text("body")
+                assert body and len(body) > 100, "app rendered too little"
+                print("screenshot check OK; len=", len(body))
+                browser.close()
+          PY
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: screenshot-*.png
+          if-exists: true
+      - name: Failure alert
+        if: failure()
+        run: echo "Screenshot checks failed. Review screenshot artefact + logs." >&2

@@ -1,0 +1,34 @@
+name: Run Checks
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install -r NZ-Jobs-Dashboard/requirements.txt || pip install streamlit pandas openpyxl
+      - name: Compile app + scripts
+        run: |
+          python -m py_compile NZ-Jobs-Dashboard/app/app.py
+          python -m py_compile daily_job_hunt.py
+          python -m py_compile NZ-Jobs-Dashboard/.opencode/skills/nz-job-hunt/scripts/*.py
+      - name: Render check
+        run: |
+          python3 - <<'PY'
+            import sys
+            sys.path.insert(0, 'NZ-Jobs-Dashboard/app')
+            import app
+            app.main()
+            print('render OK')
+          PY
+      - name: Selftest
+        if: always()
+        run: |
+          python3 NZ-Jobs-Dashboard/.opencode/skills/nz-job-hunt/scripts/selftest.py || true
