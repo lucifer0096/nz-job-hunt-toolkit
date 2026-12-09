@@ -290,6 +290,109 @@ def inject_custom_css():
 
             /* Section titles */
             .stApp h2, .stApp h3 { letter-spacing: -0.01em; }
+
+            /* ---- Further UI revamp ---- */
+            .stApp { background: radial-gradient(1200px 600px at 50% -50px, rgba(45,212,191,0.05), transparent), #0a0f1c; }
+            h1, h2, h3 { margin-top: 0.4rem; }
+            .block-container { padding-top: 1.4rem; padding-bottom: 3rem; max-width: 1500px; }
+            [data-testid="stAppViewContainer"] { scroll-behavior: smooth; }
+
+            /* Section notes */
+            .section-note {
+                background: rgba(13, 20, 38, 0.55);
+                border: 1px solid rgba(148, 163, 184, 0.14);
+                border-left: 3px solid #2dd4bf;
+                padding: 0.75rem 1rem;
+                border-radius: 10px;
+                color: #94a3b8;
+                margin-bottom: 1rem;
+            }
+            .section-note strong { color: #e6eaf2; }
+
+            /* Chart cards */
+            [data-testid="stVerticalBlockBorderWrapper"] {
+                border-radius: 14px !important;
+                border-color: rgba(148, 163, 184, 0.14) !important;
+            }
+            .card-title {
+                font-size: 1.02rem;
+                font-weight: 700;
+                color: #f1f5f9;
+                margin-bottom: 0.6rem;
+                letter-spacing: -0.01em;
+            }
+
+            /* KPI card refined */
+            .kpi-card { height: 100%; min-height: 108px; }
+
+            /* Top-level tabs polish */
+            .stTabs { margin-top: 0.5rem; }
+            .stTabs [data-baseweb="tab-list"] { 
+                background: rgba(13, 20, 38, 0.5); 
+                padding: 0.35rem; 
+                border-radius: 12px; 
+                border: 1px solid rgba(148, 163, 184, 0.14);
+            }
+            .stTabs [data-baseweb="tab"] { font-weight: 600; }
+            .stTabs [data-baseweb="tab-panel"] { padding-top: 1rem; }
+
+            /* Sidebar revamp */
+            section[data-testid="stSidebar"] .stForm { border: none; }
+            section[data-testid="stSidebar"] h1, 
+            section[data-testid="stSidebar"] h2 { color: #e6eaf2; }
+            section[data-testid="stSidebar"] [data-testid="stForm"] { 
+                border: 1px solid rgba(148, 163, 184, 0.14); 
+                border-radius: 12px; 
+                padding: 0.6rem; 
+            }
+            section[data-testid="stSidebar"] button { border-radius: 10px; }
+
+            /* Buttons */
+            .stButton button, .stDownloadButton button {
+                background: linear-gradient(135deg, rgba(45,212,191,0.12), rgba(96,165,250,0.12));
+                border: 1px solid rgba(45, 212, 191, 0.35);
+                color: #5eead4;
+                font-weight: 600;
+                transition: all 0.15s ease;
+            }
+            .stButton button:hover, .stDownloadButton button:hover { 
+                background: linear-gradient(135deg, rgba(45,212,191,0.22), rgba(96,165,250,0.22)); 
+                border-color: rgba(45, 212, 191, 0.55);
+            }
+
+            /* Dataframe scrolling + header */
+            [data-testid="stDataFrame"] [role="columnheader"] { font-weight: 700 !important; }
+
+            /* Expander */
+            .stExpander { border-radius: 12px; border: 1px solid rgba(148, 163, 184, 0.14); }
+
+            /* Caption + muted */
+            .stCaption, [data-testid="stCaptionContainer"] { color: #94a3b8; }
+
+            /* Hide fullscreen clutter */
+            [data-testid="stAppToolbar"] { background: transparent; }
+
+            /* Metric styling */
+            [data-testid="stMetric"] { 
+                background: rgba(13, 20, 38, 0.55); 
+                padding: 0.6rem 0.8rem; 
+                border-radius: 12px; 
+                border: 1px solid rgba(148, 163, 184, 0.14); 
+            }
+            [data-testid="stMetricValue"] { color: #5eead4; }
+            [data-testid="stMetricLabel"] { color: #94a3b8; }
+
+            /* Progress bar */
+            [data-testid="stProgress"] > div { background: rgba(148,163,184,0.2); }
+
+            /* Scrollbar */
+            ::-webkit-scrollbar { width: 10px; height: 10px; }
+            ::-webkit-scrollbar-track { background: rgba(13,20,38,0.5); }
+            ::-webkit-scrollbar-thumb { background: rgba(45,212,191,0.35); border-radius: 8px; }
+            ::-webkit-scrollbar-thumb:hover { background: rgba(45,212,191,0.55); }
+
+            /* Footer */
+            .footer-note { color: #94a3b8; font-size: 0.82rem; margin-top: 1.2rem; }
         </style>
         """,
         unsafe_allow_html=True,
@@ -719,6 +822,39 @@ def jobs_by_source_chart(df: pd.DataFrame):
         st.markdown('<div class="chart-empty">No source data available.</div>')
         return
     chart_df["Board"] = chart_df["Source"].map(lambda value: SOURCE_LABELS.get(value, value))
+    chart_df["Board"] = chart_df["Board"].astype(str).str.strip()
+
+    # Plotly horizontal bar with explicit margins + dynamic height to avoid
+    # title / content overlap inside the card.
+    try:
+        import plotly.express as px
+        fig = px.bar(
+            chart_df,
+            x="Jobs",
+            y="Board",
+            orientation="h",
+            color_discrete_sequence=["#2dd4bf"],
+        )
+        n = len(chart_df)
+        fig.update_layout(
+            margin=dict(l=8, r=24, t=8, b=8),
+            height=max(240, n * 42),
+            paper_bgcolor="rgba(0,0,0,0)",
+            plot_bgcolor="rgba(0,0,0,0)",
+            font=dict(color="#e6eaf2", size=13),
+            xaxis_title="",
+            yaxis_title="",
+            bargap=0.35,
+            showlegend=False,
+        )
+        fig.update_yaxes(categoryorder="total ascending", automargin=True, ticksuffix="  ")
+        fig.update_xaxes(automargin=True, tickformat=",d", rangemode="tozero")
+        st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
+        return
+    except Exception:
+        pass
+
+    # Fallback
     st.bar_chart(chart_df, x="Board", y="Jobs", color="#2dd4bf", horizontal=True, width="stretch")
 
 
@@ -1537,9 +1673,17 @@ def main():
 
     render_header()
 
-    render_overview(filtered_df, file_updated_text)
-    render_explorer(filtered_df)
-    render_tracker()
+    tab_overview, tab_market, tab_tracker = st.tabs(["📊 Overview", "🔎 Job Market", "📋 Tracker"])
+
+    with tab_overview:
+        render_overview(filtered_df, file_updated_text)
+
+    with tab_market:
+        render_explorer(filtered_df)
+
+    with tab_tracker:
+        render_tracker()
+
     render_footer()
 
 
