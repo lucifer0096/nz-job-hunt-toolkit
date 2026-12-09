@@ -2,3 +2,15 @@
 # profile.json and scores.json are structured for auto-population
 # applications.xlsx is cleared to 0 rows daily
 # jds/ contains job descriptions fetched daily
+
+# Section 3 generated outputs (personal; regenerated per role)
+tailored_cvs/
+letter_versions.json
+cv_versions.json
+
+# Section 1/2 personal config + runs (optional; not required)
+# saved_searches.json
+# watchlist.json
+# runs/
+# scoring_weights.json
+# salary_benchmarks.json

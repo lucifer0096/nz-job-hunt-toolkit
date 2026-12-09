@@ -1934,6 +1934,8 @@ def render_role_detail(df: pd.DataFrame):
             semantic = score_entry.get("semantic", {}) or {}
             st.markdown(f"**Semantic matching:** available={semantic.get('available', False)}; similarity={semantic.get('similarity')}; {semantic.get('note','')}")
 
+    render_cv_prep(row)
+
     # ---- Apply workflow ----
     st.markdown("**Apply workflow**")
     status_options = [
@@ -2259,6 +2261,269 @@ def render_recommendations(df: pd.DataFrame):
         st.json(calibration)
         st.markdown(f"**Local Ollama semantic matching available:** {matching_mod.ollama_available() if hasattr(matching_mod, 'ollama_available') else False}")
         st.caption("No weights changed automatically. Calibration uses real tracker outcomes only; honest insufficient-data when too few applications.")
+
+
+def _cv_prep_module():
+    try:
+        sys_path_cv = str(PROJECT_DIR / ".opencode" / "skills" / "nz-job-hunt" / "scripts")
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("_cv_prep", sys_path_cv + "/cv_prep.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)  # type: ignore
+        return mod
+    except Exception:
+        return None
+
+
+def render_cv_prep(row: pd.Series):
+    """Section 3 rendering: auto-tailored CV + cover letter + ATS keyword +
+    interview prep + recruiter outreach + versioning + profile suggestions."""
+    cv_prep = _cv_prep_module()
+    if cv_prep is None:
+        st.info("cv_prep.py not found; Section 3 unavailable.")
+        return
+
+    title = _str(row.get("Job Title", ""))
+    company = _str(row.get("Company", "")) or ""
+    url = _str(row.get("Job URL", ""))
+    match_skills = [s.strip() for s in _str(row.get("Match Skills", "")).split(",") if s.strip()]
+    missing_skills = [s.strip() for s in _str(row.get("Missing Skills", "")).split(",") if s.strip()]
+    req_missing = [s.strip() for s in _str(row.get("Required Missing", "")).split(",") if s.strip()]
+
+    # JD from rendered disk if available
+    jd_text = ""
+    if url:
+        jd_entry = _jd_info_by_url().get(_norm_key(url), {})
+        jd_text = str(jd_entry.get("text", "") or "")
+        if not jd_text:
+            # rendered .txt companion
+            pass
+    if not jd_text:
+        jd_text = "\n".join([title, _str(row.get("Notes", "")), _str(row.get("Score Summary", ""))])
+
+    score_entry = _scores_by_url().get(_norm_key(url), {}) if url else {}
+    evidence_lines = score_entry.get("evidence", []) if score_entry else []
+
+    workspace = PROJECT_DIR / "nz-job-hunt"
+    profile_path = workspace / "profile.json"
+    try:
+        profile = json.loads(profile_path.read_text(encoding="utf-8")) if profile_path.exists() else {}
+    except Exception:
+        profile = {}
+
+    match_skills_arg = match_skills or score_entry.get("matched_skills", []) or []
+    missing_arg = missing_skills or score_entry.get("missing_skills", []) or []
+    required_missing_arg = req_missing or score_entry.get("required_missing", []) or []
+
+    st.divider()
+    st.markdown("### CV + application preparation")
+
+    master_cvs = cv_prep.find_master_cvs(workspace) if hasattr(cv_prep, "find_master_cvs") else []
+    master_names = [p.name for p in master_cvs]
+
+    c1, c2 = st.columns(2)
+    with c1:
+        recommended_variant = cv_prep.recommended_cv(title, match_skills_arg) if master_cvs else ""
+        st.markdown(f"**Recommended master CV:** `{recommended_variant or 'not found'}`")
+        st.caption("Variants in `Master CVs/`. No invented claims; reorder + reword-light existing content only.")
+    with c2:
+        if master_names:
+            variant_pick = st.selectbox("Master CV variant", master_names, index=master_names.index(recommended_variant) if recommended_variant in master_names else 0, key="cv_variant_pick")
+        else:
+            variant_pick = None
+            st.info("No master CVs found.")
+
+    output_formats = st.multiselect("Output formats", ["markdown", "docx", "pdf"], default=["markdown", "docx", "pdf"], key="cv_output_formats")
+
+    tab_cv, tab_letter, tab_ats, tab_interview, tab_outreach, tab_versions, tab_profile = st.tabs([
+        "Tailored CV", "Cover letter", "ATS keywords", "Interview prep", "Recruiter outreach", "Versions", "Profile update",
+    ])
+
+    with tab_cv:
+        if st.button("Generate tailored CV", key="gen_tailored_cv", width="stretch"):
+            if not master_cvs:
+                st.error("No master CV in `Master CVs/`.")
+            else:
+                with st.spinner("Tailoring (reorder + honest reword-light) + rendering outputs..."):
+                    result = cv_prep.generate_tailored_cv(
+                        workspace,
+                        role_title=title,
+                        jd_text=jd_text,
+                        company=company,
+                        match_skills=match_skills_arg,
+                        missing_skills=(missing_skills + req_missing) if (missing_skills or req_missing) else None,
+                        master_cv_name=variant_pick,
+                        output_formats=output_formats or ["markdown"],
+                        profile=profile,
+                    )
+                if not result.get("ok"):
+                    st.error(result.get("error", "could not tailor"))
+                else:
+                    outputs = result.get("outputs", {})
+                    st.success(f"Master CV: {result.get('master_cv')}; version {result.get('version_id')}")
+                    # Markdown preview
+                    md = result.get("markdown", "")
+                    with st.expander("Tailored CV (Markdown preview) + what changed + honest gaps", expanded=True):
+                        st.markdown(md[:6000])
+                        st.caption(md[6000:8000] if len(md) > 6000 else "")
+                    if outputs.get("markdown") and Path(outputs["markdown"]).exists():
+                        st.download_button("Download Markdown", data=Path(outputs["markdown"]).read_bytes(), file_name=Path(outputs["markdown"]).name, mime="text/markdown", key="dl_tailored_md")
+                    if outputs.get("docx") and Path(outputs["docx"]).exists():
+                        st.download_button("Download DOCX", data=Path(outputs["docx"]).read_bytes(), file_name=Path(outputs["docx"]).name, mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document", key="dl_tailored_docx")
+                    if outputs.get("pdf") and Path(outputs["pdf"]).exists():
+                        st.download_button("Download PDF", data=Path(outputs["pdf"]).read_bytes(), file_name=Path(outputs["pdf"]).name, mime="application/pdf", key="dl_tailored_pdf")
+                    elif outputs.get("pdf_error"):
+                        st.caption(outputs["pdf_error"])
+                    st.markdown("**Match score per variant**")
+                    st.dataframe(result.get("variants", []), hide_index=True, width="stretch")
+                    st.markdown("**Honest gap + do-not-claim list**")
+                    for g in result.get("honest_gaps", [])[:25]:
+                        st.markdown(f"- {g}")
+
+    with tab_letter:
+        st.caption("Role-specific cover letter drafted from matched evidence; honest can't-claim list; no invented experience.")
+        l1, l2, l3 = st.columns(3)
+        tone = l1.selectbox("Tone", ["professional", "warm", "concise", "enthusiastic"], key="letter_tone")
+        length = l2.selectbox("Length", ["short", "standard", "long"], index=1, key="letter_length")
+        recruiter_name = l3.text_input("Recruiter name (optional)", key="letter_recruiter")
+
+        if st.button("Generate cover letter", key="gen_cover_letter", width="stretch"):
+            letter = cv_prep.generate_cover_letter(
+                role_title=title,
+                company=company,
+                jd_text=jd_text,
+                match_skills=match_skills_arg,
+                missing_skills=list(dict.fromkeys(missing_skills + req_missing)) if (missing_skills or req_missing) else [],
+                evidence_lines=evidence_lines,
+                recruiter_name=recruiter_name.strip(),
+                tone=tone,
+                length=length,
+                workspace=workspace,
+            )
+            st.session_state["cover_letter_output"] = letter["letter_md"]
+        if st.session_state.get("cover_letter_output"):
+            st.markdown(st.session_state["cover_letter_output"][:6000])
+            st.download_button("Download cover letter (Markdown)", data=st.session_state["cover_letter_output"].encode("utf-8"), file_name=f"{(title or 'role').replace('/','-')[:50]}-cover-letter.md", mime="text/markdown", key="dl_cover_md")
+            # DOCX render
+            try:
+                tmp_docx = workspace / "tailored_cvs" / f"{(title or 'role').replace('/','-')[:50]}-cover-letter.docx"
+                tmp_docx.parent.mkdir(parents=True, exist_ok=True)
+                cv_prep.write_docx_from_markdown(st.session_state["cover_letter_output"], tmp_docx)
+                st.download_button("Download cover letter (DOCX)", data=tmp_docx.read_bytes(), file_name=tmp_docx.name, mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document", key="dl_cover_docx")
+            except Exception:
+                pass
+
+    with tab_ats:
+        if not master_cvs:
+            st.info("No master CV.")
+        else:
+            var = variant_pick or (master_cvs[0].name if master_cvs else "")
+            chosen_path = None
+            for p in master_cvs:
+                if var in p.name:
+                    chosen_path = p; break
+            chosen_path = chosen_path or master_cvs[0]
+            cv_text = cv_prep.read_cv_text(chosen_path) if chosen_path else ""
+            ats = cv_prep.ats_keyword_optimiser(cv_text, jd_text, profile=profile, match_skills=match_skills_arg, missing_skills=list(dict.fromkeys(missing_skills + req_missing)))
+            k1, k2, k3 = st.columns(3)
+            k1.metric("Keyword coverage", f"{ats['keyword_coverage_percent']}%" if ats["keyword_coverage_percent"] is not None else "n/a")
+            k2.metric("Keywords in CV", ats["keywords_in_cv"])
+            k3.metric("Missing required", len(ats["missing_required_keywords"]))
+            st.caption(ats["honest_caveat"])
+            st.markdown("**Missing keywords**")
+            for k in ats["missing_required_keywords"][:25]:
+                st.markdown(f"- {k}")
+            st.markdown("**Coverage per keyword**")
+            st.dataframe(ats["coverage"], hide_index=True, width="stretch")
+            st.markdown("**Coverage per section**")
+            st.json(ats["section_coverage"])
+
+    with tab_interview:
+        ip = cv_prep.interview_prep(
+            title, company, jd_text=jd_text, match_skills=match_skills_arg,
+            missing_skills=list(dict.fromkeys(missing_skills + req_missing)),
+            evidence_lines=evidence_lines,
+        )
+        i1, i2 = st.columns(2)
+        with i1:
+            st.markdown("**Likely interviewer questions**")
+            for q in ip["likely_questions"][:18]:
+                st.markdown(f"- {q}")
+            st.markdown("**Competency checklist**")
+            for ch in ip["competency_checklist"]:
+                st.markdown(f"- [ ] {ch}")
+        with i2:
+            st.markdown("**Company research summary**")
+            for x in ip["company_research_summary"][:8]:
+                st.markdown(f"- {x}")
+            st.markdown("**Honest gaps**")
+            for g in ip["honest_gaps"][:10]:
+                st.markdown(f"- {g}")
+            st.markdown("**Questions to ask**")
+            for q in ip["prep_questions_to_ask"]:
+                st.markdown(f"- {q}")
+
+        st.markdown("**STAR story scaffolds**")
+        st.caption("Drawn from real CV evidence where found; bracketed placeholders require your true recollection; result only if verified; nothing invented.")
+        for story in ip["star_stories"][:8]:
+            with st.expander(f"STAR - {story.get('competency','competency')}", expanded=False):
+                for k in ("situation", "task", "action", "result"):
+                    st.markdown(f"**{k.capitalize()}:** {story.get(k,'')}")
+                st.caption(f"evidence source: {story.get('evidence_source','')}; honest placeholder: {story.get('honest_placeholder', True)}")
+
+    with tab_outreach:
+        contact_name = st.text_input("Recruiter / hiring manager name", key="outreach_name")
+        stage = st.selectbox("Stage", ["initial", "follow_up", "interview", "after_interview"], key="outreach_stage")
+        outreach = cv_prep.recruiter_outreach(title, company, recruiter_name=contact_name.strip(), match_skills=match_skills_arg, url=url, stage=stage)
+        st.caption(outreach["honest_note"])
+        st.markdown("**Email draft**")
+        st.text_input("Subject", value=outreach["email_draft"]["subject"], key="outreach_subject_display")
+        st.text_area("Body", value=outreach["email_draft"]["body"], height=200, key="outreach_body_display")
+        st.markdown("**LinkedIn draft**")
+        st.text_area("LinkedIn message", value=outreach["linkedin_draft"], height=120, key="outreach_li_display")
+        st.markdown("**Follow-up schedule**")
+        st.dataframe(outreach["follow_up_schedule"], hide_index=True, width="stretch")
+        st.download_button("Download outreach draft (Markdown)", data=(outreach["email_draft"]["subject"] + "\n\n" + outreach["email_draft"]["body"] + "\n\n--- LinkedIn ---\n" + outreach["linkedin_draft"]).encode("utf-8"), file_name="recruiter-outreach.md", mime="text/markdown", key="dl_outreach")
+
+    with tab_versions:
+        versions = cv_prep.list_cv_versions(workspace) if hasattr(cv_prep, "list_cv_versions") else []
+        st.markdown(f"**Saved CV versions:** {len(versions)}")
+        if versions:
+            v_rows = []
+            for v in versions[-50:]:
+                v_rows.append({
+                    "id": v.get("id"), "created": v.get("created_at","")[:19], "role": v.get("role_title",""),
+                    "company": v.get("company",""), "variant": v.get("variant",""), "match": v.get("match_score"),
+                    "ats": v.get("ats_score"), "source": v.get("source",""), "outputs": ",".join((v.get("outputs") or {}).keys()),
+                    "gaps": ", ".join((v.get("honest_gaps") or [])[:4]),
+                })
+            st.dataframe(v_rows, hide_index=True, width="stretch")
+            csv = pd.DataFrame(v_rows).to_csv(index=False).encode("utf-8")
+            st.download_button("Download versions (CSV)", data=csv, file_name="cv-versions.csv", mime="text/csv", key="dl_cv_versions")
+
+            st.markdown("**Which variant performs best per source / role (real outcomes only)**")
+            perf_tracker = _load_sheet("Applications") if JOB_HUNT_TRACKER_PATH.exists() else pd.DataFrame()
+            perf = cv_prep.cv_performance(perf_tracker) if hasattr(cv_prep, "cv_performance") else {"available": False}
+            st.json(perf)
+        else:
+            st.info("No versions saved yet. Generate a tailored CV to create one.")
+
+    with tab_profile:
+        st.markdown("**Profile auto-update suggestions**")
+        suggestions = cv_prep.suggested_profile_updates(profile, workspace)
+        st.markdown("**Suggested skills to add (found in master CVs, not in profile):**")
+        suggested_skills = st.multiselect("Pick skills to add", suggestions.get("suggested_skills_to_add", []), key="profile_skill_picks")
+        suggested_titles = st.multiselect("Pick target titles to add", suggestions.get("suggested_target_titles_to_add", []), key="profile_title_picks")
+        st.caption(suggestions.get("note", ""))
+        st.markdown("**Current target titles:** " + ", ".join(suggestions.get("current_target_titles", [])))
+        if st.button("Apply approved suggestions to profile.json", key="profile_apply", width="stretch"):
+            if not suggested_skills and not suggested_titles:
+                st.info("Nothing selected.")
+            else:
+                result = cv_prep.apply_profile_update(profile_path, suggested_skills=suggested_skills, suggested_titles=suggested_titles, approved=True)
+                if result.get("applied"):
+                    st.success(f"Added skills: {result['added_skills']}; titles: {result['added_target_titles']}. Re-render.")
+
 
 def render_tracker():
     st.markdown(
