@@ -957,7 +957,10 @@ def _scores_by_url() -> dict:
     return out
 
 
-SIZE_PAT = re.compile(r"\b([\d][\d,]*\+?)\s*(?:employees|staff|people)\b", re.I)
+SIZE_PAT = re.compile(r"(?<![\d,])([\d][\d,]*\+?)\s*(?:employees|staff|people)\b", re.I)
+SIZE_RANGE_PAT = re.compile(r"(?<![\d,])(\d[\d,]*\s*[-\u2013]\s*\d[\d,]*\+?)\s*(?:employees|staff|people)\b", re.I)
+SIZE_MORE_PAT = re.compile(r"\b(more than|over)\s+(\d[\d,]*\+?)\s*(?:employees|staff|people)\b", re.I)
+SIZE_LESS_PAT = re.compile(r"\b(under|less than|fewer than)\s+(\d[\d,]*\+?)\s*(?:employees|staff|people)\b", re.I)
 
 CLOSING_PAT = re.compile(
     r"(?:applications?\s+close[sd]?|applications?\s+will\s+close|closing\s+date|closing|apply\s+by|close\s+date|applications\s+will\s+be\s+open[^.\n]*closing)[^\n.]{0,60}",
@@ -967,25 +970,62 @@ CLOSING_PAT = re.compile(
 LOC_PAT = re.compile(r"Job in ([^\n]+?)\s*-\s*SEEK", re.I)
 
 
+def _rate_size(num: int) -> str:
+    if num < 50:
+        return "Small"
+    if num < 250:
+        return "Medium"
+    if num < 1000:
+        return "Large"
+    return "Enterprise"
+
+
+def _to_int(raw: str) -> int | None:
+    numstr = raw.replace(",", "").replace("+", "").strip()
+    try:
+        return int(numstr)
+    except ValueError:
+        return None
+
+
 def _extract_company_size(text) -> tuple[str, str]:
-    m = SIZE_PAT.search(text or "")
+    text = text or ""
+
+    # Range: e.g. 101-1,000 employees / 1,001-5,000 employees
+    m = SIZE_RANGE_PAT.search(text)
+    if m:
+        raw = m.group(1).strip()
+        parts = re.split(r"[-\u2013]", raw)
+        nums = [n for n in (_to_int(p) for p in parts) if n is not None]
+        if nums:
+            estimate = sum(nums) // len(nums)  # midpoint estimate
+            return raw + " employees", _rate_size(estimate)
+
+    # More than / over N employees
+    m = SIZE_MORE_PAT.search(text)
+    if m:
+        raw_num = m.group(2)
+        num = _to_int(raw_num)
+        if num is not None:
+            return m.group(0).replace("\n", " ").strip() + "", _rate_size(num + 1)
+
+    # Under / less than / fewer than N employees
+    m = SIZE_LESS_PAT.search(text)
+    if m:
+        raw_num = m.group(2)
+        num = _to_int(raw_num)
+        if num is not None:
+            return m.group(0).strip(), _rate_size(max(0, num - 1))
+
+    # Plain number + employees
+    m = SIZE_PAT.search(text)
     if not m:
         return "", "Not specified"
     raw = m.group(1)
-    numstr = raw.replace(",", "").replace("+", "")
-    try:
-        num = int(numstr)
-    except ValueError:
+    num = _to_int(raw)
+    if num is None:
         return raw + " employees", "Not specified"
-    if num < 50:
-        rating = "Small"
-    elif num < 250:
-        rating = "Medium"
-    elif num < 1000:
-        rating = "Large"
-    else:
-        rating = "Enterprise"
-    return f"{raw} employees", rating
+    return f"{raw} employees", _rate_size(num)
 
 
 def _extract_end_date(text) -> str:
