@@ -47,7 +47,7 @@ def run(cmd):
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--limit", type=int, default=5, help="max new job ads to fetch per run")
+    ap.add_argument("--limit", type=int, default=9999, help="max new job ads to fetch per run (unlimited if higher than available)")
     ap.add_argument("--min-fit", type=float, default=60.0, help="minimum fit score to add to the tracker")
     ap.add_argument("--skip-sync", action="store_true", help="do not re-run the SEEK sync first")
     args = ap.parse_args(argv)
