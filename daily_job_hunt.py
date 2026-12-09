@@ -17,22 +17,52 @@ from pathlib import Path
 
 import pandas as pd
 
-PROFILE = Path("profile.json")
-WORKSPACE = Path(".")
-SCRIPTS = WORKSPACE / ".opencode" / "skills" / "nz-job-hunt" / "scripts"
-GOLD = WORKSPACE / "data" / "gold" / "analyst_roles.parquet"
+REPO_ROOT = Path.cwd()
+PROJECT_DIR = REPO_ROOT / "NZ-Jobs-Dashboard"
+
+# ---- Auto-detect layout: run from repo root OR from inside NZ-Jobs-Dashboard
+if PROJECT_DIR.is_dir() and (PROJECT_DIR / "nz-job-hunt").is_dir():
+    TOOLKIT = PROJECT_DIR
+elif (REPO_ROOT / "nz-job-hunt").is_dir():
+    TOOLKIT = REPO_ROOT
+    PROJECT_DIR = REPO_ROOT
+else:
+    TOOLKIT = PROJECT_DIR if PROJECT_DIR.is_dir() else REPO_ROOT
+
+if (TOOLKIT / "nz-job-hunt").is_dir():
+    WORKSPACE = TOOLKIT / "nz-job-hunt"
+else:
+    WORKSPACE = REPO_ROOT
+
+SCRIPTS = TOOLKIT / ".opencode" / "skills" / "nz-job-hunt" / "scripts"
+
+PROFILE = WORKSPACE / "profile.json"
+if not PROFILE.exists() and (REPO_ROOT / "profile.json").exists():
+    PROFILE = REPO_ROOT / "profile.json"
+
+GOLD = TOOLKIT / "data" / "gold" / "analyst_roles.parquet"
+if not GOLD.exists():
+    for cand in [REPO_ROOT / "data" / "gold" / "analyst_roles.parquet",
+                 REPO_ROOT / "NZ-Jobs-Dashboard" / "data" / "gold" / "analyst_roles.parquet",
+                 REPO_ROOT / "analyst_roles.parquet"]:
+        if cand.exists():
+            GOLD = cand; break
+
 JDS = WORKSPACE / "jds"
 SCORES = WORKSPACE / "scores.json"
 TRACKER = WORKSPACE / "applications.xlsx"
 
-if not SCRIPTS.is_dir():
+if not (SCRIPTS / "fetch_jd.py").exists() or not (SCRIPTS / "tracker.py").exists():
     # try common locations
-    for p in [Path("NZ-Jobs-Dashboard"), Path("../NZ-Jobs-Dashboard"), Path("/mnt/e/data-portfolio/NZ-Jobs-Dashboard")]:
-        if p.is_dir():
-            SCRIPTS = p / "scripts"
-            break
+    for base in [REPO_ROOT, REPO_ROOT / "NZ-Jobs-Dashboard", REPO_ROOT.parent / "NZ-Jobs-Dashboard", Path("/mnt/e/NZ-Jobs-Dashboard"), Path("/mnt/e/data-portfolio/NZ-Jobs-Dashboard")]:
+        cand_scripts = base / ".opencode" / "skills" / "nz-job-hunt" / "scripts"
+        if (cand_scripts / "fetch_jd.py").exists() and (cand_scripts / "tracker.py").exists():
+            SCRIPTS = cand_scripts; break
+        alt = base / "scripts"
+        if (alt / "fetch_jd.py").exists() and (alt / "tracker.py").exists():
+            SCRIPTS = alt; break
 
-if not SCRIPTS.is_dir():
+if not (SCRIPTS / "fetch_jd.py").exists():
     print(f"scripts not found at {SCRIPTS}; cannot run scoring.")
     sys.exit(1)
 
@@ -58,7 +88,19 @@ def main(argv=None) -> int:
         return 1
 
     if not args.skip_sync:
-        if run([sys.executable, str(SCRIPTS / "sync_nz_jobs.py")]) != 0:
+        # sync_nz_jobs.py lives in NZ-Jobs-Dashboard/scripts (not .opencode skills)
+        sync_script = None
+        for cand in [
+            TOOLKIT / "scripts" / "sync_nz_jobs.py",
+            SCRIPTS / "sync_nz_jobs.py",
+            REPO_ROOT / "NZ-Jobs-Dashboard" / "scripts" / "sync_nz_jobs.py",
+            REPO_ROOT / "scripts" / "sync_nz_jobs.py",
+        ]:
+            if Path(cand).exists():
+                sync_script = cand; break
+        if sync_script is None:
+            print("sync_nz_jobs.py not found; skipping sync; using existing dataset.")
+        elif run([sys.executable, str(sync_script)]) != 0:
             print("Sync failed; continuing with existing dataset.")
 
     if not GOLD.exists():

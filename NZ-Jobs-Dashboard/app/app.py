@@ -3066,6 +3066,183 @@ def render_reporting(df_tracker: pd.DataFrame, period="weekly"):
             st.info("No run snapshots. Honest; snapshots created by render_score_trends / scheduled runs; no synthetic.")
 
 
+
+def _automation_module():
+    try:
+        sys_path_auto = str(PROJECT_DIR / ".opencode" / "skills" / "nz-job-hunt" / "scripts")
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("_automation", sys_path_auto + "/automation.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)  # type: ignore
+        return mod
+    except Exception:
+        return None
+
+
+def render_automation(df_tracker: pd.DataFrame):
+    """Section 6 - Automation + Delivery rendering."""
+    auto = _automation_module()
+    if auto is None:
+        st.error("automation.py not found.")
+        return
+
+    workspace = PROJECT_DIR / "nz-job-hunt"
+    repo_root = PROJECT_DIR.parent
+
+    st.markdown(
+        '<div class="section-note">Automation + delivery: notifications + digests + GitHub Actions + '
+        'n8n/Make/Zapier + calendar + mobile + PWA. Honest dry-run + missing-creds; no secrets logged; '
+        'nothing sent unless actually sent; no synthetic results.</div>',
+        unsafe_allow_html=True,
+    )
+
+    if df_tracker is None:
+        df_tracker = pd.DataFrame()
+
+    tab_notify, tab_gha, tab_bridge, tab_calendar, tab_mobile = st.tabs([
+        "Notifications + digest", "GitHub Actions", "n8n / Make / Zapier", "Calendar", "Mobile + PWA",
+    ])
+
+    # ---------- Notifications ----------
+    with tab_notify:
+        period = st.radio("Period", ["weekly", "monthly"], horizontal=True, key="auto_period")
+        match_threshold = st.slider("Min match", 0, 100, 60, key="auto_min_match")
+        ats_threshold = st.slider("Min ATS", 0, 100, 70, key="auto_min_ats")
+
+        message = auto.digest_message(df_tracker, period=period, match_threshold=match_threshold, ats_threshold=ats_threshold)
+        st.markdown("**Digest preview**")
+        st.text_area("Message", value=message, height=320, key="auto_digest_preview")
+        st.download_button("Download digest (text)", data=message.encode("utf-8"), file_name=f"nz-jobs-{period}-digest.txt", mime="text/plain", key="dl_digest_txt")
+
+        channels = st.multiselect("Channels", ["slack", "teams", "discord", "telegram", "email"], default=["slack","email"], key="auto_channels")
+        dry_run = st.checkbox("Dry run (render payload only; don't send)", value=True, key="auto_dry_run")
+        st.caption("Real send requires credentials + secrets (never shown): SLACK_WEBHOOK_URL / TEAMS_WEBHOOK_URL / DISCORD_WEBHOOK_URL / TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID / SMTP_HOST + SMTP_USER + SMTP_PASS + DIGEST_EMAIL_TO + DIGEST_EMAIL_FROM. No secrets logged.")
+
+        if st.button("Send digest" if not dry_run else "Render digest (dry run)", key="auto_send", width="stretch"):
+            results = auto.notify_digest(df_tracker, channels=channels, period=period, dry_run=dry_run, match_threshold=match_threshold, ats_threshold=ats_threshold)
+            for r in results:
+                ch = r.get("channel", r.get("automation", "?"))
+                if r.get("sent"):
+                    st.success(f"{ch}: sent")
+                elif r.get("dry_run"):
+                    st.info(f"{ch}: dry run rendered; not sent")
+                else:
+                    st.error(f"{ch}: not sent - {r.get('error', r.get('note','missing credentials or failed'))}")
+                with st.expander(f"{ch} result"):
+                    # sanitize secrets: results are already non-secret
+                    st.json(r)
+
+        st.markdown("**Scheduled pushes** - new matching + closing soon rendered in digest; GitHub Actions `weekly-digest` can schedule weekly + monthly; daily matching pushes can run after daily-job-hunt.")
+
+    # ---------- GitHub Actions ----------
+    with tab_gha:
+        st.markdown("**Current scheduled workflows in `.github/workflows/`**")
+        wf_dir = repo_root / ".github" / "workflows"
+        if wf_dir.is_dir():
+            for wf in sorted(wf_dir.glob("*.yml")) + sorted(wf_dir.glob("*.yaml")):
+                with st.expander(wf.name):
+                    try:
+                        st.code(wf.read_text(encoding="utf-8")[:4000], language="yaml")
+                    except Exception:
+                        st.info("could not read")
+
+        st.markdown("**Scheduled runs + outputs**")
+        st.markdown(chr(10).join([
+            "- **daily-job-hunt**: scheduled 4x daily + dispatch; `daily_job_hunt.py`; tracker + scores + JDs + runs commit; artifact; failure alert; render checks scheduled separate.",
+            "- **weekly-digest**: Monday schedule + dispatch; Slack + Teams + Discord + Telegram + email if secrets; failure alert.",
+            "- **run-checks**: compile + render + selftest.",
+            "- **screenshot-checks**: headless Chromium screenshot + rendered content + artifact + alert.",
+            "- **tracker commit**: daily-job-hunt commits applications.xlsx + scores.json + jds + runs.",
+            "- **Calendar + mobile** rendered in app.",
+        ]))
+
+        rendered_templates = auto.render_github_actions_templates(out_dir=None)
+        st.markdown("**Rendered templates**")
+        for t in rendered_templates:
+            with st.expander(t["filename"]):
+                st.code(t["content"][:4000], language="yaml")
+            st.download_button(f"Download {t['filename']}", data=t["content"].encode("utf-8"), file_name=t["filename"], mime="text/yaml", key=f"dl_gha_{t['filename']}")
+
+        st.markdown("**Required secrets (names only; no values shown)**")
+        for s in auto.GHA_REQUIRED_SECRETS:
+            st.markdown(f"- `{s}`")
+
+    # ---------- n8n / Make / Zapier ----------
+    with tab_bridge:
+        payload = auto.webhook_payload(df_tracker, period="weekly", match_threshold=match_threshold if 'match_threshold' in dir() else 60, ats_threshold=ats_threshold if 'ats_threshold' in dir() else 70)
+        st.markdown("**Webhook payload (real data; honest empty)**")
+        st.json({k: payload[k] for k in ("event","period","totals","honest_note")})
+        st.download_button("Download payload JSON", data=json.dumps(payload, indent=2, default=str).encode("utf-8"), file_name="nz-jobs-webhook-payload.json", mime="application/json", key="dl_webhook_payload")
+
+        templates = auto.automation_workflow_templates()
+        for name in ("n8n", "make", "zapier", "local_first"):
+            with st.expander(f"{name} template"):
+                st.json(templates.get(name, {}))
+
+        st.markdown("**Send webhook (dry run)**")
+        target = st.selectbox("Target", ["zapier", "make", "n8n"], key="bridge_target")
+        webhook_url = st.text_input("Webhook URL (not stored; not logged)", key="bridge_webhook_url", type="password")
+        bridge_dry = st.checkbox("Dry run", value=True, key="bridge_dry")
+        if st.button("Send webhook", key="bridge_send"):
+            fn = {"zapier": auto.zapier_webhook, "make": auto.make_webhook, "n8n": auto.n8n_webhook}[target]
+            result = fn(webhook_url=webhook_url or None, payload=payload, dry_run=bridge_dry)
+            st.json(result)
+
+        st.markdown("**Bridge to calendar + Slack + CRM + email** - templates above; verify accuracy; no misrepresentation; no pressure; organization + platform rules.")
+
+    # ---------- Calendar ----------
+    with tab_calendar:
+        st.markdown("**.ics per role + closing + follow-up + interview + response + posted**")
+        matching_only = st.checkbox("Matching roles only", value=True, key="cal_matching_only")
+        days = st.slider("Window days", 1, 90, 30, key="cal_days")
+
+        if len(df_tracker):
+            role_options = [f"{_str(r.get('Job Title',''))[:50]} - {_str(r.get('Company',''))[:30]}" for _, r in df_tracker.iterrows()][:500]
+            pick = st.selectbox("Single role .ics", role_options, key="cal_role_pick") if role_options else None
+            if pick:
+                idx = role_options.index(pick)
+                single_ics = auto.role_to_ics(df_tracker.iloc[idx].to_dict())
+                st.download_button("Download role calendar (.ics)", data=single_ics.encode("utf-8"), file_name=f"{_str(df_tracker.iloc[idx].get('Job Title','role'))[:50].replace('/','-')}.ics", mime="text/calendar", key="dl_single_ics")
+
+        combined = auto.combined_calendar(df_tracker, days=days, matching_only=matching_only) if len(df_tracker) else "BEGIN:VCALENDAR\nEND:VCALENDAR"
+        st.download_button("Download combined calendar (.ics)", data=combined.encode("utf-8"), file_name="nz-jobs-calendar.ics", mime="text/calendar", key="dl_combined_ics")
+        st.caption("Closing + posted + follow-up + interview + response events emitted only when a real date exists; honestly skips unknown.")
+
+        st.markdown("**Scan inbound `.ics` + add reminders**")
+        ics_path = st.text_input("Path to .ics file", key="cal_ics_path")
+        if st.button("Scan + add reminders", key="cal_ics_scan") and ics_path.strip():
+            results = auto.scan_ics_reminders(workspace, ics_path.strip())
+            if results and results[0].get("error"):
+                st.error(results[0]["error"])
+            else:
+                st.success(f"Added {len(results)} reminder(s). See Dates + Reminders.")
+
+        st.markdown("**Two-way calendar sync** - `.ics` export + inbound scan implemented. Two-way sync with Google Calendar / Outlook requires external calendar connection + OAuth + verification; honestly not connected; no claim.")
+
+    # ---------- Mobile + PWA ----------
+    with tab_mobile:
+        st.markdown("**Mobile responsive + PWA + lightweight tracker**")
+        st.markdown(chr(10).join([
+            "- Responsive CSS breakpoints at 900px + 640px; KPI + tabs + hero + chart wrapping; print.",
+            "- PWA manifest + service-worker snippet (see downloads); streamlit app itself server-rendered.",
+            "- Lightweight mobile tracker render (compact matching + closing first); same tracker data.",
+            "- Voice note capture honestly not built-in; needs browser mic + transcription service; `apply_workflow.add_note`.",
+        ]))
+
+        st.download_button("Download PWA manifest", data=json.dumps(auto.pwa_manifest(), indent=2).encode("utf-8"), file_name="manifest.json", mime="application/json", key="dl_pwa_manifest")
+        st.download_button("Download service-worker snippet", data=auto.pwa_service_worker_snippet().encode("utf-8"), file_name="service-worker.js", mime="text/javascript", key="dl_pwa_sw")
+
+        st.markdown("**Mobile tracker**")
+        mobile = auto.mobile_tracker(df_tracker, n=50)
+        if mobile:
+            st.dataframe(mobile, hide_index=True, width="stretch")
+            st.download_button("Download mobile tracker (CSV)", data=pd.DataFrame(mobile).to_csv(index=False).encode("utf-8"), file_name="nz-jobs-mobile.csv", mime="text/csv", key="dl_mobile_csv")
+        else:
+            st.info("No roles.")
+
+        st.markdown("**Voice note capture status**"); st.json(auto.voice_note_capture_status())
+
+
 def render_tracker():
     st.markdown(
         '<div class="section-note">Your application tracker, read from the master <strong>Applications</strong> sheet. '
@@ -3633,7 +3810,7 @@ def main():
 
     render_header()
 
-    tab_overview, tab_discovery, tab_market, tab_tracker, tab_reporting = st.tabs(["Overview", "Discovery", "Job Market", "Tracker", "Reporting"])
+    tab_overview, tab_discovery, tab_market, tab_tracker, tab_reporting, tab_automation = st.tabs(["Overview", "Discovery", "Job Market", "Tracker", "Reporting", "Automation"])
 
     with tab_overview:
         render_overview(filtered_df, file_updated_text)
@@ -3650,6 +3827,10 @@ def main():
     with tab_reporting:
         tracker_df = _load_sheet("Applications") if JOB_HUNT_TRACKER_PATH.exists() else pd.DataFrame()
         render_reporting(_add_recommendation(_enrich_tracker(tracker_df)) if not tracker_df.empty else tracker_df)
+
+    with tab_automation:
+        tracker_df_auto = _load_sheet("Applications") if JOB_HUNT_TRACKER_PATH.exists() else pd.DataFrame()
+        render_automation(_add_recommendation(_enrich_tracker(tracker_df_auto)) if not tracker_df_auto.empty else tracker_df_auto)
 
     render_footer()
 

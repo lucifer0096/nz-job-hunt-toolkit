@@ -64,22 +64,61 @@ jobs:
           # Install headless Chromium + deps
           python -m playwright install --with-deps chromium
 
-      - name: Check profile & exit gracefully
+      - name: Check profile + run daily hunt
         id: hunt
         run: |
-          PROFILE="profile.json"
-          if [ ! -f "$PROFILE" ]; then
-            echo "profile.json not found at $PROFILE — skipping daily hunt (place profile.json in repo root to enable full auto-run)"
-          else
-            echo "profile.json found — daily hunt enabled (run locally or add scripts for full auto-run)"
+          if [ ! -f profile.json ] && [ ! -f NZ-Jobs-Dashboard/nz-job-hunt/profile.json ]; then
+            echo "profile.json not found - skipping daily hunt (place profile.json to enable full auto-run); exiting 0."
+            exit 0
           fi
-          # Always exit 0 so the workflow never fails
-          exit 0
+          echo "profile.json found - running daily hunt."
+          python3 daily_job_hunt.py \
+            --limit "${{ github.event.inputs.limit || '9999' }}" \
+            --min-fit "${{ github.event.inputs.min_fit || '60' }}" \
+            --weeks-back "${{ github.event.inputs.weeks_back || '3' }}"
+          # failure not blocked here? failure alerts run on workflow failure
+
+      - name: Save run snapshot
+        if: always()
+        run: |
+          python3 - <<'PY'
+            import sys
+            sys.path.insert(0, 'NZ-Jobs-Dashboard/app')
+            sys.path.insert(0, 'NZ-Jobs-Dashboard/.opencode/skills/nz-job-hunt/scripts')
+            try:
+                import app
+                if app.JOB_HUNT_TRACKER_PATH.exists():
+                    tracker_df = app._load_sheet('Applications')
+                    if len(tracker_df):
+                        app._save_run_snapshot(app._add_recommendation(app._enrich_tracker(tracker_df)))
+            except Exception as e:
+                print('snapshot save skipped:', e)
+          PY
 
       - name: Upload tracker artefact
-        if: steps.hunt.outputs.conclusion == 'success'
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: applications-xlsx
-          path: ./applications.xlsx
+          path: NZ-Jobs-Dashboard/nz-job-hunt/applications.xlsx
           if-exists: true
+
+      - name: Commit tracker + scores + JDs + runs
+        if: always()
+        run: |
+          git add NZ-Jobs-Dashboard/nz-job-hunt/applications.xlsx NZ-Jobs-Dashboard/nz-job-hunt/scores.json || true
+          git add NZ-Jobs-Dashboard/nz-job-hunt/jds/ NZ-Jobs-Dashboard/nz-job-hunt/runs/ || true
+          git diff --cached --quiet || git commit -m "Daily job hunt update - tracker + scores + JDs + runs"
+          git push origin main || true
+
+      - name: Failure alert
+        if: failure()
+        run: |
+          echo "Daily Job Hunt workflow FAILED. Check logs + tracker + scoring + scraper + profile." >&2
+          if [ -n "${SLACK_WEBHOOK_URL}" ]; then
+            curl -sS -X POST -H 'Content-Type: application/json' \
+              -d '{"text":"Daily Job Hunt workflow FAILED. Check GitHub Actions logs."}' \
+              "$SLACK_WEBHOOK_URL" || true
+          fi
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
