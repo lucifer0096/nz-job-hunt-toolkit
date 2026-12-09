@@ -3243,6 +3243,214 @@ def render_automation(df_tracker: pd.DataFrame):
         st.markdown("**Voice note capture status**"); st.json(auto.voice_note_capture_status())
 
 
+
+def _quality_module():
+    try:
+        sys_path_qp = str(PROJECT_DIR / ".opencode" / "skills" / "nz-job-hunt" / "scripts")
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("_quality_privacy", sys_path_qp + "/quality_privacy.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)  # type: ignore
+        return mod
+    except Exception:
+        return None
+
+
+def render_quality():
+    """Section 7 - Quality, privacy, reliability rendering."""
+    qp = _quality_module()
+    if qp is None:
+        st.error("quality_privacy.py not found."); return
+
+    repo_root = PROJECT_DIR.parent
+    workspace = PROJECT_DIR / "nz-job-hunt"
+
+    st.markdown(
+        '<div class="section-note">Quality + privacy + reliability: tests + schema + scraper resilience + '
+        'privacy + PII scan + repo hygiene + runbook + export + delete. Honest findings; no secrets printed; '
+        'no modification or remediation performed without explicit confirmation.</div>',
+        unsafe_allow_html=True,
+    )
+
+    tab_tests, tab_scrape, tab_privacy, tab_repo = st.tabs([
+        "Tests + schema", "Scraper resilience", "Privacy + PII + secrets", "Repo hygiene + runbook + LFS",
+    ])
+
+    # ---------- Tests + schema ----------
+    with tab_tests:
+        st.markdown("**Tests** - unit + integration + e2e scaffolding + regression for rendering + filters + scoring + tracker rebuild. Fixtures separate from personal data.")
+
+        c1, c2, c3 = st.columns(3)
+        if c1.button("Run unit + integration tests (unittest)", key="qp_run_tests", width="stretch"):
+            with st.spinner("Running tests..."):
+                result = qp.run_pytest_if_available(str(repo_root / "tests"))
+            if result.get("ok"):
+                st.success(f"Tests passed - runner={result.get('runner')}")
+            else:
+                st.error(f"Tests failed - runner={result.get('runner','n/a')}")
+            st.code((result.get("stdout","") + "\n" + result.get("stderr",""))[:4000])
+
+        if c2.button("Run repo selftest", key="qp_selftest", width="stretch"):
+            result = qp.run_selftest()
+            if result.get("ok"): st.success("Selftest PASS")
+            else: st.error("Selftest FAILED or unavailable")
+            st.code((result.get("stdout","") + "\n" + result.get("stderr","") + result.get("error",""))[:3000])
+
+        if c3.button("Validate tracker + scores schema", key="qp_schema", width="stretch"):
+            ts = qp.validate_tracker_schema(workspace); ss = qp.validate_scores_json(workspace)
+            st.json({"tracker": ts, "scores": ss})
+
+        st.markdown("**Schema requirements**")
+        st.markdown("**Tracker columns:** " + ", ".join(qp.TRACKER_REQUIRED_COLUMNS))
+        st.markdown("**Sheets:** Applications + Filtered + Summary + " + ", ".join(qp.TRACKER_GROUP_SHEETS))
+        st.markdown("**Scoring keys:** " + ", ".join(qp.SCORE_REQUIRED_KEYS))
+        st.markdown("**Score components:** " + ", ".join(qp.SCORE_COMPONENTS_REQUIRED))
+
+        st.markdown("**Rendering + filters check**")
+        st.caption("app.main() renders; `_apply_user_filters` returns shorter/empty filtered frames on tighter filters; filtered + master + scoring + dates + company + reporting + automation render. e2e Playwright screenshot check scheduled.")
+
+        st.markdown("**E2E Playwright screenshot check**")
+        if st.button("Run local screenshot check", key="qp_screenshot", width="stretch"):
+            result = qp.screenshot_on_failure("http://localhost:8501", repo_root / "screenshot-qa.png")
+            if result.get("ok"): st.success(f"Screenshot saved {result['screenshot']}")
+            else: st.warning(result.get("note") or result.get("error"))
+                # no fabricated screenshot claimed
+
+    # ---------- Scraper resilience ----------
+    with tab_scrape:
+        st.markdown("**Retries + backoff + rate limits + stale cache + source health + rendered/API fallback + screenshot-on-failure + canary checks**")
+
+        s1, s2 = st.columns(2)
+        with s1:
+            st.markdown("**Stale cache**")
+            cache_path = st.text_input("Cache file", value=str(workspace / "applications.xlsx"), key="qp_cache_path")
+            max_age = st.slider("Max age (days)", 1, 30, 3, key="qp_max_age")
+            st.json(qp.stale_cache_guard(cache_path, max_age_days=max_age))
+        with s2:
+            st.markdown("**Rate limiter + retry**")
+            st.caption("`retry_call` + `http_get_with_retry` retries + exponential backoff + jitter; `RateLimiter` min interval; honest errors; no fabricated content.")
+
+        st.markdown("**Source health checks**")
+        canary = st.checkbox("Check canary URLs (network)", value=False, key="qp_canary")
+        try:
+            sys_disc = str(PROJECT_DIR / ".opencode" / "skills" / "nz-job-hunt" / "scripts")
+            import importlib.util
+            spec = importlib.util.spec_from_file_location("_disc_for_health", sys_disc + "/discovery.py")
+            disc = importlib.util.module_from_spec(spec); spec.loader.exec_module(disc)  # type: ignore
+            sources = disc.source_registry()
+        except Exception:
+            sources = {}
+        if st.button("Run source health checks", key="qp_source_health", width="stretch"):
+            checks = qp.source_health_checks(sources, canary=canary, workspace=workspace)
+            st.dataframe(checks, hide_index=True, width="stretch")
+
+        st.markdown("**Canary check**")
+        canary_url = st.text_input("Canary URL", key="qp_canary_url", placeholder="https://www.seek.co.nz")
+        canary_marker = st.text_input("Expected marker (optional)", key="qp_canary_marker", placeholder="SEEK")
+        if st.button("Run canary", key="qp_canary_run") and canary_url.strip():
+            st.json(qp.canary_check(canary_url.strip(), canary_url=canary_url.strip(), canary_marker=canary_marker.strip() or None))
+
+        st.markdown("**Screenshot on failure**")
+        failure_url = st.text_input("Page URL", key="qp_failure_url", value="http://localhost:8501")
+        if st.button("Capture screenshot on failure", key="qp_screenshot_failure"):
+            result = qp.screenshot_on_failure(failure_url, repo_root / "screenshot-failure.png")
+            if result.get("ok"): st.success(f"Saved {result['screenshot']}")
+            else: st.error(result.get("note") or result.get("error"))
+
+    # ---------- Privacy + PII + secrets ----------
+    with tab_privacy:
+        st.markdown("**Privacy + PII + secrets scan** - masked; no secrets printed; honest; no modification; verify before pushing.")
+        scan_contents = st.checkbox("Scan file contents (slower; safe extensions)", value=False, key="qp_scan_contents")
+        max_files = st.slider("Max files", 10, 500, 200, key="qp_max_files")
+        if st.button("Scan repo for PII + secrets + committed sensitive artifacts", key="qp_repo_scan", width="stretch"):
+            with st.spinner("Scanning..."):
+                scan = qp.scan_repo_pii(repo_root, scan_contents=scan_contents, max_files=max_files)
+            st.metric("Findings", scan["n_findings"]); st.metric("Tracked files", scan["tracked_files"])
+            if scan["findings"]:
+                rows = []
+                for f in scan["findings"]:
+                    row = {"type": f["type"], "path": f["path"]}
+                    if f["type"] in ("pii","secret"):
+                        row["count"] = f.get("count","")
+                        kinds = ", ".join(sorted(set(x.get("kind","") for x in f.get("findings",[]))))
+                        row["kinds"] = kinds
+                    else:
+                        row["what"] = f.get("what", f.get("type",""))
+                    rows.append(row)
+                st.dataframe(rows, hide_index=True, width="stretch")
+                st.download_button("Download scan report (JSON; masked; no secrets)", data=json.dumps(scan, indent=2).encode("utf-8"), file_name="privacy-scan.json", mime="application/json", key="dl_privacy_scan")
+            else:
+                st.success("No findings in scan (with current checks); verify separately.")
+            st.caption(scan.get("note",""))
+
+        st.markdown("**Text scan (paste; masked output only)**")
+        sample = st.text_area("Text to scan", key="qp_pii_text", height=120, placeholder="Paste a snippet; output shows kind + masked match, not full secrets.")
+        if sample:
+            pii = qp.scan_pii(sample); sec = qp.scan_secrets(sample)
+            st.markdown(f"PII findings: {len(pii)}; secret findings: {len(sec)}")
+            st.json(pii + sec)
+
+        st.markdown("**Committed sensitive artifacts checklist**")
+        st.markdown("- `Master CVs/` NOT committed (gitignored); personal CVs local or private repo")
+        st.markdown("- `.env`, `.streamlit/secrets.toml`, `credentials`, API keys, webhooks, SMTP creds NOT in commits/logs")
+        st.markdown("- `applications.xlsx`, `scores.json`, `jds/`, `runs/`, `profile.json`, `tailored_cvs/` contain personal data; local-first OR repo-private; verify repo visibility")
+        st.markdown("- secrets in GitHub `Settings > Secrets`; `.env.example` names only")
+        st.markdown("- no fabricated PII in tests/fixtures")
+
+        st.markdown("**Data retention + export + delete**")
+        retention = qp.data_retention(workspace)
+        st.metric("Personal/project files in workspace", retention["n_files"])
+        st.caption(retention["note"])
+        if st.button("Export data inventory (no secrets content)", key="qp_export", width="stretch"):
+            out = repo_root / "data-inventory.json"
+            qp.export_data(workspace, out); st.success(f"Exported {out}")
+        with st.expander("Delete generated outputs (requires explicit confirmation)"):
+            st.caption("Only explicitly confirmed + matched paths inside workspace deleted. No destructive action by default. Source + Master CVs + profile untouched unless explicitly targeted. Backup first.")
+            patterns_raw = st.text_input("Glob patterns comma-separated", key="qp_delete_patterns", placeholder="tailored_cvs/*, runs/*.json")
+            confirm = st.checkbox("I confirm deletion of matched generated outputs", key="qp_delete_confirm")
+            if st.button("Delete confirmed", key="qp_delete", width="stretch"):
+                patterns = [x.strip() for x in patterns_raw.split(",") if x.strip()]
+                result = qp.delete_data(workspace, patterns=patterns, confirm=confirm)
+                st.json(result)
+
+    # ---------- Repo hygiene + runbook + LFS ----------
+    with tab_repo:
+        st.markdown("**Repo hygiene checklist**")
+        for item in qp.REPO_HYGIENE_CHECKLIST:
+            st.markdown(f"- [ ] {item}")
+
+        st.markdown("**`.gitignore` verification**")
+        verify = qp.verify_gitignore(repo_root); st.json(verify)
+
+        st.markdown("**`.env.example`**"); st.code(qp.ENV_EXAMPLE[:3000], language="bash")
+        env_example = repo_root / ".env.example"
+        if st.button("Write `.env.example` (names only; no secrets)", key="qp_write_env", width="stretch"):
+            env_example.write_text(qp.ENV_EXAMPLE, encoding="utf-8"); st.success(f"Written {env_example}")
+        st.download_button("Download `.env.example`", data=qp.ENV_EXAMPLE.encode("utf-8"), file_name=".env.example", mime="text/plain", key="dl_env_example")
+
+        st.markdown("**Runbook**")
+        runbook = repo_root / "RUNBOOK.md"
+        if runbook.exists():
+            st.code(runbook.read_text(encoding="utf-8")[:6000], language="markdown")
+        if st.button("Write runbook", key="qp_write_runbook", width="stretch"):
+            runbook.write_text(qp.RUNBOOK_MARKDOWN, encoding="utf-8"); st.success("Runbook written.")
+
+        st.markdown("**Git LFS for tracker binaries (if sharing)**")
+        st.code(qp.LFS_GUIDE, language="markdown")
+        st.markdown("Repo `.gitattributes` currently includes `*.xlsx`, `*.xls`, `*.csv`, `*.RData`, `*.rdata` + others. Not migrated without explicit approval + backup + history rewrite notice.")
+
+        st.markdown("**Pre-commit**")
+        st.code("""repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.4.0
+    hooks: [trailing-whitespace, end-of-file-fixer, check-yaml, check-added-large-files, ...]
+  - repo: https://github.com/pre-commit/mirrors-black
+    ...
+""", language="yaml")
+
+        st.markdown("**Branch protection on `main`:** require PR review; required checks (run-checks, screenshot-checks); no force-push; restrict admins; signed commits if appropriate; keep `main` clean; feature branches.")
+
+
 def render_tracker():
     st.markdown(
         '<div class="section-note">Your application tracker, read from the master <strong>Applications</strong> sheet. '
@@ -3810,7 +4018,7 @@ def main():
 
     render_header()
 
-    tab_overview, tab_discovery, tab_market, tab_tracker, tab_reporting, tab_automation = st.tabs(["Overview", "Discovery", "Job Market", "Tracker", "Reporting", "Automation"])
+    tab_overview, tab_discovery, tab_market, tab_tracker, tab_reporting, tab_automation, tab_quality = st.tabs(["Overview", "Discovery", "Job Market", "Tracker", "Reporting", "Automation", "Quality + Privacy"])
 
     with tab_overview:
         render_overview(filtered_df, file_updated_text)
@@ -3831,6 +4039,9 @@ def main():
     with tab_automation:
         tracker_df_auto = _load_sheet("Applications") if JOB_HUNT_TRACKER_PATH.exists() else pd.DataFrame()
         render_automation(_add_recommendation(_enrich_tracker(tracker_df_auto)) if not tracker_df_auto.empty else tracker_df_auto)
+
+    with tab_quality:
+        render_quality()
 
     render_footer()
 
