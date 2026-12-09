@@ -227,6 +227,8 @@ def import_scores(workspace: str | Path, scores_path: str | Path, sheet: str = "
     for item in data:
         if float(item.get("fit_score", 0)) < min_score:
             continue
+        if float(item.get("ats_score", 0)) < 70:
+            continue
         if add_row(workspace, sheet, {
             "company": item.get("company", ""),
             "role": item.get("title", ""),
