@@ -1,6 +1,6 @@
 # NZ Jobs Toolkit
 
-[![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://nz-job-hunt-toolkit.streamlit.app)
+[![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://nz-jobs-dashboard.streamlit.app)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![GitHub repo](https://img.shields.io/badge/repo-lucifer0096%2Fnz--job--hunt--toolkit-181717)](https://github.com/lucifer0096/nz-job-hunt-toolkit)
 
@@ -8,7 +8,7 @@ Automated NZ job hunt toolkit with live SEEK data, ATS scoring, and Streamlit da
 
 **Repository:** [lucifer0096/nz-job-hunt-toolkit](https://github.com/lucifer0096/nz-job-hunt-toolkit)
 
-**App:** [Open local app](http://localhost:8501) · [App source code](https://github.com/lucifer0096/nz-job-hunt-toolkit/tree/main/NZ-Jobs-Dashboard/app/app.py) · [Streamlit Cloud deploy](https://share.streamlit.io) · **Cloud URL:** `https://nz-job-hunt-toolkit.streamlit.app` (once deployed)
+**App:** [Open local app](http://localhost:8501) · [App source code](https://github.com/lucifer0096/nz-job-hunt-toolkit/tree/main/NZ-Jobs-Dashboard/app/app.py) · [Streamlit Cloud deploy](https://share.streamlit.io) · **Cloud URL:** `https://nz-jobs-dashboard.streamlit.app` (once deployed)
 
 This toolkit automates the process of fetching, scoring, and tracking data analyst and BI roles from New Zealand job portals. It consists of:
 
@@ -104,7 +104,7 @@ streamlit run NZ-Jobs-Dashboard/app/app.py
 1. Go to https://share.streamlit.io
 2. Connect GitHub repo `lucifer0096/nz-job-hunt-toolkit`
 3. **Main file path:** `NZ-Jobs-Dashboard/app/app.py`
-4. Deploy → app will be live at `https://nz-job-hunt-toolkit.streamlit.app`
+4. Deploy → app will be live at `https://nz-jobs-dashboard.streamlit.app`
 
 ## Quick Start
 
