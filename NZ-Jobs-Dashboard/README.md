@@ -1,147 +1,66 @@
-# NZ Jobs Toolkit
+# NZ Jobs Dashboard
 
-Automated NZ job hunt toolkit with live SEEK data, ATS scoring, and Streamlit dashboard.
+Inside the **nz-job-hunt-toolkit** repo. Full documentation: repo root `README.md`. App + toolkit details live there; this file is a short pointer.
 
-**Repository:** [lucifer0096/nz-job-hunt-toolkit](https://github.com/lucifer0096/nz-job-hunt-toolkit)
-
-This toolkit automates the process of fetching, scoring, and tracking data analyst and BI roles from New Zealand job portals. It consists of:
-
-- **Live SEEK data** fetched and refreshed daily via GitHub Actions
-- **ATS-style fit scoring** against your profile (target titles, salary, skills, seniority)
-- **Streamlit dashboard** — a merged "Job Market + Applications" tab view
-- **Excel tracker** — your personal application ledger with Match/ATS scores and Fit recommendations
-- **Daily workflow** — 4× daily automatic runs (every 6 hours, timed for Auckland NZDT)
-
-## Features
-
-- ✅ Fetches jobs from SEEK, Trade Me, LinkedIn, and Govt Jobs portals
-- ✅ Rules-based fit scoring (model-free, deterministic, reproducible)
-- ✅ Auto-populated tracker Excel with Match Score, ATS Score, and Apply/Consider/Skip recommendations
-- ✅ Daily GitHub Actions workflow (4× daily, guaranteed exit 0)
-- ✅ Profile-driven scoring (11 target titles, $80–100k NZD, 5 years experience, 17 skills)
-- ✅ Dark themed Streamlit dashboard with KPI cards, freshness pill, and horizontal bar charts
-- ✅ All four NZ job portals covered (SEEK primary, Trade Me/LinkedIn/Govt via browser adapters)
-- ✅ Source tagging on all job data (seek, linkedin, trademe, govt)
-
-## Quick Start
+## App
 
 ```bash
-# Clone the repo
-git clone https://github.com/lucifer0096/nz-job-hunt-toolkit.git
-
-# Run daily sync + score + tracker update
-python3 scripts/daily_job_hunt.py --limit 5 --min-fit 60
-
-# Launch the Streamlit dashboard
-streamlit run app/app.py
-```
-
-## Workflow
-
-The GitHub Actions workflow runs **4× daily** at 6-hour intervals (UTC), converted for Auckland NZDT:
-- 6:00 PM NZDT, 12:00 AM NZDT, 6:00 AM NZDT, 12:00 PM NZDT
-
-Each run:
-1. Syncs job data from all four boards
-2. Scores jobs against your profile
-3. Updates the tracker Excel
-4. Updates `scores.json` with fit/ats/band data
-5. Uploads artefact — always exits 0
-
-## Data Sources
-
-- **Primary:** [SEEK NZ](https://www.seek.co.nz) — live API integration
-- **Browser-rendered:** Trade Me (JS-gated), LinkedIn (Playwright), Govt Jobs (AJAX)
-- **Fallback:** OpenJobData mirror (staleness guard >3 days)
-
-## Profile
-
-Your job preferences are stored in `nz-job-hunt/profile.json`:
-- 11 target titles (Data Analyst, Business Intelligence Analyst, etc.)
-- Salary: $80–100k NZD
-- 5 years experience, senior seniority
-- 17 skills (SQL, Python, R, Tableau, Power BI, Excel, Git, etc.)
-
-## License
-
-MIT
-│   ├── app.py
-│   └── build_info.py
-├── data/
-│   ├── gold/
-│   │   └── analyst_roles.parquet
-│   └── silver/
-│       └── nz_master.parquet
-├── scripts/
-│   └── sync_nz_jobs.py
-├── .opencode/skills/nz-job-hunt/
-│   ├── SKILL.md
-│   ├── scripts/          # fetch_jd, score, ats_score, build_docs, tracker
-│   └── references/       # NZ market notes, scoring rubric, Ollama/WSL
-├── nz-job-hunt/          # personal workspace (git-ignored)
-│   ├── profile.example.json
-│   └── README.md
-├── requirements.txt
-└── requirements-jobhunt.txt
-```
-
-## Deployment
-
-Deployed on Streamlit Community Cloud:
-- Repository: `lucifer0096/data-portfolio`
-- Branch: `main`
-- App file: `NZ-Jobs-Dashboard/app/app.py`
-
-## Data Refresh
-
-The GitHub Actions workflow (`.github/workflows/sync-nz-jobs.yml`):
-1. Runs the sync script.
-2. Refreshes the parquet outputs.
-3. Updates the app build marker.
-4. Verifies that the app can still start correctly.
-
-It can also be triggered manually from the **Actions** tab (`workflow_dispatch`).
-
-## Job-hunt toolkit (optional)
-
-On top of the read-only explorer, `.opencode/skills/nz-job-hunt/` adds a local
-job-hunt workflow that reuses this dataset:
-
-- fetch full job ads from each `Application Link`
-- score fit 0-100 against your profile (skills, title, seniority, location,
-  salary, work rights)
-- build an NZ-style CV and cover letter as `.docx`
-- run an ATS keyword check on the tailored CV
-- track applications in an Excel workbook
-
-It runs as an OpenCode skill and needs no paid model: the scripts are
-deterministic, and a model is only used for short narrative. Personal data lives
-in `nz-job-hunt/`, which is git-ignored. See
-`nz-job-hunt/README.md` and `.opencode/skills/nz-job-hunt/SKILL.md`.
-
-```bash
-pip install -r NZ-Jobs-Dashboard/requirements-jobhunt.txt
-cp NZ-Jobs-Dashboard/nz-job-hunt/profile.example.json NZ-Jobs-Dashboard/nz-job-hunt/profile.json
-```
-
-## Timestamps in the App
-
-- **Data file updated** — modified time of the deployed parquet file.
-- **Workflow sync marker** — timestamp written by GitHub Actions after a successful sync.
-- **Latest Job Posted** — newest posting date in the dataset (not the workflow runtime).
-
-## How to Run Locally
-
-```bash
-pip install -r NZ-Jobs-Dashboard/requirements.txt
+cd /home/rahul/repos/nz-job-hunt-toolkit   # or your clone path
 streamlit run NZ-Jobs-Dashboard/app/app.py
 ```
 
-## Future Improvements
+Open http://localhost:8501. Cloud: `https://nz-jobs-dashboard.streamlit.app`. Streamlit Cloud **main file path:** `NZ-Jobs-Dashboard/app/app.py`. Repo `lucifer0096/nz-job-hunt-toolkit`, branch `main`.
 
-- Add role-level trend charts (postings over time by role category).
-- Surface salary-band filtering if the source data supports it.
+## Run scan + scoring + tracker
 
-## Source Credit
+```bash
+# From repo root, NOT NZ-Jobs-Dashboard
+python3 daily_job_hunt.py --limit 9999 --min-fit 60 --weeks-back 3
+```
 
-Job-listing data from [OpenJobData](https://openjobdata.com). See the [documentation](https://openjobdata.com/documentation) for dataset setup details.
+Scans jobs posted in previous **3 weeks**; matching `Match >= 60` + `ATS >= 70`; no job limit (`9999`); sources SEEK + Trade Me + LinkedIn + NZ Government + apply-link + fallback; score against `nz-job-hunt/profile.json` + private `Master CVs/`; update `nz-job-hunt/applications.xlsx`, `nz-job-hunt/scores.json`, `nz-job-hunt/jds/`, `nz-job-hunt/runs/`.
+
+**Tracker sheets:** Summary, Applications (master), Filtered (matching), Submitted, Needs User Input, Ready (Not Submitted), Skipped, Interviews & Outcomes.
+
+**Key columns:** Date · Company · Job Title · Source · Job URL · Location · Work Mode · Match Score · Resume Used · Cover Letter · Status · Notes · ATS Score · Date Posted · Date Closing. Others rendered.
+
+**App tabs:** Overview · Discovery · Job Market · Tracker · Reporting · Automation · Quality + Privacy.
+
+## Workflow + checks
+
+`.github/workflows/daily-job-hunt.yml` - scheduled **4x daily** at 6h intervals + dispatch; tracker + scores + JDs + runs commit; artifact; snapshot; failure alert.
+
+Scheduled (UTC) `0 5`, `0 11`, `0 17`, `0 23` = Auckland NZDT **6pm / 12am / 6am / 12pm**.
+
+Other workflows: `weekly-digest`, `run-checks`, `screenshot-checks`, `run-app-check`, `sync-nz-jobs`.
+
+**Verified passed:** Run Checks, Screenshot Checks, Weekly Digest.
+
+Checks:
+```bash
+python3 -m unittest discover -s tests -p "test_*.py"     # 59 tests
+python3 NZ-Jobs-Dashboard/.opencode/skills/nz-job-hunt/scripts/selftest.py
+python3 NZ-Jobs-Dashboard/scripts/render_check.py
+```
+
+## Sources + profile + CVs
+
+Sources registered honestly active/fallback/stub/blocked. Profile `nz-job-hunt/profile.json`. Safe template `nz-job-hunt/profile.example.json`. Master CVs `Master CVs/` or `nz-job-hunt` sibling or env `NZ_MASTER_CVS`; supported `.docx` `.md` `.txt` `.html` `.pdf` (`.pdf` needs `pypdf`); **not committed**.
+
+**Personal data** - `profile.json`, `applications.xlsx`, `scores.json`, `jds/`, `runs/`, `tailored_cvs/`, `cv_versions.json`, `letter_versions.json`, `Master CVs/`, attachments, packages - keep repo private + verify repo visibility. No invented experience, claims, salary, dates, sizes, sources, results. Honestly marks **Not specified** when unknown.
+
+## Scripts + modules
+
+- app `app/app.py`
+- `nz-job-hunt/` workspace
+- `.opencode/skills/nz-job-hunt/scripts/` - score, tracker, fetch, matching, discovery, cv_prep, apply_workflow, reporting, automation, quality_privacy, selftest
+- `scripts/` - sync_nz_jobs, browser_sources, job_taxonomy, render_check, save_run_snapshot, weekly_digest, screenshot_check, etc.
+- rendered JDs in `nz-job-hunt/jds/`
+
+## Runbook + hygiene
+
+Repo root `RUNBOOK.md`. `.env.example`. Pre-commit. Branch protection. LFS guidance. PII + secret scan + retention + export + delete + confirmation. `.env` + GitHub secrets; no secrets logged. Local-first + honest.
+
+## License
+
+MIT - repo root `LICENSE`.
