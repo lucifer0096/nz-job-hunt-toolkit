@@ -335,6 +335,33 @@ def score_job(profile: dict, jd: dict) -> dict:
         if int(profile["years_experience"]) + 1 < years:
             flags.append(f"ad asks ~{years} years; you list {profile['years_experience']}")
 
+    # Section 2 matching details (honest; no invented evidence/outcomes)
+    try:
+        import matching as _matching  # type: ignore
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        _matching = __import__("matching")
+        per_section = _matching.per_section_skills(profile, jd_text)
+        evidence = _matching.evidence_map(matched, profile)
+        eligibility_details = _matching.eligibility_details(profile, jd_text)
+        seniority_detail = _matching.seniority_years(profile, jd_text, jd_title)
+        salary_detail = _matching.salary_range(jd_text + " " + str(jd.get("salary", "")))
+        total_rewards = _matching.extract_total_rewards(jd_text)
+        title_synonyms = _matching.title_synonyms(jd_title)
+        title_family = _matching.title_family(jd_title)
+        semantic = _matching.semantic_match(profile_text, jd_text)
+        rubric = _matching.scoring_rubric()
+    except Exception:
+        per_section = {}
+        evidence = []
+        eligibility_details = {}
+        seniority_detail = {}
+        salary_detail = {}
+        total_rewards = {}
+        title_synonyms = []
+        title_family = ""
+        semantic = {"available": False, "similarity": None, "note": "matching module unavailable"}
+        rubric = {"version": "1.0", "weights": {}}
+
     return {
         "jd": jd.get("url") or jd.get("file", ""),
         "title": jd_title,
@@ -350,6 +377,17 @@ def score_job(profile: dict, jd: dict) -> dict:
         "seniority": {"ad": jd_level, "you": profile.get("seniority")},
         "flags": flags,
         "summary": _summary(total, band, matched, missing, eligibility),
+        # Section 2 additions
+        "sections": per_section,
+        "evidence": evidence,
+        "eligibility_details": eligibility_details,
+        "seniority_detail": seniority_detail,
+        "salary_detail": salary_detail,
+        "total_rewards": total_rewards,
+        "title_synonyms": title_synonyms,
+        "title_family": title_family,
+        "semantic": semantic,
+        "rubric": rubric,
     }
 
 
