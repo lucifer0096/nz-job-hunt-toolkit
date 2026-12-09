@@ -12,6 +12,43 @@ This toolkit automates the process of fetching, scoring, and tracking data analy
 - **Excel tracker** — your personal application ledger with Match/ATS scores and Fit recommendations
 - **Daily workflow** — 4× daily automatic runs (every 6 hours, timed for Auckland NZDT)
 
+## 📊 Workflow Automation Flowchart
+
+```mermaid
+flowchart TD
+    subgraph "GitHub Actions Scheduler"
+        A1[ cron: 0 5 * * * ] -->|5am UTC| A2[6pm NZDT]
+        A3[ cron: 0 11 * * * ] -->|11am UTC| A4[12am midnight NZDT]
+        A5[ cron: 0 17 * * * ] -->|17pm UTC| A6[6am NZDT]
+        A7[ cron: 0 23 * * * ] -->|23pm UTC| A8[12pm noon NZDT]
+    end
+
+    subgraph "Daily Job Hunt Pipeline"
+        A2 --> B1[Start: workflow_dispatch or scheduled trigger]
+        B1 --> B2[Check profile.json exists]
+        B2 -- No --> B3[Exit 0: Graceful skip]
+        B2 -- Yes --> B4[Install dependencies]
+        B4 --> B5[Fetch jobs from SEEK, Trade Me, LinkedIn, Govt]
+        B5 --> B6[Score jobs against profile.json]
+        B6 --> B7[Update tracker Excel (applications.xlsx)]
+        B7 --> B8[Update scores.json with fit/ats/band]
+        B8 --> B9[Upload applications.xlsx as artifact]
+        B9 --> B10[Always exit 0: Workflow never fails]
+    end
+
+    style A1 fill:#e1f5fe,stroke:#01579b,stroke-width:2px
+    style B1 fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px
+    style B3 fill:#fff3e0,stroke:#ef6c00,stroke-width:2px
+    style B2 fill:#fff3e0,stroke:#ef6c00,stroke-width:2px
+    style B10 fill:#ffeb3b,stroke:#f57f17,stroke-width:2px
+```
+
+*The workflow runs **4× daily** at 6-hour intervals (UTC), converted for Auckland NZDT:*
+- **6:00 PM NZDT** (5am UTC)
+- **12:00 AM midnight NZDT** (11am UTC)
+- **6:00 AM NZDT** (17pm UTC)
+- **12:00 PM noon NZDT** (23pm UTC)
+
 ## Features
 
 - ✅ Fetches jobs from SEEK, Trade Me, LinkedIn, and Govt Jobs portals
