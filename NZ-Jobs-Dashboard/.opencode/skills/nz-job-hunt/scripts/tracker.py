@@ -61,6 +61,8 @@ MASTER_COLUMNS = [
     ("Status", 18),
     ("Notes", 40),
     ("ATS Score", 12),
+    ("Date Posted", 12),
+    ("Date Closing", 12),
 ]
 
 HEADER_FILL = PatternFill("solid", fgColor="1F3864")
@@ -262,6 +264,8 @@ def add_row(workspace: str | Path, sheet: str, values: dict) -> bool:
         values.get("status", ""),
         values.get("notes", ""),
         values.get("ats", "") or values.get("fit", ""),  # ATS Score fallback to match score when no separate ATS provided
+        values.get("date_posted", ""),   # when the job was originally posted
+        values.get("date_closing", ""),  # application close / end date
     ]
     ws.append(row)
     ws.freeze_panes = "A2"
@@ -271,6 +275,137 @@ def add_row(workspace: str | Path, sheet: str, values: dict) -> bool:
     print(f"Added to {MASTER_SHEET}: {values.get('role', '')} @ {values.get('company', '')}")
     return True
 
+# ---------- Date meta enrichment ----------
+
+def _norm_key(url) -> str:
+    s = str(url or "").strip().lower()
+    if not s:
+        return ""
+    import re
+    m = re.search(r"/job/(\d+)", s)
+    if m:
+        return m.group(1)
+    return s.split("?")[0].split("#")[0].rstrip("/")
+
+
+def _fmt_iso_date(v) -> str:
+    """Normalize a date-like value to YYYY-MM-DD string, or ''."""
+    if v in (None, ""):
+        return ""
+    try:
+        if v != v:  # NaN / NaT
+            return ""
+    except Exception:
+        pass
+    if isinstance(v, str):
+        s = v.strip()
+        if not s:
+            return ""
+    try:
+        import pandas as pd
+        ts = pd.to_datetime(v, errors="coerce")
+        if pd.isna(ts):
+            return ""
+        return ts.strftime("%Y-%m-%d")
+    except Exception:
+        return str(v).strip()
+
+
+def _extract_end_date(text) -> str:
+    """Best-effort scan rendered job text for a closing / apply-by date."""
+    if not text:
+        return ""
+    import re
+    CLOSING_PAT = re.compile(
+        r"(?:applications?\s+close[sd]?|applications?\s+will\s+close|closing\s+date|closing|apply\s+by|close\s+date|applications\s+will\s+be\s+open[^.\n]*closing)[^\n.]{0,60}",
+        re.I,
+    )
+    try:
+        from dateutil import parser as _dt_parser
+        import pandas as pd
+    except Exception:
+        return ""
+    for m in CLOSING_PAT.finditer(text):
+        snippet = m.group(0)
+        try:
+            dt = _dt_parser.parse(snippet, fuzzy=True, default=pd.Timestamp.today().to_pydatetime())
+        except Exception:
+            continue
+        now = pd.Timestamp.today()
+        if abs(dt.year - now.year) <= 2:
+            return dt.strftime("%Y-%m-%d")
+    return ""
+
+
+def _job_dates_by_url(workspace: str | Path) -> dict:
+    """Map normalized job URL key -> {date_posted, date_closing} from gold + JDs."""
+    ws_path = Path(workspace)
+    out: dict = {}
+
+    def _merge(key, **kw):
+        if not key:
+            return
+        entry = out.setdefault(key, {})
+        for k, v in kw.items():
+            if v and not entry.get(k):
+                entry[k] = v
+
+    # Gold dataset
+    for cand in [
+        ws_path.parent / "data" / "gold" / "analyst_roles.parquet",
+        ws_path.parent.parent / "data" / "gold" / "analyst_roles.parquet",
+    ]:
+        if cand.exists():
+            try:
+                import pandas as pd
+                df = pd.read_parquet(cand)
+                for _, r in df.iterrows():
+                    url = str(r.get("Application Link", "") or "").strip()
+                    key = _norm_key(url)
+                    if not key:
+                        continue
+                    _merge(
+                        key,
+                        date_posted=_fmt_iso_date(r.get("Date Posted", "")),
+                        date_closing=_fmt_iso_date(r.get("Date Closed", "")),
+                    )
+            except Exception:
+                pass
+            break
+
+    # JDs
+    jd_dir = ws_path / "jds"
+    if jd_dir.is_dir():
+        try:
+            import json
+            for p in jd_dir.glob("*.json"):
+                try:
+                    data = json.loads(p.read_text(encoding="utf-8", errors="ignore"))
+                except Exception:
+                    continue
+                url = str(data.get("url", "") or "").strip()
+                key = _norm_key(url)
+                if not key:
+                    continue
+                # rendered companion .txt for end-date scan
+                txt_companion = p.with_suffix(".txt")
+                rendered = ""
+                if txt_companion.exists():
+                    try:
+                        rendered = txt_companion.read_text(encoding="utf-8", errors="ignore")
+                    except Exception:
+                        rendered = ""
+                rendered = rendered or str(data.get("text", "") or "")
+
+                _merge(
+                    key,
+                    date_posted=_fmt_iso_date(data.get("date_posted", "")),
+                    date_closing=_fmt_iso_date(data.get("valid_through", "")) or _extract_end_date(rendered),
+                )
+        except Exception:
+            pass
+
+    return out
 
 def import_scores(workspace: str | Path, scores_path: str | Path, sheet: str = "Shortlist",
                   min_score: float = 0) -> None:
@@ -278,18 +413,27 @@ def import_scores(workspace: str | Path, scores_path: str | Path, sheet: str = "
     if isinstance(data, dict):
         data = list(data.values())
     added = 0
+    try:
+        date_meta = _job_dates_by_url(workspace)
+    except Exception:
+        date_meta = {}
     for item in data:
         # Master list: accept all scored roles.
         # Filtered tab applies ATS >= 70 + match/fit thresholds automatically.
+        url = item.get("jd", "") or ""
+        key = _norm_key(url)
+        meta = date_meta.get(key, {}) if key else {}
         if add_row(workspace, sheet, {
             "company": item.get("company", ""),
             "role": item.get("title", ""),
             "location": item.get("location", ""),
             "fit": item.get("fit_score", ""),
             "ats": item.get("ats_score", ""),
-            "url": item.get("jd", ""),
+            "url": url,
             "notes": item.get("summary", ""),
             "status": "Shortlisted",
+            "date_posted": item.get("date_posted", "") or meta.get("date_posted", ""),
+            "date_closing": item.get("date_closing", "") or meta.get("date_closing", ""),
         }):
             added += 1
     print(f"Imported {added} new row(s) into {MASTER_SHEET}.")
