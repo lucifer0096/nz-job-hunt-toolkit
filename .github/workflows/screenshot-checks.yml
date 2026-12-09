@@ -19,20 +19,7 @@ jobs:
           streamlit run NZ-Jobs-Dashboard/app/app.py --server.headless true --server.port 8501 &
           sleep 12
       - name: Screenshot check
-        run: |
-          python3 - <<'PY'
-            from playwright.sync_api import sync_playwright
-            with sync_playwright() as pw:
-                browser = pw.chromium.launch(headless=True)
-                page = browser.new_page(viewport={"width": 1400, "height": 1000})
-                page.goto("http://localhost:8501", wait_until="networkidle", timeout=30000)
-                page.wait_for_timeout(5000)
-                page.screenshot(path="screenshot-home.png", full_page=True)
-                body = page.inner_text("body")
-                assert body and len(body) > 100, "app rendered too little"
-                print("screenshot check OK; len=", len(body))
-                browser.close()
-          PY
+        run: python3 NZ-Jobs-Dashboard/scripts/screenshot_check.py
       - name: Upload screenshots
         if: always()
         uses: actions/upload-artifact@v4

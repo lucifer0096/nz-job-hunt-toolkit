@@ -1,0 +1,90 @@
+"""Tracker + discovery tests."""
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO / "NZ-Jobs-Dashboard/.opencode/skills/nz-job-hunt/scripts"))
+
+import tracker as tr  # noqa
+import discovery as d  # noqa
+import pandas as pd  # noqa
+
+PROFILE = {"skills": ["SQL","Python","Excel","Power BI"], "seniority": "senior", "target_titles": ["Data Analyst"], "years_experience":5, "salary_min":80000, "salary_max":100000, "location":"Auckland", "work_rights":"citizen", "summary":"x", "experience":[], "projects":[]}
+
+
+class TestTracker(unittest.TestCase):
+    def test_schema_and_rebuild(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp)
+            tr.init_workbook(ws, force=True)
+            tr.add_row(ws, "Shortlist", {"company": "Acme", "role": "Data Analyst", "fit": 85, "ats": 80, "url": "x/1", "status": "Shortlisted", "notes": "n", "date_posted": "2026-12-01", "date_closing": "2026-12-20"})
+            tr.add_row(ws, "Shortlist", {"company": "Beta", "role": "Business Analyst", "fit": 50, "ats": 55, "url": "x/2", "status": "Shortlisted"})
+            wb = __import__("openpyxl").load_workbook(ws / "applications.xlsx")
+            headers = [c.value for c in wb["Applications"][1]]
+            for req in ["Date","Company","Job Title","Source","Job URL","Location","Work Mode","Match Score","Status","Notes","ATS Score","Date Posted","Date Closing"]:
+                self.assertIn(req, headers, req)
+            self.assertIn("Filtered", wb.sheetnames)
+            # Filtered includes only matching row
+            filtered_rows = list(wb["Filtered"].iter_rows(min_row=2, values_only=True))
+            self.assertEqual(len(filtered_rows), 1)
+            self.assertEqual(filtered_rows[0][1], "Acme")
+
+    def test_import_scores(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp); tr.init_workbook(ws, force=True)
+            scores = [
+                {"title": "Data Analyst", "company": "Acme", "fit_score": 85, "ats_score": 80, "jd": "x/1", "summary": "s", "matched_skills": ["SQL"], "missing_skills": []},
+                {"title": "Other", "company": "X", "fit_score": 45, "jd": "x/2"},
+            ]
+            sp = ws / "scores.json"; sp.write_text(json.dumps(scores))
+            tr.import_scores(ws, sp, min_score=0)
+            wb = __import__("openpyxl").load_workbook(ws / "applications.xlsx")
+            self.assertGreaterEqual(wb["Applications"].max_row, 3)
+            self.assertIn("Filtered", wb.sheetnames)
+
+
+class TestDiscovery(unittest.TestCase):
+    def test_canonical(self):
+        self.assertEqual(d.canonical_key("https://www.seek.co.nz/job/123?x=1"), "123")
+        self.assertEqual(d.canonical_key("https://nz.seek.com/job/123"), "123")
+        self.assertEqual(d.canonical_key("https://nz.seek.com/job/123/"), "123")
+
+    def test_dedupe(self):
+        df = pd.DataFrame([
+            {"Application Link": "https://www.seek.co.nz/job/1", "Job Title": "Data Analyst", "Company": "Acme", "Source": "seek"},
+            {"Application Link": "https://nz.seek.com/job/1", "Job Title": "Data Analyst", "Company": "Acme", "Source": "linkedin"},
+            {"Application Link": "x", "Job Title": "Other", "Company": "Beta", "Source": "seek"},
+        ])
+        out = d.dedupe_jobs(df); self.assertEqual(len(out), 2)
+
+    def test_recruiter(self):
+        info = d.extract_recruiter_info("Recruiter: Jane Smith\nContact: jane@hays.net.nz", company="Hays")
+        self.assertIn("Jane Smith", info["recruiter_name"]); self.assertEqual(info["contact_email"], "jane@hays.net.nz"); self.assertTrue(info["recruiter_posted"])
+
+    def test_apply_link_paste(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp); tr.init_workbook(ws, force=True)
+            result = d.apply_link(
+                ws, jd_text="Senior Data Analyst. Required SQL Python. $90k. NZ citizen. Auckland hybrid.",
+                title="Senior Data Analyst", company="TestCo", profile_path=REPO / "profile.json" if (REPO / "profile.json").exists() else None,
+            )
+            self.assertTrue(result["ok"], result)
+            wb = __import__("openpyxl").load_workbook(ws / "applications.xlsx")
+            self.assertGreaterEqual(wb["Applications"].max_row, 2)
+
+    def test_saved_search_watchlist(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp); ws.mkdir(exist_ok=True)
+            d.add_saved_search(ws, "x", keywords=["SQL"], min_match=60, min_ats=70)
+            self.assertEqual(len(d.load_saved_searches(ws)), 1)
+            d.add_watchlist_company(ws, "Acme")
+            self.assertIn("Acme", d.load_watchlist(ws))
+
+    def test_source_registry_honest(self):
+        reg = d.source_registry()
+        self.assertEqual(reg["seek"]["status"], "active")
+        self.assertEqual(reg["indeed"]["status"], "blocked")
+        self.assertEqual(reg["wowjobs"]["status"], "stub")
