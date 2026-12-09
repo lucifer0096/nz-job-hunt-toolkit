@@ -91,10 +91,15 @@ def inject_custom_css():
             .hero p {
                 color: #94a3b8;
                 font-size: 1.02rem;
-                line-height: 1.55;
-                margin: 0;
-                max-width: 760px;
+                line-height: 1.6;
+                margin: 0 0 1rem 0;
+                max-width: 100%;
+                overflow-wrap: break-word;
+                word-break: normal;
             }
+            .hero { margin-bottom: 1.4rem; }
+            .hero p strong, .hero p em { color: #e6eaf2; }
+            .meta-strip { margin-top: 1rem; }
 
             /* KPI cards */
             .kpi-card {
@@ -393,6 +398,46 @@ def inject_custom_css():
 
             /* Footer */
             .footer-note { color: #94a3b8; font-size: 0.82rem; margin-top: 1.2rem; }
+
+            /* Recommended Fit badges */
+            .badge-apply, .badge-consider, .badge-skip {
+                display: inline-block;
+                padding: 2px 10px;
+                border-radius: 999px;
+                font-size: 0.72rem;
+                font-weight: 700;
+                letter-spacing: 0.04em;
+                margin-right: 4px;
+            }
+            .badge-apply { background: rgba(34,197,94,0.15); color: #4ade80; border: 1px solid rgba(34,197,94,0.4); }
+            .badge-consider { background: rgba(251,191,36,0.15); color: #fbbf24; border: 1px solid rgba(251,191,36,0.4); }
+            .badge-skip { background: rgba(148,163,184,0.15); color: #94a3b8; border: 1px solid rgba(148,163,184,0.4); }
+
+            /* Responsive / mobile */
+            @media (max-width: 900px) {
+                .block-container { padding-left: 0.8rem; padding-right: 0.8rem; }
+                .hero h1 { font-size: 1.9rem; }
+                .hero p { font-size: 0.95rem; }
+                .kpi-value { font-size: 1.45rem; }
+                .kpi-card { min-height: 92px; }
+                .block-container { max-width: 100%; }
+                [data-testid="stHorizontalBlock"] { flex-wrap: wrap; }
+                [data-testid="stHorizontalBlock"] > div { min-width: 45% !important; }
+            }
+            @media (max-width: 640px) {
+                [data-testid="stHorizontalBlock"] > div { min-width: 100% !important; }
+                .stTabs [data-baseweb="tab"] { padding: 0.4rem 0.6rem; font-size: 0.85rem; }
+                .hero h1 { font-size: 1.6rem; }
+                .kpi-card { min-height: 84px; }
+                .filtered-banner { font-size: 0.85rem; }
+                .block-container { padding-top: 0.8rem; }
+            }
+
+            /* Print-friendly */
+            @media print {
+                section[data-testid="stSidebar"], .stTabs [data-baseweb="tab-list"], .stButton, .stDownloadButton { display: none !important; }
+                .block-container { max-width: 100%; }
+            }
         </style>
         """,
         unsafe_allow_html=True,
@@ -1242,11 +1287,15 @@ def _enrich_tracker(df: pd.DataFrame) -> pd.DataFrame:
         "Posting Date", "End Date", "Job Type", "Company Size", "Company Size Rating",
         "Department", "Days Since Posted", "Days Until Close",
         "Match Skills", "Missing Skills", "Required Missing", "Eligibility",
-        "Seniority", "Salary Info", "Flags", "Score Summary", "Score Band",
+        "Seniority", "Salary Info", "Salary Min", "Salary Max", "Seniority Level",
+        "Flags", "Score Summary", "Score Band",
     ]
+    numeric_extra = {"Salary Min", "Salary Max"}
     for c in extra_cols:
         if c not in out.columns:
-            out[c] = ""
+            out[c] = 0.0 if c in numeric_extra else ""
+        elif c in numeric_extra:
+            out[c] = pd.to_numeric(out[c], errors="coerce").fillna(0.0).astype(float)
 
     # Fill Company + Location + Work Mode + Source if missing
     for c in ["Company", "Location", "Work Mode", "Source"]:
@@ -1321,6 +1370,21 @@ def _enrich_tracker(df: pd.DataFrame) -> pd.DataFrame:
         out.at[idx, "Company Size"] = size_raw or "Not specified"
         out.at[idx, "Company Size Rating"] = size_rating or "Not specified"
 
+        # Salary from JD rendered text if no score yet
+        if not score and jd_text:
+            import re as _re
+            money = _re.findall(r"\$\s*([\d][\d,]*)", jd_text)
+            nums = []
+            for raw in money:
+                try:
+                    nums.append(int(raw.replace(",", "")))
+                except ValueError:
+                    pass
+            nums = [n for n in nums if n >= 10000]
+            if nums:
+                out.at[idx, "Salary Min"] = min(nums)
+                out.at[idx, "Salary Max"] = max(nums)
+
         # Scoring details from scores.json
         if score:
             matched = score.get("matched_skills", []) or []
@@ -1341,11 +1405,464 @@ def _enrich_tracker(df: pd.DataFrame) -> pd.DataFrame:
                     f"ad=${salary_info.get('jd_low') or '?'}-${salary_info.get('jd_high') or '?'}, "
                     f"target=${salary_info.get('target') or '?'}"
                 )
+                low = salary_info.get("jd_low")
+                high = salary_info.get("jd_high")
+                out.at[idx, "Salary Min"] = _num(low, 0.0) if low not in (None, "") else 0.0
+                out.at[idx, "Salary Max"] = _num(high, _num(low, 0.0)) if (high not in (None, "") or low not in (None, "")) else 0.0
+            if isinstance(seniority, dict):
+                out.at[idx, "Seniority Level"] = _str(seniority.get("ad", ""))
             out.at[idx, "Flags"] = "; ".join(str(f) for f in flags[:8])
             out.at[idx, "Score Summary"] = _str(score.get("summary", ""))
             out.at[idx, "Score Band"] = _str(score.get("band", ""))
 
     return out
+
+
+
+def _recommend_cv(title: str, match_skills: str = "") -> str:
+    """Suggest which master CV variant to tailor, matching title/skills keywords."""
+    t = (title or "").lower()
+    skills = (match_skills or "").lower()
+    blob = t + " " + skills
+
+    # Match against discovered master CVs if possible
+    try:
+        sys_path_score = Path(__file__).resolve().parents[1] / ".opencode" / "skills" / "nz-job-hunt" / "scripts"
+    except Exception:
+        sys_path_score = None
+    cv_files = []
+    try:
+        cv_dir = PROJECT_DIR / "Master CVs"
+        if cv_dir.is_dir():
+            cv_files = [p.name for p in cv_dir.iterdir() if p.suffix.lower() == ".docx" and not p.name.startswith("~$")]
+    except Exception:
+        cv_files = []
+
+    def pick(keyword_any: list, preferred_suffix: str, fallback: str) -> str:
+        """Prefer discovered CV whose name contains preferred_suffix, keyed by keyword match."""
+        for k in keyword_any:
+            if k not in blob:
+                continue
+            for name in cv_files:
+                if preferred_suffix.lower() in name.lower():
+                    return name
+            return fallback
+        return ""
+
+    # Order matters
+    result = pick(
+        ["data analyst", "data analysis", "analytics", "bi", "reporting", "insights", "statistics", "sql", "tableau", "power bi"],
+        "Data-Analyst",
+        "Rahul-Bhaskaran-Master-CV-Data-Analyst.docx",
+    )
+    if result:
+        return result
+
+    result = pick(
+        ["implementation", "consultant", "project", "solution", "deployment", "onboarding"],
+        "Implementation-Consultant",
+        "Rahul-Bhaskaran-Master-CV-Implementation-Consultant.docx",
+    )
+    if result:
+        return result
+
+    result = pick(
+        ["application", "support", "systems", "technical", "service", "sap", "dynamics", "netsuite", "workday", "servicenow"],
+        "Application-Specialist",
+        "Rahul-Bhaskaran-Master-CV-Application-Specialist.docx",
+    )
+    if result:
+        return result
+
+    # Default: Business Analyst
+    for name in cv_files:
+        if "Business-Analyst" in name:
+            return name
+    return "Rahul-Bhaskaran-Master-CV-Business-Analyst.docx"
+
+
+def _build_cv_tailoring_checklist(row: pd.Series, recommended_cv: str) -> str:
+    """Markdown checklist + outline for tailoring a master CV to a role."""
+    title = _str(row.get("Job Title", ""))
+    company = _str(row.get("Company", ""))
+    match = _str(row.get("Match Score", ""))
+    ats = _str(row.get("ATS Score", ""))
+    match_skills = [s.strip() for s in _str(row.get("Match Skills", "")).split(",") if s.strip()]
+    missing_skills = [s.strip() for s in _str(row.get("Missing Skills", "")).split(",") if s.strip()]
+    required_missing = [s.strip() for s in _str(row.get("Required Missing", "")).split(",") if s.strip()]
+    summary = _str(row.get("Score Summary", ""))
+    salary = _str(row.get("Salary Info", ""))
+    location = _str(row.get("Location", ""))
+    work_mode = _str(row.get("Work Mode", ""))
+
+    md = f"""# CV tailoring checklist
+
+**Role:** {title}
+**Company:** {company or "Not specified"}
+**Match Score:** {match}  **ATS Score:** {ats}
+**Recommended master CV:** {recommended_cv}
+**Location:** {location or "Not specified"}  **Work mode:** {work_mode or "Not specified"}
+**Salary:** {salary or "Not specified"}
+**Scoring summary:** {summary or "n/a"}
+
+## Matched skills to emphasise
+{chr(10).join('- [x] ' + s for s in match_skills) if match_skills else '- (none detected)'}
+
+## Skills to address (or honestly bridge)
+{chr(10).join('- [ ] ' + s for s in missing_skills) if missing_skills else '- (none listed)'}
+
+## Required skills currently missing (highest priority)
+{chr(10).join('- [ ] ' + s for s in required_missing) if required_missing else '- (none listed)'}
+
+## Suggested edits
+1. **Headline:** Align professional summary opening with *{title}*.
+2. **Skills section:** Add matched keywords: {", ".join(match_skills[:10]) if match_skills else "n/a"}.
+3. **Experience:** Re-word bullets to include evidence for matched skills; address or bridge gaps.
+4. **Cover letter:** Reference company *{company or "the organisation"}*, role *{title}*, key matched skills; address required-missing items honestly.
+5. **ATS:** Keep section headers standard (Professional Summary, Skills, Experience, Projects, Education); use keyword variants from job description.
+
+*Generated locally; no fabricated experience - only reword + emphasise existing CV content.*
+"""
+    return md
+
+
+def _update_tracker_row(url: str, status: str | None = None, notes: str | None = None) -> bool:
+    """Update Status + Notes for a tracker row matching Job URL, then rebuild workbook."""
+    if not JOB_HUNT_TRACKER_PATH.exists() or not url:
+        return False
+    try:
+        from openpyxl import load_workbook
+    except ImportError:
+        return False
+
+    def _nk(u):
+        return _norm_key(u)
+
+    try:
+        wb = load_workbook(JOB_HUNT_TRACKER_PATH)
+    except Exception:
+        return False
+    ws = wb["Applications"] if "Applications" in wb.sheetnames else wb.active
+    headers = [c.value for c in ws[1]]
+    col_map = {h: i + 1 for i, h in enumerate(headers) if h}
+
+    JOBURL_COL = col_map.get("Job URL", 5)
+    STATUS_COL = col_map.get("Status", 11)
+    NOTES_COL = col_map.get("Notes", 12)
+
+    key = _nk(url)
+    target_row = None
+    for r in range(2, ws.max_row + 1):
+        if _nk(ws.cell(r, JOBURL_COL).value) == key:
+            target_row = r
+            break
+    if target_row is None:
+        return False
+
+    if status is not None:
+        ws.cell(target_row, STATUS_COL, status)
+    if notes is not None:
+        ws.cell(target_row, NOTES_COL, notes)
+
+    try:
+        wb.save(JOB_HUNT_TRACKER_PATH)
+    except Exception:
+        return False
+
+    # Rebuild group sheets + Filtered from master
+    try:
+        sys_path = PROJECT_DIR / ".opencode" / "skills" / "nz-job-hunt" / "scripts"
+        if str(sys_path) not in sys.modules:
+            pass
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("_tracker_rebuild", sys_path / "tracker.py")
+        tracker_mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tracker_mod)  # type: ignore
+        wb2 = load_workbook(JOB_HUNT_TRACKER_PATH)
+        tracker_mod.rebuild_workbook(wb2, JOB_HUNT_TRACKER_PATH)
+    except Exception:
+        pass
+    return True
+
+
+def _ics_calendar(df: pd.DataFrame, n: int = 200) -> str:
+    """Build .ics calendar for roles with Date Closing (application end dates)."""
+    lines = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//NZ Jobs Toolkit//EN",
+        "CALSCALE:GREGORIAN",
+    ]
+    emitted = 0
+    for _, row in df.iterrows():
+        if emitted >= n:
+            break
+        end = row.get("Date Closing", "") or row.get("End Date", "")
+        if not end or str(end).strip() in ("", "nan"):
+            continue
+        try:
+            dt = pd.to_datetime(end, errors="coerce")
+            if pd.isna(dt):
+                continue
+        except Exception:
+            continue
+        dstr = dt.strftime("%Y%m%d")
+        title = _str(row.get("Job Title", "")) or "Job closing"
+        company = _str(row.get("Company", ""))
+        match = _num(row.get("Match Score", 0))
+        ats = _num(row.get("ATS Score", 0))
+        url = _str(row.get("Job URL", ""))
+        summary = f"Closing - {title}" + (f" @ {company}" if company else "")
+        desc = (
+            f"Match {match:.0f} / ATS {ats:.0f}; apply before closing. {url}"
+        )
+        lines += [
+            "BEGIN:VEVENT",
+            f"UID:nzjobs-{abs(hash(url + dstr))}@nz-job-hunt-toolkit",
+            f"DTSTAMP:{pd.Timestamp.utcnow().strftime('%Y%m%dT%H%M%SZ')}",
+            f"DTSTART;VALUE=DATE:{dstr}",
+            f"DTEND;VALUE=DATE:{dstr}",
+            f"SUMMARY:{summary.replace(chr(10),' ')}",
+            f"DESCRIPTION:{desc.replace(chr(10),' ')}",
+            f"URL:{url}" if url else "X-EMPTY:1",
+            "END:VEVENT",
+        ]
+        emitted += 1
+    lines.append("END:VCALENDAR")
+    return "\r\n".join(l for l in lines if not l.startswith("X-EMPTY"))
+
+
+def _mailto_draft(row: pd.Series) -> str:
+    """Build a mailto: draft for expressing interest in a role."""
+    import urllib.parse
+    title = _str(row.get("Job Title", ""))
+    company = _str(row.get("Company", "")) or "the organisation"
+    url = _str(row.get("Job URL", ""))
+    match_skills = _str(row.get("Match Skills", ""))
+    subject = f"Application interest: {title}"
+    body_lines = [
+        f"Dear {company} hiring team,",
+        "",
+        f"I am writing to express my interest in the {title} role" + (f" at {company}" if company else "") + ".",
+        "",
+        "My background includes relevant experience in data analysis, reporting, business analysis, "
+        "and application support, with matched skills including: " + (match_skills or "SQL, Excel, reporting, stakeholder engagement") + ".",
+        "",
+        "Please find my CV attached. I would welcome the opportunity to discuss fit.",
+        "",
+        "Kind regards,",
+        "Rahul Bhaskaran",
+    ]
+    if url:
+        body_lines += ["", "Role link:", url]
+    return "mailto:?subject=" + urllib.parse.quote(subject) + "&body=" + urllib.parse.quote("\n".join(body_lines))
+
+
+
+def _save_run_snapshot(df: pd.DataFrame) -> Path | None:
+    """Save a run snapshot JSON for score-trends tracking."""
+    if df is None or df.empty:
+        return None
+    try:
+        runs_dir = PROJECT_DIR / "nz-job-hunt" / "runs"
+        runs_dir.mkdir(parents=True, exist_ok=True)
+    except Exception:
+        return None
+
+    match = df["Match Score"].apply(_num) if "Match Score" in df.columns else pd.Series(dtype="float64")
+    ats = df["ATS Score"].apply(_num) if "ATS Score" in df.columns else pd.Series(dtype="float64")
+    rec = df.get("Recommended Fit", pd.Series(dtype="object")).astype(str)
+    matching = ((match >= 60) & (ats >= 70)).sum()
+
+    snap = {
+        "timestamp": pd.Timestamp.utcnow().isoformat(),
+        "total_roles": int(len(df)),
+        "matching_roles": int(matching),
+        "avg_match": float(match.mean()) if len(match) else 0.0,
+        "avg_ats": float(ats.mean()) if len(ats) else 0.0,
+        "best_match": float(match.max()) if len(match) else 0.0,
+        "apply_count": int((rec == "Apply").sum()),
+        "consider_count": int((rec == "Consider").sum()),
+        "skip_count": int((rec == "Skip").sum()),
+        "new_postings_7d": int((pd.to_datetime(df.get("Date Posted", pd.Series(dtype="object")), errors="coerce") >= pd.Timestamp.today() - pd.Timedelta(days=7)).sum()) if "Date Posted" in df.columns else 0,
+    }
+
+    fname = "snapshot-" + pd.Timestamp.utcnow().strftime("%Y%m%dT%H%M%SZ") + ".json"
+    try:
+        out = runs_dir / fname
+        out.write_text(json.dumps(snap, indent=2), encoding="utf-8")
+        return out
+    except Exception:
+        return None
+
+
+def render_score_trends():
+    """Render score trends from run snapshots in nz-job-hunt/runs/."""
+    st.markdown("**Score trends across runs**")
+    runs_dir = PROJECT_DIR / "nz-job-hunt" / "runs"
+    snapshots = []
+    if runs_dir.is_dir():
+        for p in sorted(runs_dir.glob("snapshot-*.json")):
+            try:
+                snap = json.loads(p.read_text(encoding="utf-8"))
+                snapshots.append(snap)
+            except Exception:
+                pass
+
+    if len(snapshots) < 1:
+        st.info(
+            "No run snapshots yet. Snapshots are saved each run (nz-job-hunt/runs/snapshot-*.json). "
+            "Trends will render once one or more snapshots exist - no synthetic history shown."
+        )
+        return
+
+    df_snap = pd.DataFrame(snapshots)
+    if "timestamp" in df_snap.columns:
+        df_snap["timestamp"] = pd.to_datetime(df_snap["timestamp"], errors="coerce")
+        df_snap = df_snap.sort_values("timestamp")
+
+    # Latest vs first
+    first = df_snap.iloc[0]
+    last = df_snap.iloc[-1]
+
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric("Total roles", int(last.get("total_roles", 0) or 0), delta=int(last.get("total_roles", 0) or 0) - int(first.get("total_roles", 0) or 0) if len(df_snap) > 1 else None)
+    c2.metric("Matching", int(last.get("matching_roles", 0) or 0), delta=int(last.get("matching_roles", 0) or 0) - int(first.get("matching_roles", 0) or 0) if len(df_snap) > 1 else None)
+    c3.metric("Avg match", f"{float(last.get('avg_match', 0) or 0):.0f}", delta=f"{float(last.get('avg_match', 0) or 0) - float(first.get('avg_match', 0) or 0):+.1f}" if len(df_snap) > 1 else None)
+    c4.metric("Avg ATS", f"{float(last.get('avg_ats', 0) or 0):.0f}", delta=f"{float(last.get('avg_ats', 0) or 0) - float(first.get('avg_ats', 0) or 0):+.1f}" if len(df_snap) > 1 else None)
+
+    if len(df_snap) >= 2:
+        chart_cols = [c for c in ["matching_roles", "total_roles", "avg_match", "avg_ats", "apply_count", "consider_count"] if c in df_snap.columns]
+        if chart_cols:
+            plot = df_snap.set_index("timestamp")[chart_cols]
+            st.line_chart(plot, width="stretch")
+    else:
+        st.caption("Only one snapshot so far; trends render when a second snapshot exists.")
+
+    with st.expander("Raw snapshots"):
+        st.dataframe(df_snap, hide_index=True, width="stretch")
+
+
+def render_role_detail(df: pd.DataFrame):
+    """Detailed breakdown for a single role + apply workflow + CV match."""
+    if df.empty:
+        return
+    st.divider()
+    st.markdown("### 🔍 Role detail + apply workflow")
+
+    # Sort displayed pick list by match score
+    picks = df.copy()
+    if "Match Score" in picks.columns:
+        picks = picks.sort_values("Match Score", ascending=False, na_position="last")
+    picks = picks.reset_index(drop=True)
+
+    def _label(i: int) -> str:
+        title = _str(picks.at[i, "Job Title"] if "Job Title" in picks.columns else "")[:55]
+        company = _str(picks.at[i, "Company"] if "Company" in picks.columns else "")[:30]
+        match = picks.at[i, "Match Score"] if "Match Score" in picks.columns else ""
+        return f"{title} — {company}  ({_num(match):.0f})"
+
+    selected_idx = st.selectbox(
+        "Select a role",
+        range(len(picks)),
+        format_func=_label,
+        key="role_detail_pick",
+    )
+    row = picks.iloc[selected_idx]
+
+    title = _str(row.get("Job Title", ""))
+    company = _str(row.get("Company", "")) or "Not specified"
+    match = _num(row.get("Match Score", 0))
+    ats = _num(row.get("ATS Score", 0))
+    rec_fit = _str(row.get("Recommended Fit", "")) or ("Apply" if match >= 75 else "Consider" if match >= 60 else "Skip")
+    url = _str(row.get("Job URL", ""))
+
+    # Badges
+    badge_col = st.columns(4)
+    badge_col[0].metric("Match Score", f"{match:.0f}")
+    badge_col[1].metric("ATS Score", f"{ats:.0f}")
+    badge_col[2].metric("Recommended Fit", rec_fit)
+    badge_col[3].metric("Closing in", _str(row.get("Days Until Close", "")) or "n/a")
+
+    st.markdown(f"**{title}**  ·  *{company}*")
+    st.caption(
+        " · ".join(
+            s for s in [
+                _str(row.get("Location", "")),
+                _str(row.get("Work Mode", "")),
+                _str(row.get("Job Type", "")),
+                _str(row.get("Source", "")),
+                _str(row.get("Department", "")),
+            ] if s
+        ) or "Details not specified"
+    )
+    if url:
+        st.markdown(f"[Open role]({url})")
+
+    left, right = st.columns(2)
+    with left:
+        st.markdown("**Scoring breakdown**")
+        st.progress(max(0.0, min(1.0, match / 100)), text=f"Match {match:.0f}")
+        st.progress(max(0.0, min(1.0, ats / 100)), text=f"ATS {ats:.0f}")
+        st.markdown(f"- **Score band:** {_str(row.get('Score Band','')) or 'n/a'}")
+        st.markdown(f"- **Summary:** {_str(row.get('Score Summary','')) or 'n/a'}")
+        st.markdown(f"- **Eligibility:** {_str(row.get('Eligibility','')) or 'unknown'}")
+        st.markdown(f"- **Seniority:** {_str(row.get('Seniority','')) or 'n/a'}")
+        st.markdown(f"- **Salary:** {_str(row.get('Salary Info','')) or 'not stated'}")
+        st.markdown(f"- **Company size:** {_str(row.get('Company Size','')) or 'Not specified'} ({_str(row.get('Company Size Rating','')) or 'Not specified'})")
+        st.markdown(f"- **Date Posted:** {_str(row.get('Date Posted','')) or 'n/a'}")
+        st.markdown(f"- **Date Closing:** {_str(row.get('Date Closing','')) or 'n/a'}")
+        flags = _str(row.get("Flags", ""))
+        if flags:
+            st.markdown("**Flags:**")
+            for flag in flags.split(";"):
+                if flag.strip():
+                    st.markdown(f"- ⚠️ {flag.strip()}")
+
+    with right:
+        st.markdown("**CV match**")
+        match_skills = [s.strip() for s in _str(row.get("Match Skills", "")).split(",") if s.strip()]
+        missing_skills = [s.strip() for s in _str(row.get("Missing Skills", "")).split(",") if s.strip()]
+        req_missing = [s.strip() for s in _str(row.get("Required Missing", "")).split(",") if s.strip()]
+
+        st.markdown("✅ **Matched skills**")
+        st.markdown(", ".join(match_skills) if match_skills else "none detected")
+        st.markdown("⚠️ **Missing skills**")
+        st.markdown(", ".join(missing_skills) if missing_skills else "none listed")
+        st.markdown("🔴 **Required missing**")
+        st.markdown(", ".join(req_missing) if req_missing else "none listed")
+
+        recommended_cv = _recommend_cv(title, _str(row.get("Match Skills", "")))
+        st.markdown(f"**Recommended master CV:** `{recommended_cv}`")
+
+        checklist_md = _build_cv_tailoring_checklist(row, recommended_cv)
+        st.download_button(
+            "⬇️ CV tailoring checklist (Markdown)",
+            data=checklist_md.encode("utf-8"),
+            file_name=f"{(title or 'role').replace('/', '-')[:60]}-cv-tailoring.md",
+            mime="text/markdown",
+            key="dl_cv_checklist",
+        )
+        mailto = _mailto_draft(row)
+        st.markdown(f'<a href="{mailto}">📧 Email draft (mailto)</a>', unsafe_allow_html=True)
+
+    # ---- Apply workflow ----
+    st.markdown("**Apply workflow**")
+    status_options = [
+        "Shortlisted", "Ready (not submitted)", "Submitted", "Applied",
+        "Needs user input", "Skipped", "Interview", "Offer", "Rejected", "Unconfirmed",
+    ]
+    current_status = _str(row.get("Status", "")) or "Shortlisted"
+    status_idx = status_options.index(current_status) if current_status in status_options else 0
+    new_status = st.selectbox("Set status", status_options, index=status_idx, key="apply_status")
+    notes_current = _str(row.get("Notes", ""))
+    new_notes = st.text_area("Notes", value=notes_current, key="apply_notes", height=100)
+    if st.button("💾 Update status + notes", key="apply_update"):
+        ok = _update_tracker_row(url, status=new_status, notes=new_notes)
+        if ok:
+            st.success("Tracker updated. Filtered + group sheets rebuilt. Reload to see updated ordering.")
+        else:
+            st.error("Could not update tracker row. Check Job URL key + tracker file.")
 
 
 def render_tracker():
@@ -1436,6 +1953,56 @@ def render_tracker():
         "ATS Score": st.column_config.ProgressColumn("ATS Score", min_value=0, max_value=100, format="%.0f"),
     }
 
+    # ---- Saved views / presets ----
+    PRESETS = {
+        "🎯 Best matching (Apply + ATS ≥ 80 + match ≥ 85)": {
+            "min_match": 85, "min_ats": 80, "rec_filter": ["Apply"],
+        },
+        "🟡 Consider + matching (60+ + ATS 70+)": {
+            "min_match": 60, "min_ats": 70, "rec_filter": ["Consider", "Apply"],
+        },
+        "⏳ Closing in 7 days": {
+            "min_match": 0, "min_ats": 0, "closing_within": "7 days",
+        },
+        "⏳ Closing in 14 days": {
+            "min_match": 0, "min_ats": 0, "closing_within": "14 days",
+        },
+        "🏠 Remote / hybrid + matching": {
+            "min_match": 60, "min_ats": 70, "remote_only": True,
+        },
+        "🆕 Posted last 7 days + matching": {
+            "min_match": 60, "min_ats": 70, "posted_within": "7 days",
+        },
+        "🏢 Enterprise + matching": {
+            "min_match": 60, "min_ats": 70, "company_size": ["Enterprise"],
+        },
+    }
+
+    def _set_preset(preset: dict):
+        st.session_state["tracker_search"] = preset.get("search", "")
+        st.session_state["tracker_min_match"] = preset.get("min_match", 0)
+        st.session_state["tracker_min_ats"] = preset.get("min_ats", 0)
+        st.session_state["tracker_rec_filter"] = preset.get("rec_filter", [])
+        st.session_state["tracker_company_size"] = preset.get("company_size", [])
+        st.session_state["tracker_location"] = preset.get("location", "")
+        st.session_state["tracker_source"] = preset.get("source", [])
+        st.session_state["tracker_remote_only"] = preset.get("remote_only", False)
+        st.session_state["tracker_closing_within"] = preset.get("closing_within", "Any")
+        st.session_state["tracker_posted_within"] = preset.get("posted_within", "Any")
+        st.session_state["tracker_min_salary"] = preset.get("min_salary", 0)
+        st.session_state["tracker_seniority"] = preset.get("seniority", "Any")
+        st.session_state["tracker_jd_search"] = preset.get("jd_search", "")
+
+    def _reset_tracker_filters():
+        _set_preset({})
+
+    with st.expander("💾 Saved views / presets", expanded=False):
+        preset_cols = st.columns(3)
+        for i, (name, preset) in enumerate(PRESETS.items()):
+            with preset_cols[i % 3]:
+                st.button(name, key=f"preset_{i}", on_click=_set_preset, args=(preset,), width="stretch")
+        st.button("↺ Reset tracker filters", key="reset_tracker_filters", on_click=_reset_tracker_filters, width="stretch")
+
     # ---- Shared filters ----
     with st.expander("🔍 Search & refine tracked roles", expanded=False):
         search = st.text_input("Search role, company, location", key="tracker_search", placeholder="e.g. Data Analyst, Auckland University...")
@@ -1448,6 +2015,29 @@ def render_tracker():
             default=[],
             key="tracker_company_size",
         )
+
+        f1, f2 = st.columns(2)
+        with f1:
+            location_filter = st.text_input("Location contains", key="tracker_location", placeholder="Auckland, remote...")
+            source_options = []
+            if "Source" in master.columns:
+                source_options = sorted([x for x in master["Source"].dropna().astype(str).unique() if x.strip() and x != "nan"])
+            source_filter = st.multiselect("Source board", source_options, default=[], key="tracker_source")
+        with f2:
+            remote_only = st.checkbox("Remote / hybrid / work-from-home", key="tracker_remote_only")
+            closing_within = st.selectbox("Closing within", ["Any", "7 days", "14 days", "30 days"], key="tracker_closing_within")
+            posted_within = st.selectbox("Posted within", ["Any", "7 days", "14 days", "30 days"], key="tracker_posted_within")
+
+        s1, s2 = st.columns(2)
+        with s1:
+            min_salary = st.slider("Minimum salary (NZD)", 0, 200_000, 0, step=5_000, key="tracker_min_salary")
+        with s2:
+            seniority_opts = ["Any"]
+            if "Seniority Level" in master.columns:
+                seniority_opts += sorted([x for x in master["Seniority Level"].dropna().astype(str).unique() if x.strip() and x != "nan"])
+            seniority_filter = st.selectbox("Seniority level", seniority_opts, key="tracker_seniority")
+
+        jd_search = st.text_input("Search inside job description", key="tracker_jd_search", placeholder="SQL, Power BI, stakeholder...")
 
     def _apply_user_filters(df: pd.DataFrame) -> pd.DataFrame:
         if df.empty:
@@ -1470,6 +2060,63 @@ def render_tracker():
             out = out[out["Recommended Fit"].astype(str).isin(rec_filter)]
         if company_size_filter and "Company Size Rating" in out.columns:
             out = out[out["Company Size Rating"].astype(str).isin(company_size_filter)]
+
+        location = st.session_state.get("tracker_location", "")
+        if location and "Location" in out.columns:
+            out = out[out["Location"].astype(str).str.lower().str.contains(location.lower(), na=False)]
+        source = st.session_state.get("tracker_source", []) or source_filter
+        if source and "Source" in out.columns:
+            out = out[out["Source"].astype(str).isin(source)]
+        if remote_only:
+            mode = out.get("Work Mode", pd.Series(dtype="object")).astype(str).str.lower() + " " + out.get("Location", pd.Series(dtype="object")).astype(str).str.lower()
+            out = out[mode.str.contains(r"remote|hybrid|work from home|wfh", regex=True, na=False)]
+
+        closing = st.session_state.get("tracker_closing_within", closing_within) or "Any"
+        if closing != "Any" and "Date Closing" in out.columns:
+            days = int(closing.split(" ")[0])
+            today = pd.Timestamp.today().normalize()
+            dc = pd.to_datetime(out["Date Closing"], errors="coerce")
+            out = out[dc.notna() & (dc >= today) & (dc <= today + pd.Timedelta(days=days))]
+
+        posted = st.session_state.get("tracker_posted_within", posted_within) or "Any"
+        if posted != "Any" and "Date Posted" in out.columns:
+            days = int(posted.split(" ")[0])
+            today = pd.Timestamp.today().normalize()
+            dp = pd.to_datetime(out["Date Posted"], errors="coerce")
+            out = out[dp.notna() & (dp >= today - pd.Timedelta(days=days))]
+
+        min_salary_val = st.session_state.get("tracker_min_salary", 0) or 0
+        if min_salary_val and "Salary Min" in out.columns:
+            # Keep roles whose known salary max (or min if no max) meets threshold; keep unknowns
+            sal_min = out["Salary Min"].apply(_num)
+            sal_max = out["Salary Max"].apply(_num) if "Salary Max" in out.columns else sal_min
+            known = (sal_min > 0) | (sal_max > 0)
+            meets = sal_max.where(sal_max > 0, sal_min) >= float(min_salary_val)
+            out = out[(~known) | meets]
+
+        seniority_val = st.session_state.get("tracker_seniority", "Any") or "Any"
+        if seniority_val != "Any" and "Seniority Level" in out.columns:
+            out = out[out["Seniority Level"].astype(str).str.lower() == seniority_val.lower()]
+
+        jdq = st.session_state.get("tracker_jd_search", jd_search)
+        if jdq:
+            s = jdq.lower()
+            jd_map = _jd_info_by_url()
+            matching_keys = set()
+            for key, jd in jd_map.items():
+                hay = " ".join([
+                    str(jd.get("text", "")),
+                    str(jd.get("title", "")),
+                    str(jd.get("company", "")),
+                ]).lower()
+                if s in hay:
+                    matching_keys.add(key)
+            if "Job URL" in out.columns:
+                title_mask = out.get("Job Title", pd.Series(dtype="object")).astype(str).str.lower().str.contains(s, na=False)
+                company_mask = out.get("Company", pd.Series(dtype="object")).astype(str).str.lower().str.contains(s, na=False)
+                url_mask = out["Job URL"].apply(lambda u: _norm_key(u) in matching_keys)
+                out = out[url_mask | title_mask | company_mask]
+
         return out
 
     def _render_table(df: pd.DataFrame, cols: list, height: int, dl_name: str, dl_label: str, key: str):
@@ -1480,9 +2127,49 @@ def render_tracker():
         elif shown.empty:
             st.info("No roles match your filters.")
         else:
-            st.dataframe(shown[available], hide_index=True, height=height, column_config=column_config, width="stretch")
-            csv = shown.to_csv(index=False).encode("utf-8")
+            shown_all = shown.copy()
+
+            # Sort
+            sort_candidates = [c for c in [
+                "Match Score", "ATS Score", "Date Posted", "Date Closing",
+                "Company", "Job Title", "Recommended Fit", "Company Size Rating", "Location",
+            ] if c in shown_all.columns]
+            sort_cols = st.columns(3)
+            with sort_cols[0]:
+                sort_by = st.selectbox("Sort by", ["(keep order)"] + sort_candidates, key=f"{key}_sort_by")
+            with sort_cols[1]:
+                ascending = st.checkbox("Ascending", value=False, key=f"{key}_ascending")
+            with sort_cols[2]:
+                per_page = st.selectbox("Rows per page", [25, 50, 100, 200, 500], index=1, key=f"{key}_per_page")
+
+            if sort_by != "(keep order)":
+                try:
+                    shown_all = shown_all.sort_values(sort_by, ascending=ascending, na_position="last")
+                except Exception:
+                    pass
+
+            total_rows = len(shown_all)
+            total_pages = max(1, (total_rows + per_page - 1) // per_page)
+            page = st.number_input("Page", min_value=1, max_value=total_pages, value=1, step=1, key=f"{key}_page")
+            start = (int(page) - 1) * int(per_page)
+            end = start + int(per_page)
+            page_df = shown_all.iloc[start:end]
+
+            st.dataframe(page_df[available], hide_index=True, height=height, column_config=column_config, width="stretch")
+            st.caption(f"Showing {start + 1}-{min(end, total_rows)} of {total_rows} matching roles · page {int(page)}/{total_pages}")
+
+            csv = shown_all.to_csv(index=False).encode("utf-8")
             st.download_button(f"⬇️ {dl_label}", data=csv, file_name=dl_name, mime="text/csv", key=key)
+            # calendar + markdown + mailto helpers
+            if "Date Closing" in shown_all.columns or "End Date" in shown_all.columns:
+                st.download_button(
+                    "📅 Download closing calendar (.ics)",
+                    data=_ics_calendar(shown_all).encode("utf-8"),
+                    file_name=dl_name.replace(".csv", ".ics"),
+                    mime="text/calendar",
+                    key=f"{key}_ics",
+                )
+
 
     tab_filtered, tab_master, tab_company, tab_scoring, tab_dates = st.tabs([
         f"✅ Filtered matching ({filtered_total})",
@@ -1543,6 +2230,13 @@ def render_tracker():
 
     with tab_scoring:
         st.markdown("**Match / ATS scoring breakdown**")
+        st.markdown(
+            '<span class="badge-apply">Apply</span> match ≥ 75 &nbsp;'
+            '<span class="badge-consider">Consider</span> match ≥ 60 &nbsp;'
+            '<span class="badge-skip">Skip</span> match &lt; 60 &nbsp;'
+            '· matching tracker filter requires match ≥ 60 + ATS ≥ 70',
+            unsafe_allow_html=True,
+        )
         sc1, sc2, sc3, sc4 = st.columns(4)
         sc1.metric("Average match", f"{avg_match:.0f}")
         sc2.metric("Average ATS", f"{float(ats_vals.mean()) if len(ats_vals) else 0:.0f}")
@@ -1582,10 +2276,67 @@ def render_tracker():
         else:
             st.info("No missing-skill data.")
 
+        render_score_trends()
+        st.divider()
+
+        with st.expander("📈 Market insights charts", expanded=False):
+            charts = master
+            if not charts.empty:
+                cc1, cc2 = st.columns(2)
+                with cc1:
+                    st.markdown("**Location**")
+                    loc = charts.get("Location", pd.Series(dtype="object")).astype(str)
+                    loc = loc[(loc.str.strip() != "") & (loc.str.lower() != "nan")]
+                    if not loc.empty:
+                        top_loc = loc.value_counts().head(15).rename("Roles").rename_axis("Location")
+                        st.bar_chart(top_loc, width="stretch")
+                    else:
+                        st.info("No location data.")
+                    st.markdown("**Work mode**")
+                    wm = charts.get("Work Mode", pd.Series(dtype="object")).astype(str)
+                    wm = wm[(wm.str.strip() != "") & (wm.str.lower() != "nan")]
+                    if not wm.empty:
+                        st.bar_chart(wm.value_counts().head(10).rename("Roles").rename_axis("Work mode"), width="stretch")
+                    else:
+                        st.info("No work-mode data.")
+                with cc2:
+                    st.markdown("**Job type**")
+                    jt = charts.get("Job Type", pd.Series(dtype="object")).astype(str)
+                    jt = jt[(jt.str.strip() != "") & (jt.str.lower() != "nan")]
+                    if not jt.empty:
+                        st.bar_chart(jt.value_counts().head(10).rename("Roles").rename_axis("Job type"), width="stretch")
+                    else:
+                        st.info("No job-type data.")
+                    st.markdown("**Seniority level**")
+                    sl = charts.get("Seniority Level", pd.Series(dtype="object")).astype(str)
+                    sl = sl[(sl.str.strip() != "") & (sl.str.lower() != "nan")]
+                    if not sl.empty:
+                        st.bar_chart(sl.value_counts().head(10).rename("Roles").rename_axis("Seniority"), width="stretch")
+                    else:
+                        st.info("No seniority data.")
+
+                st.markdown("**Top titles**")
+                titles = charts.get("Job Title", pd.Series(dtype="object")).astype(str)
+                titles = titles[(titles.str.strip() != "") & (titles.str.lower() != "nan")]
+                if not titles.empty:
+                    st.bar_chart(titles.value_counts().head(15).rename("Roles").rename_axis("Job Title"), width="stretch")
+
+                # Salary range histogram (known values)
+                if "Salary Min" in charts.columns or "Salary Max" in charts.columns:
+                    sal = charts.get("Salary Min", pd.Series(dtype="object")).apply(_num)
+                    sal = sal[sal > 0]
+                    if not sal.empty:
+                        st.markdown("**Salary minimum (known)**")
+                        hist, edges = __import__("numpy").histogram(sal, bins=10)
+                        hist_series = pd.Series(hist, index=[f"{int(edges[i])}-{int(edges[i+1])}" for i in range(len(edges)-1)])
+                        st.bar_chart(hist_series.rename("Roles").rename_axis("Salary band (NZD)"), width="stretch")
+                    else:
+                        st.info("No salary range data extracted from listings.")
+
         scoring_cols = [
             "Company", "Job Title", "Match Score", "ATS Score", "Recommended Fit", "Score Band",
-            "Match Skills", "Missing Skills", "Required Missing", "Eligibility", "Seniority",
-            "Salary Info", "Flags", "Score Summary", "Job URL",
+            "Match Skills", "Missing Skills", "Required Missing", "Eligibility", "Seniority", "Seniority Level",
+            "Salary Info", "Salary Min", "Salary Max", "Flags", "Score Summary", "Job URL",
         ]
         _render_table(master, scoring_cols, 560, "nz-jobs-scoring-details.csv", "Download Scoring details (CSV)", "dl_scoring")
 
@@ -1642,7 +2393,7 @@ def render_tracker():
         "Daily workflow scans the previous 3 weeks; Filtered rebuilds automatically."
     )
 
-
+    render_role_detail(master)
 
 def render_footer():
     st.markdown("---")
