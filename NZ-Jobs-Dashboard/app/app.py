@@ -2525,6 +2525,336 @@ def render_cv_prep(row: pd.Series):
                     st.success(f"Added skills: {result['added_skills']}; titles: {result['added_target_titles']}. Re-render.")
 
 
+
+def _apply_workflow_module():
+    try:
+        sys_path_aw = str(PROJECT_DIR / ".opencode" / "skills" / "nz-job-hunt" / "scripts")
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("_apply_workflow", sys_path_aw + "/apply_workflow.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)  # type: ignore
+        return mod
+    except Exception:
+        return None
+
+
+def render_apply_workflow(df: pd.DataFrame):
+    """Section 4 - Application tracker + workflow rendering."""
+    aw = _apply_workflow_module()
+    if aw is None:
+        st.error("apply_workflow.py not found.")
+        return
+
+    workspace = PROJECT_DIR / "nz-job-hunt"
+    master = df.copy() if df is not None else pd.DataFrame()
+
+    st.markdown(
+        '<div class="section-note">Application workflow: Kanban + dates + reminders + interviews + outcomes + '
+        'conversion + application packages + notes + attachments + email scan. Real tracker data only.</div>',
+        unsafe_allow_html=True,
+    )
+
+    if master.empty:
+        st.info("No tracked roles.")
+        return
+
+    # Ensure keys + columns
+    if "Match Score" in master.columns: master["Match Score"] = master["Match Score"].apply(_num)
+    if "ATS Score" in master.columns: master["ATS Score"] = master["ATS Score"].apply(_num)
+
+    def _key(row):
+        return _norm_key(row.get("Job URL", "")) or row.get("Job Title", "") + "|" + (row.get("Company", "") or "")
+
+    def _label(row):
+        return (_str(row.get("Job Title", ""))[:45] or "role") + " - " + (_str(row.get("Company", ""))[:25] or "?")
+
+    all_labels = [_label(row) for _, row in master.iterrows()]
+    key_by_label = {_label(row): _norm_key(row.get("Job URL", "")) or _str(row.get("Job URL", "")) or _str(row.get("Job Title", "")) for _, row in master.iterrows()}
+
+    k1, k2, k3, k4 = st.tabs(["Kanban + Notes + Attachments", "Dates + Reminders", "Interviews + Outcomes", "Conversion + Packages + Email"])
+
+    # ---------- Kanban ----------
+    with k1:
+        board = aw.kanban_board(master)
+        counts = board.get("counts", {})
+        stage_keys = [s[0] for s in aw.KANBAN_STAGES] + ["Other"]
+
+        stage_cols = st.columns(4)
+        for i, stage in enumerate(stage_keys):
+            with stage_cols[i % 4]:
+                st.metric(stage, counts.get(stage, 0))
+
+        st.divider()
+        kanban_cols = st.columns(3)
+        columns_map = board.get("columns", {})
+        for i, stage in enumerate([s[0] for s in aw.KANBAN_STAGES] + ["Other"]):
+            col = kanban_cols[i % 3]
+            with col:
+                st.markdown(f"**{stage} ({counts.get(stage,0)})**")
+                cards = columns_map.get(stage, [])[:15]
+                for j, card in enumerate(cards):
+                    title = _str(card.get("Job Title", ""))[:42] or "role"
+                    company = _str(card.get("Company", ""))[:28]
+                    match = _num(card.get("Match Score", 0))
+                    ats = _num(card.get("ATS Score", 0))
+                    rec = _str(card.get("Recommended Fit", ""))
+                    key = _norm_key(card.get("Job URL", "")) or _str(card.get("Job URL", "")) or title
+                    with st.container(border=True):
+                        st.markdown(f"**{title}**")
+                        st.caption(company + f"  match {match:.0f}  ATS {ats:.0f}  {rec}")
+                        if _str(card.get("Job URL", "")):
+                            st.markdown(f"[Open role]({card.get('Job URL','')})")
+                        current_status = _str(card.get("Status", "")) or "Shortlisted"
+                        to_stage = st.selectbox(
+                            "Move to",
+                            [s[0] for s in aw.KANBAN_STAGES],
+                            key=f"kanban_move_{stage}_{j}",
+                        )
+                        note_text = st.text_input("Add note on move (optional)", key=f"kanban_note_{stage}_{j}")
+                        if st.button("Move", key=f"kanban_btn_{stage}_{j}", width="stretch"):
+                            ok = aw.move_card(workspace, key, to_stage, notes_append=note_text.strip())
+                            if ok:
+                                st.success("Moved. Re-render.")
+                            else:
+                                st.error("Could not move; check Job URL key.")
+
+        st.divider()
+        st.markdown("**Notes + attachments**")
+        pick = st.selectbox("Select role", all_labels[:500], key="kanban_role_pick") if all_labels else None
+        if pick:
+            url_key = key_by_label.get(pick, pick)
+            note = st.text_input("Add note", key="kanban_add_note")
+            if st.button("Save note", key="kanban_save_note") and note.strip():
+                if aw.add_note(workspace, url_key, note.strip(), tag="manual"):
+                    st.success("Note added.")
+                else:
+                    st.error("Could not match role.")
+
+            uploaded = st.file_uploader("Attach file (CV, cover letter, JD, other)", key="kanban_attach", type=None)
+            kind = st.selectbox("Attachment kind", ["cv", "cover_letter", "jd", "scoring", "interview", "offer", "other"], key="kanban_attach_kind")
+            if uploaded is not None and st.button("Add attachment", key="kanban_attach_save"):
+                try:
+                    saved = aw.add_attachment(workspace, url_key, uploaded.getvalue(), uploaded.name, kind=kind)
+                    st.success(f"Saved {saved.name}")
+                except Exception as e:
+                    st.error(str(e))
+
+            atts = aw.list_attachments(workspace, url_key)
+            if atts:
+                st.markdown("**Attachments**")
+                for a in atts:
+                    fname = a.get("filename", "")
+                    cols = st.columns([3, 1, 1])
+                    cols[0].markdown(f"`{fname}`  ({a.get('kind','other')}) {a.get('size','')} bytes")
+                    if cols[1].button("Download", key=f"dl_att_{fname}"):
+                        data = aw.read_attachment(workspace, url_key, fname)
+                        if data:
+                            st.download_button("Click to download", data=data, file_name=fname, key=f"dlbtn_att_{fname}")
+                    cols[2].caption(str(a.get("added_at",""))[:19])
+            else:
+                st.caption("No attachments.")
+
+    # ---------- Dates + Reminders ----------
+    with k2:
+        d1, d2 = st.columns(2)
+        d1.metric("Known posting dates", int(pd.to_datetime(master.get("Date Posted", pd.Series(dtype="object")), errors="coerce").notna().sum()) if "Date Posted" in master.columns else 0)
+        d2.metric("Known closing dates", int(pd.to_datetime(master.get("Date Closing", pd.Series(dtype="object")), errors="coerce").notna().sum()) if "Date Closing" in master.columns else 0)
+
+        within = st.selectbox("Closing within", ["7", "14", "30"], index=1, key="rem_within_days")
+        derived = aw.reminders_from_tracker(master, days_ahead=int(within)) if hasattr(aw, "reminders_from_tracker") else []
+        st.markdown(f"**Closing + apply-by reminders (within {within} days)**")
+        if derived:
+            st.dataframe(derived, hide_index=True, width="stretch")
+        else:
+            st.info("No closing / apply-by reminders in window.")
+
+        saved = aw.check_reminders(workspace, days_ahead=int(within))
+        st.markdown("**Saved + due reminders**")
+        if saved:
+            st.dataframe(saved, hide_index=True, width="stretch")
+        else:
+            st.info("No saved reminders due.")
+
+        # Combined ICS
+        all_reminders = saved + derived
+        if all_reminders:
+            st.download_button("Download reminders calendar (.ics)", data=aw.reminders_to_ics(all_reminders, title_prefix="NZ Jobs").encode("utf-8"), file_name="nz-jobs-reminders.ics", mime="text/calendar", key="dl_reminders_ics")
+
+        st.markdown("**Add reminder**")
+        rem_role = st.selectbox("Role", all_labels[:500], key="rem_role") if all_labels else None
+        if rem_role:
+            rem_type = st.selectbox("Type", ["follow-up", "interview", "response", "closing", "apply-by", "custom"], key="rem_type")
+            rem_date = st.date_input("Due date", value=__import__("datetime").date.today() + __import__("datetime").timedelta(days=3), key="rem_date")
+            rem_note = st.text_input("Note", key="rem_note")
+            if st.button("Save reminder", key="rem_save"):
+                url_key = key_by_label.get(rem_role, rem_role)
+                # find role title + company
+                rtitle = rem_role.split(" - ")[0]; rcompany = rem_role.split(" - ")[-1] if " - " in rem_role else ""
+                aw.add_reminder(workspace, url_key, rem_type, rem_date.isoformat(), note=rem_note, role_title=rtitle, company=rcompany)
+                st.success("Reminder saved.")
+
+    # ---------- Interviews + Outcomes ----------
+    with k3:
+        st.markdown("**Add interview + outcome**")
+        iv_role = st.selectbox("Role", all_labels[:500], key="iv_role") if all_labels else None
+        if iv_role:
+            iv_url_key = key_by_label.get(iv_role, iv_role)
+            rtitle = iv_role.split(" - ")[0]; rcompany = iv_role.split(" - ")[-1] if " - " in iv_role else ""
+
+            iv1, iv2 = st.columns(2)
+            interviewer = iv1.text_input("Interviewer", key="iv_interviewer")
+            interviewer_role = iv2.text_input("Interviewer role", key="iv_interviewer_role")
+            interview_date = iv1.date_input("Interview date", value=__import__("datetime").date.today(), key="iv_date")
+            stage = iv2.selectbox("Stage", aw.INTERVIEW_STAGES, key="iv_stage")
+            notes = st.text_area("Notes", key="iv_notes", height=100)
+            feedback_received = st.text_area("Feedback received", key="iv_feedback", height=80)
+            outcome = st.selectbox("Outcome", aw.OUTCOMES, key="iv_outcome")
+            rejection_reason = st.text_input("Rejection reason (if any)", key="iv_rejection_reason")
+
+            offer_salary = st.number_input("Offer salary (NZD; 0 if none)", min_value=0.0, value=0.0, key="iv_offer_salary")
+            offer_benefits = st.text_input("Offer benefits", key="iv_offer_benefits")
+            offer_details = st.text_area("Offer details", key="iv_offer_details", height=80)
+            negotiation_notes = st.text_area("Negotiation notes", key="iv_negotiation", height=80)
+            follow_up_date = st.date_input("Follow-up date", value=__import__("datetime").date.today() + __import__("datetime").timedelta(days=3), key="iv_follow_up")
+
+            if st.button("Save interview + outcome", key="iv_save"):
+                aw.add_interview(
+                    workspace, iv_url_key, role_title=rtitle, company=rcompany,
+                    interviewer=interviewer, interviewer_role=interviewer_role,
+                    interview_date=interview_date.isoformat(), stage=stage, notes=notes,
+                    feedback_received=feedback_received, rejection_reason=rejection_reason,
+                    offer_salary=offer_salary or None, offer_benefits=offer_benefits,
+                    offer_details=offer_details, negotiation_notes=negotiation_notes,
+                    outcome=outcome, follow_up_date=follow_up_date.isoformat(),
+                )
+                st.success("Interview saved.")
+
+        st.divider()
+        st.markdown("**Recorded interviews + outcomes**")
+        interviews = aw.list_interviews(workspace)
+        if interviews:
+            irows = []
+            for iv in interviews[-50:]:
+                irows.append({
+                    "role": iv.get("role_title",""), "company": iv.get("company",""),
+                    "date": iv.get("interview_date",""), "stage": iv.get("stage",""),
+                    "interviewer": iv.get("interviewer",""), "outcome": iv.get("outcome",""),
+                    "rejection_reason": iv.get("rejection_reason",""), "offer_salary": iv.get("offer_salary"),
+                    "offer_benefits": iv.get("offer_benefits",""), "notes": (iv.get("notes","") or "")[:80],
+                })
+            st.dataframe(irows, hide_index=True, width="stretch")
+            csv = pd.DataFrame(irows).to_csv(index=False).encode("utf-8")
+            st.download_button("Download interviews + outcomes (CSV)", data=csv, file_name="interviews-outcomes.csv", mime="text/csv", key="dl_interviews")
+        else:
+            st.info("No interviews recorded.")
+
+    # ---------- Conversion + Packages + Email ----------
+    with k4:
+        st.markdown("**Conversion funnel**")
+        funnel = aw.conversion_funnel(master, workspace=workspace)
+        if funnel.get("available"):
+            frows = funnel.get("funnel", [])
+            if frows:
+                fdf = pd.DataFrame(frows)
+                st.bar_chart(fdf.set_index("stage")["count"].rename("Roles"), width="stretch")
+                st.dataframe(frows, hide_index=True, width="stretch")
+            totals = funnel.get("totals", {})
+            t1, t2, t3, t4 = st.columns(4)
+            t1.metric("Matching", totals.get("matching",0))
+            t2.metric("Applied", totals.get("applied",0))
+            t3.metric("Interview", totals.get("interview",0))
+            t4.metric("Offer", totals.get("offer",0))
+            t1, t2, t3, t4 = st.columns(4)
+            t1.metric("Response rate", f"{funnel.get('response_rate')}%" if funnel.get("response_rate") is not None else "n/a")
+            t2.metric("Offer rate", f"{funnel.get('offer_rate')}%" if funnel.get("offer_rate") is not None else "n/a")
+            t3.metric("Rejected", totals.get("rejected",0))
+            t4.metric("No response", totals.get("no_response",0))
+            st.caption(funnel.get("note",""))
+            st.markdown("**Time to apply**"); st.json(funnel.get("time_to_apply_days", {}))
+            st.markdown("**Time to response**"); st.json(funnel.get("time_to_response_days", {}))
+            st.markdown("**Response rate by source**")
+            st.dataframe(funnel.get("response_rate_by_source", [])[:10], hide_index=True, width="stretch")
+            st.markdown("**Response rate by title**")
+            st.dataframe(funnel.get("response_rate_by_title", [])[:10], hide_index=True, width="stretch")
+            st.markdown("**Winning patterns**")
+            st.json(funnel.get("winning_patterns", []))
+        else:
+            st.info(funnel.get("reason", "No conversion data."))
+
+        st.divider()
+        st.markdown("**Application packages**")
+        pkg_role = st.selectbox("Role", all_labels[:500], key="pkg_role") if all_labels else None
+        if pkg_role:
+            pkg_url_key = key_by_label.get(pkg_role, pkg_role)
+            # find row
+            match_rows = master[master.apply(lambda r: _norm_key(r.get("Job URL","")) == pkg_url_key or r.get("Job URL","") == pkg_url_key or (_str(r.get("Job Title","")) + "|" + (_str(r.get("Company","")) or "")) == pkg_url_key, axis=1)] if len(master) else pd.DataFrame()
+            pkg_row = match_rows.iloc[0] if len(match_rows) else (master.iloc[0] if len(master) else {})
+            rtitle = _str(pkg_row.get("Job Title", pkg_role))
+            rcompany = _str(pkg_row.get("Company", ""))
+            jd_entry = _jd_info_by_url().get(_norm_key(pkg_row.get("Job URL","")), {}) if pkg_row.get("Job URL") else {}
+            jd_text = str(jd_entry.get("text", "") or _str(pkg_row.get("Notes","")))
+            score_entry = _scores_by_url().get(_norm_key(pkg_row.get("Job URL","")), {}) if pkg_row.get("Job URL") else {}
+
+            if st.button("Create reproducible application package", key="pkg_create", width="stretch"):
+                pkg = aw.create_application_package(
+                    workspace, pkg_url_key, role_title=rtitle, company=rcompany,
+                    jd_text=jd_text,
+                    match_score=_num(pkg_row.get("Match Score",0)),
+                    ats_score=_num(pkg_row.get("ATS Score",0)),
+                    scoring_snapshot={
+                        "match_score": _num(pkg_row.get("Match Score",0)),
+                        "ats_score": _num(pkg_row.get("ATS Score",0)),
+                        "recommended_fit": _str(pkg_row.get("Recommended Fit","")),
+                        **{k: score_entry.get(k) for k in ("components","matched_skills","missing_skills","required_missing","evidence","sections","summary","flags","seniority","salary","eligibility","band") if k in score_entry},
+                    },
+                    checklist_md="",  # default generated
+                    cover_letter_md="",  # can add from CV prep versions if saved
+                    match_skills=score_entry.get("matched_skills", []) if score_entry else [],
+                    missing_skills=score_entry.get("missing_skills", []) if score_entry else [],
+                )
+                st.success(f"Package created: {pkg['package_dir']}")
+
+        packages = aw.list_application_packages(workspace)
+        if packages:
+            for pkg in packages[-30:]:
+                key = pkg.get("key", pkg.get("package_dir",""))
+                safe_key = key
+                with st.expander(f"Package - {pkg.get('role_title','role') or key} @ {pkg.get('company','')} - {len(pkg.get('files',[]))} files"):
+                    st.caption(pkg.get("package_dir",""))
+                    for fname in pkg.get("files", []):
+                        if fname == "index.json": continue
+                        data = aw.read_application_package(workspace, safe_key, fname)
+                        if data:
+                            st.download_button(f"Download {fname}", data=data, file_name=fname, key=f"dl_pkg_{safe_key}_{fname}")
+        else:
+            st.info("No packages yet.")
+
+        st.divider()
+        st.markdown("**Email integration (local inbox scan)**")
+        st.caption("Scan local `.eml` / `.mbox` / folder of `.eml`; classify recruiter replies / interview invites / rejections / offers / follow-up; link to tracker; suggested responses (drafts only). No external mailbox; no sending; no PII scraping beyond files you point to; verify accuracy + privacy.")
+        inbox_path = st.text_input("Path to .eml / .mbox / folder", key="email_inbox_path", placeholder="/path/to/inbox.mbox or folder")
+        if st.button("Scan inbox", key="email_scan", width="stretch") and inbox_path.strip():
+            results = aw.scan_local_inbox(workspace, inbox_path.strip(), df=master, max_messages=100)
+            st.session_state["email_scan_results"] = results
+        results = st.session_state.get("email_scan_results", [])
+        if results:
+            if results and results[0].get("error"):
+                st.error(results[0]["error"])
+            else:
+                counts = pd.Series([r.get("category","other") for r in results]).value_counts()
+                st.bar_chart(counts.rename("Messages").rename_axis("Category"), width="stretch")
+                for i, r in enumerate(results[:50]):
+                    with st.expander(f"[{r['category']}] {r['subject'][:70]}"):
+                        st.caption(f"From: {r['sender']}  Date: {r['date']}")
+                        st.markdown(f"**Linked:** {r.get('linked_role') or '(no confident match)'} @ {r.get('linked_company') or ''}  conf={r.get('match_confidence',0)}")
+                        st.markdown(f"**Snippet:** {r.get('snippet','')[:300]}")
+                        sr = r.get("suggested_response", {}) or {}
+                        if sr.get("body"):
+                            st.markdown("**Suggested response (draft; verify; not sent):**")
+                            st.text_input("Subject", value=sr.get("subject",""), key=f"email_sugg_subj_{i}")
+                            st.text_area("Body", value=sr.get("body",""), height=120, key=f"email_sugg_body_{i}")
+
+
 def render_tracker():
     st.markdown(
         '<div class="section-note">Your application tracker, read from the master <strong>Applications</strong> sheet. '
@@ -2831,12 +3161,13 @@ def render_tracker():
                 )
 
 
-    tab_filtered, tab_master, tab_company, tab_scoring, tab_dates = st.tabs([
-        f" Filtered matching ({filtered_total})",
-        f" Master list ({total})",
-        f" Company insights ({total})",
-        f" Scoring details ({total})",
-        f" Dates & closing ({total})",
+    tab_filtered, tab_master, tab_company, tab_scoring, tab_dates, tab_apply = st.tabs([
+        f"Filtered matching ({filtered_total})",
+        f"Master list ({total})",
+        f"Company insights ({total})",
+        f"Scoring details ({total})",
+        f"Dates & closing ({total})",
+        "Applications workflow",
     ])
 
     with tab_filtered:
@@ -3051,6 +3382,9 @@ def render_tracker():
 
         st.markdown("**All roles with dates**")
         _render_table(master, date_cols, 560, "nz-jobs-dates.csv", "Download Dates (CSV)", "dl_dates")
+
+    with tab_apply:
+        render_apply_workflow(master)
 
     st.caption(
         "Master CVs in `Master CVs/` are read for fit checks. Tracker data is personal and stays local. "
