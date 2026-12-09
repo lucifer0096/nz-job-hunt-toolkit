@@ -1,6 +1,7 @@
 import json
 import os
 import re
+import sys
 import pandas as pd
 import streamlit as st
 from pathlib import Path
@@ -1841,11 +1842,11 @@ def render_role_detail(df: pd.DataFrame):
         missing_skills = [s.strip() for s in _str(row.get("Missing Skills", "")).split(",") if s.strip()]
         req_missing = [s.strip() for s in _str(row.get("Required Missing", "")).split(",") if s.strip()]
 
-        st.markdown(" **Matched skills**")
+        st.markdown("**Matched skills**")
         st.markdown(", ".join(match_skills) if match_skills else "none detected")
-        st.markdown(" **Missing skills**")
+        st.markdown("**Missing skills**")
         st.markdown(", ".join(missing_skills) if missing_skills else "none listed")
-        st.markdown(" **Required missing**")
+        st.markdown("**Required missing**")
         st.markdown(", ".join(req_missing) if req_missing else "none listed")
 
         recommended_cv = _recommend_cv(title, _str(row.get("Match Skills", "")))
@@ -1853,7 +1854,7 @@ def render_role_detail(df: pd.DataFrame):
 
         checklist_md = _build_cv_tailoring_checklist(row, recommended_cv)
         st.download_button(
-            " CV tailoring checklist (Markdown)",
+            "CV tailoring checklist (Markdown)",
             data=checklist_md.encode("utf-8"),
             file_name=f"{(title or 'role').replace('/', '-')[:60]}-cv-tailoring.md",
             mime="text/markdown",
@@ -1873,12 +1874,242 @@ def render_role_detail(df: pd.DataFrame):
     new_status = st.selectbox("Set status", status_options, index=status_idx, key="apply_status")
     notes_current = _str(row.get("Notes", ""))
     new_notes = st.text_area("Notes", value=notes_current, key="apply_notes", height=100)
-    if st.button(" Update status + notes", key="apply_update"):
+    if st.button("Update status + notes", key="apply_update"):
         ok = _update_tracker_row(url, status=new_status, notes=new_notes)
         if ok:
             st.success("Tracker updated. Filtered + group sheets rebuilt. Reload to see updated ordering.")
         else:
             st.error("Could not update tracker row. Check Job URL key + tracker file.")
+
+
+
+def _discovery_module():
+    try:
+        sys_path_disc = str(PROJECT_DIR / ".opencode" / "skills" / "nz-job-hunt" / "scripts")
+        if sys_path_disc not in sys.modules:
+            pass
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("_discovery", sys_path_disc + "/discovery.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)  # type: ignore
+        return mod
+    except Exception:
+        return None
+
+
+def render_discovery(df: pd.DataFrame):
+    """Section 1 - Discovery & Sourcing rendering."""
+    discovery = _discovery_module()
+    if discovery is None:
+        st.error("discovery.py not found in NZ-Jobs-Dashboard/.opencode/skills/nz-job-hunt/scripts/")
+        return
+
+    st.markdown(
+        '<div class="section-note">Discovery: find roles, expand sources, paste any job, '
+        'dedupe across boards, save searches + alerts, watch companies. '
+        'Stub sources are listed honestly; nothing pretends to scrape what it cannot.</div>',
+        unsafe_allow_html=True,
+    )
+
+    workspace = PROJECT_DIR / "nz-job-hunt"
+    profile_path = workspace / "profile.json"
+
+    # ---- Source registry ----
+    with st.expander("Source board registry", expanded=False):
+        registry_rows = discovery.render_source_registry()
+        st.dataframe(registry_rows, hide_index=True, width="stretch")
+        st.caption("active = working adapter in this repo; fallback = mirror; stub = registered not implemented; blocked = technical block; apply-link works for any listing.")
+
+    # ---- Apply-link workflow ----
+    st.markdown("### Apply-link workflow")
+    st.caption("Paste any job URL or paste the full job description. PDF upload supported for text PDFs only if a PDF reader is installed; otherwise paste text. No experience is fabricated.")
+
+    colA, colB = st.columns(2)
+    with colA:
+        link_url = st.text_input("Job URL", key="apply_link_url", placeholder="https://...")
+        link_title = st.text_input("Job title", key="apply_link_title")
+        link_company = st.text_input("Company", key="apply_link_company")
+    with colB:
+        link_location = st.text_input("Location", key="apply_link_location")
+        link_source = st.text_input("Source board", value="paste", key="apply_link_source")
+        link_fetch = st.checkbox("Fetch rendered URL if no JD pasted", key="apply_link_fetch")
+
+    link_jd = st.text_area("Paste job description", key="apply_link_jd", height=220, placeholder="Paste the full job ad...")
+
+    uploaded = st.file_uploader("Or upload job description (text / markdown / PDF)", type=["txt", "md", "markdown", "pdf"], key="apply_link_upload")
+    uploaded_text = ""
+    if uploaded is not None:
+        fname = uploaded.name.lower()
+        if fname.endswith(".pdf"):
+            try:
+                from pypdf import PdfReader  # type: ignore
+                reader = PdfReader(uploaded)
+                uploaded_text = "\n".join((p.extract_text() or "") for p in reader.pages)
+            except Exception:
+                st.warning("PDF text extraction needs `pypdf`; paste the JD text instead. No content read.")
+                uploaded_text = ""
+        else:
+            try:
+                uploaded_text = uploaded.getvalue().decode("utf-8", errors="ignore")
+            except Exception:
+                uploaded_text = ""
+        if uploaded_text and not link_jd:
+            link_jd = uploaded_text
+
+    if st.button("Score + add to tracker", key="apply_link_submit", width="stretch"):
+        jd_text = link_jd or uploaded_text
+        if not jd_text.strip() and not link_url.strip():
+            st.warning("Provide a URL or paste a job description.")
+        else:
+            with st.spinner("Scoring against profile + master CVs..."):
+                result = discovery.apply_link(
+                    workspace,
+                    url=link_url.strip(),
+                    jd_text=jd_text,
+                    title=link_title.strip(),
+                    company=link_company.strip(),
+                    location=link_location.strip(),
+                    source=link_source.strip() or "paste",
+                    profile_path=profile_path if profile_path.exists() else None,
+                    fetch_rendered=bool(link_fetch) and not jd_text.strip(),
+                    min_fit=0,
+                )
+            if not result.get("ok"):
+                st.error(result.get("error", "Could not score."))
+            else:
+                scoring = result.get("scoring", {})
+                m1, m2, m3, m4 = st.columns(4)
+                m1.metric("Match Score", f"{_num(scoring.get('fit_score', 0)):.0f}")
+                m2.metric("ATS Score", f"{_num(scoring.get('fit_score', 0)):.0f}")
+                m3.metric("Band", scoring.get("band", ""))
+                m4.metric("Added", "Yes" if result.get("added") else "No (already present or error)")
+                if result.get("add_error"):
+                    st.caption(f"add_error: {result['add_error']}")
+                st.markdown("**Matched skills:** " + (", ".join(scoring.get("matched_skills", [])[:12]) or "none"))
+                st.markdown("**Missing skills:** " + (", ".join(scoring.get("missing_skills", [])[:12]) or "none"))
+                st.markdown("**Summary:** " + (scoring.get("summary", "") or ""))
+                recruiter = result.get("recruiter", {}) or {}
+                if any(recruiter.values()):
+                    st.markdown("**Recruiter / employer info:**")
+                    st.json(recruiter)
+                if result.get("added"):
+                    st.success("Added to master; Filtered + group sheets rebuilt.")
+
+    st.divider()
+
+    # ---- Canonical dedupe ----
+    st.markdown("### Canonical dedupe across boards")
+    if df is not None and not df.empty:
+        url_col = "Application Link" if "Application Link" in df.columns else ("Job URL" if "Job URL" in df.columns else None)
+        title_col = "Job Title" if "Job Title" in df.columns else "title"
+        company_col = "Company" if "Company" in df.columns else "company"
+        if url_col:
+            deduped = discovery.dedupe_jobs(df, url_col=url_col, title_col=title_col, company_col=company_col)
+            removed = len(df) - len(deduped)
+            c1, c2 = st.columns(2)
+            c1.metric("Rows before", len(df))
+            c2.metric("Duplicates removable", removed)
+            show_cols = [c for c in [title_col, company_col, url_col, "Source", "Duplicate Sources", "Duplicate Count"] if c in deduped.columns]
+            st.dataframe(deduped[show_cols].head(50), hide_index=True, width="stretch")
+            st.caption("Canonical matching on normalized URL + title + company + location + cross-board keys. Source lists which boards had duplicates.")
+        else:
+            st.info("No job URL column to dedupe on.")
+    else:
+        st.info("No jobs loaded.")
+
+    st.divider()
+
+    # ---- Saved searches + alerts ----
+    st.markdown("### Saved searches + alerts")
+    tracker_df = _load_sheet("Applications") if JOB_HUNT_TRACKER_PATH.exists() else pd.DataFrame()
+    # Normalize tracker col names for matching
+    search_df = tracker_df.copy()
+    if "Match Score" in search_df.columns:
+        search_df["Match Score"] = search_df["Match Score"].apply(_num)
+    if "ATS Score" in search_df.columns:
+        search_df["ATS Score"] = search_df["ATS Score"].apply(_num)
+
+    with st.expander("Add saved search", expanded=False):
+        ss_name = st.text_input("Name", key="ss_name", placeholder="Data Analyst matching")
+        ss_query = st.text_input("Query contains", key="ss_query")
+        ss_keywords = st.text_input("Keywords (comma-separated)", key="ss_keywords", placeholder="SQL, Python, reporting")
+        ss_locations = st.text_input("Locations (comma-separated)", key="ss_locations", placeholder="Auckland, Remote")
+        ss_sources = st.multiselect("Sources", sorted(set(str(x) for x in df["Source"].dropna().unique())) if df is not None and "Source" in df.columns else [], key="ss_sources")
+        s1, s2 = st.columns(2)
+        ss_min_match = s1.slider("Min match", 0, 100, 60, key="ss_min_match")
+        ss_min_ats = s2.slider("Min ATS", 0, 100, 70, key="ss_min_ats")
+        ss_remote = st.checkbox("Remote / hybrid only", key="ss_remote")
+        ss_closing = st.selectbox("Closing within days", ["Any", "7", "14", "30"], key="ss_closing")
+        if st.button("Save search", key="ss_save", width="stretch"):
+            kw = [k.strip() for k in ss_keywords.split(",") if k.strip()]
+            locs = [l.strip() for l in ss_locations.split(",") if l.strip()]
+            discovery.add_saved_search(
+                workspace,
+                name=ss_name or ss_query or "Saved search",
+                query=ss_query,
+                keywords=kw,
+                locations=locs,
+                sources=ss_sources,
+                min_match=ss_min_match,
+                min_ats=ss_min_ats,
+                remote_only=ss_remote,
+                closing_within_days=None if ss_closing == "Any" else int(ss_closing),
+            )
+            st.success("Saved. Re-render to see matching counts.")
+
+    results = discovery.check_saved_searches(workspace, search_df)
+    if not results:
+        st.info("No saved searches yet. Add one above.")
+    else:
+        for item in results:
+            s = item["search"]
+            count = item.get("count", len(item.get("matches", [])))
+            st.markdown(f"**{s.get('name', s.get('id','search'))}** - {count} matching")
+            st.caption(
+                "query=" + (s.get("query") or "n/a")
+                + " keywords=" + ", ".join(s.get("keywords") or [])
+                + f" min match={s.get('min_match',0)} min ATS={s.get('min_ats',0)}"
+                + (" remote" if s.get("remote_only") else "")
+                + (f" closing {s.get('closing_within_days')}d" if s.get("closing_within_days") else "")
+            )
+            matching = item.get("matches", [])[:10]
+            if matching:
+                rows = []
+                for m in matching:
+                    if isinstance(m, pd.Series):
+                        rows.append(m.to_dict())
+                    else:
+                        rows.append(m)
+                cols = [c for c in ["Company", "Job Title", "Match Score", "ATS Score", "Recommended Fit", "Date Posted", "Date Closing", "Job URL"] if rows and c in rows[0]]
+                if cols:
+                    st.dataframe(rows, hide_index=True, width="stretch")
+            st.divider()
+
+    # ---- Watchlist companies ----
+    st.markdown("### Watch-list companies")
+    wc1, wc2 = st.columns([3, 1])
+    with wc1:
+        new_company = st.text_input("Add company", key="watchlist_company", placeholder="Acme")
+    with wc2:
+        st.write("")
+        st.write("")
+        if st.button("Add", key="watchlist_add", width="stretch"):
+            if new_company.strip():
+                discovery.add_watchlist_company(workspace, new_company.strip())
+                st.success(f"Added {new_company.strip()}")
+
+    watchlist_checks = discovery.check_watchlist(workspace, search_df if not search_df.empty else (df or pd.DataFrame()))
+    if not watchlist_checks:
+        st.info("No companies on watch-list.")
+    else:
+        for w in watchlist_checks:
+            st.markdown(f"**{w['company']}** - {w['count']} matching")
+            matching = w.get("matches", [])[:5]
+            if matching:
+                rows = [m.to_dict() if isinstance(m, pd.Series) else m for m in matching]
+                cols = [c for c in ["Job Title", "Company", "Match Score", "ATS Score", "Job URL"] if rows and c in rows[0]]
+                if cols:
+                    st.dataframe(rows, hide_index=True, width="stretch")
 
 
 def render_tracker():
@@ -1971,25 +2202,25 @@ def render_tracker():
 
     # ---- Saved views / presets ----
     PRESETS = {
-        " Best matching (Apply + ATS >= 80 + match >= 85)": {
+        "Best matching (Apply + ATS >= 80 + match >= 85)": {
             "min_match": 85, "min_ats": 80, "rec_filter": ["Apply"],
         },
-        " Consider + matching (60+ + ATS 70+)": {
+        "Consider + matching (60+ + ATS 70+)": {
             "min_match": 60, "min_ats": 70, "rec_filter": ["Consider", "Apply"],
         },
-        " Closing in 7 days": {
+        "Closing in 7 days": {
             "min_match": 0, "min_ats": 0, "closing_within": "7 days",
         },
-        " Closing in 14 days": {
+        "Closing in 14 days": {
             "min_match": 0, "min_ats": 0, "closing_within": "14 days",
         },
-        " Remote / hybrid + matching": {
+        "Remote / hybrid + matching": {
             "min_match": 60, "min_ats": 70, "remote_only": True,
         },
-        " Posted last 7 days + matching": {
+        "Posted last 7 days + matching": {
             "min_match": 60, "min_ats": 70, "posted_within": "7 days",
         },
-        " Enterprise + matching": {
+        "Enterprise + matching": {
             "min_match": 60, "min_ats": 70, "company_size": ["Enterprise"],
         },
     }
@@ -2012,7 +2243,7 @@ def render_tracker():
     def _reset_tracker_filters():
         _set_preset({})
 
-    with st.expander(" Saved views / presets", expanded=False):
+    with st.expander("Saved views / presets", expanded=False):
         preset_cols = st.columns(3)
         for i, (name, preset) in enumerate(PRESETS.items()):
             with preset_cols[i % 3]:
@@ -2020,7 +2251,7 @@ def render_tracker():
         st.button("Reset Reset tracker filters", key="reset_tracker_filters", on_click=_reset_tracker_filters, width="stretch")
 
     # ---- Shared filters ----
-    with st.expander(" Search & refine tracked roles", expanded=False):
+    with st.expander("Search & refine tracked roles", expanded=False):
         search = st.text_input("Search role, company, location", key="tracker_search", placeholder="e.g. Data Analyst, Auckland University...")
         min_match = st.slider("Minimum match score", 0, 100, 0, key="tracker_min_match")
         min_ats = st.slider("Minimum ATS score", 0, 100, 0, key="tracker_min_ats")
@@ -2175,11 +2406,11 @@ def render_tracker():
             st.caption(f"Showing {start + 1}-{min(end, total_rows)} of {total_rows} matching roles | page {int(page)}/{total_pages}")
 
             csv = shown_all.to_csv(index=False).encode("utf-8")
-            st.download_button(f" {dl_label}", data=csv, file_name=dl_name, mime="text/csv", key=key)
+            st.download_button(f"{dl_label}", data=csv, file_name=dl_name, mime="text/csv", key=key)
             # calendar + markdown + mailto helpers
             if "Date Closing" in shown_all.columns or "End Date" in shown_all.columns:
                 st.download_button(
-                    " Download closing calendar (.ics)",
+                    "Download closing calendar (.ics)",
                     data=_ics_calendar(shown_all).encode("utf-8"),
                     file_name=dl_name.replace(".csv", ".ics"),
                     mime="text/calendar",
@@ -2295,7 +2526,7 @@ def render_tracker():
         render_score_trends()
         st.divider()
 
-        with st.expander(" Market insights charts", expanded=False):
+        with st.expander("Market insights charts", expanded=False):
             charts = master
             if not charts.empty:
                 cc1, cc2 = st.columns(2)
@@ -2440,10 +2671,13 @@ def main():
 
     render_header()
 
-    tab_overview, tab_market, tab_tracker = st.tabs([" Overview", " Job Market", " Tracker"])
+    tab_overview, tab_discovery, tab_market, tab_tracker = st.tabs(["Overview", "Discovery", "Job Market", "Tracker"])
 
     with tab_overview:
         render_overview(filtered_df, file_updated_text)
+
+    with tab_discovery:
+        render_discovery(df)
 
     with tab_market:
         render_explorer(filtered_df)
