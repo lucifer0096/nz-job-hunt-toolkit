@@ -16,8 +16,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
+from functools import lru_cache
 from pathlib import Path
 
 from common import (
@@ -56,6 +58,121 @@ ELIGIBILITY_MARKERS = [
 ]
 
 
+
+def _find_master_cvs_dir() -> Path | None:
+    """Locate a 'Master CVs' folder containing reference CVs (.docx/.md/.txt/.html/.pdf)."""
+    env = os.environ.get("NZ_MASTER_CVS")
+    if env and Path(env).is_dir():
+        return Path(env)
+
+    search_roots = []
+    try:
+        search_roots.extend(Path(__file__).resolve().parents)
+    except Exception:
+        pass
+    try:
+        search_roots.extend(Path.cwd().parents)
+        search_roots.append(Path.cwd())
+    except Exception:
+        pass
+
+    names = ["Master CVs", "Master CVs", "CVs", "CVs", "CV", "cv", "Resumes", "resumes"]
+    for root in search_roots:
+        for name in names:
+            cand = root / name
+            if cand.is_dir():
+                return cand
+    return None
+
+
+def _read_docx(path: Path) -> str:
+    """Extract paragraph + table text from a .docx file."""
+    try:
+        from docx import Document
+    except ImportError:
+        return ""
+    try:
+        doc = Document(str(path))
+    except Exception:
+        return ""
+    parts: list[str] = []
+    for p in doc.paragraphs:
+        if p.text.strip():
+            parts.append(p.text.strip())
+    for table in doc.tables:
+        for row in table.rows:
+            for cell in row.cells:
+                if cell.text.strip():
+                    parts.append(cell.text.strip())
+    return "\n".join(parts)
+
+
+def _read_cv_file(path: Path) -> str:
+    """Read a single master CV / reference file to plain text."""
+    suffix = path.suffix.lower()
+    try:
+        if suffix == ".docx":
+            return _read_docx(path)
+        if suffix in {".md", ".txt", ".markdown"}:
+            return path.read_text(encoding="utf-8", errors="ignore")
+        if suffix in {".html", ".htm"}:
+            raw = path.read_text(encoding="utf-8", errors="ignore")
+            return re.sub(r"<[^>]+>", " ", raw)
+        if suffix == ".pdf":
+            try:
+                from pypdf import PdfReader  # type: ignore
+                reader = PdfReader(str(path))
+                return "\n".join((page.extract_text() or "") for page in reader.pages)
+            except Exception:
+                return ""
+    except Exception:
+        return ""
+    return ""
+
+
+@lru_cache(maxsize=1)
+def _master_cv_text() -> str:
+    """Combined text of all master CVs in the 'Master CVs' folder (for fit checks)."""
+    cv_dir = _find_master_cvs_dir()
+    if cv_dir is None:
+        return ""
+    chunks: list[str] = []
+    try:
+        files = sorted(cv_dir.iterdir())
+    except Exception:
+        return ""
+    for p in files:
+        if not p.is_file():
+            continue
+        if p.name.startswith("~$"):
+            continue
+        if p.suffix.lower() in {".docx", ".md", ".txt", ".markdown", ".html", ".htm", ".pdf"}:
+            if p.name.lower().startswith("readme"):
+                continue
+            text = _read_cv_file(p)
+            if text.strip():
+                chunks.append(f"--- MASTER CV: {p.name} ---\n{text}")
+    return "\n\n".join(chunks)
+
+
+def master_cv_text() -> str:
+    """Public accessor for combined master CV text (for scoring + UI display)."""
+    return _master_cv_text()
+
+
+def master_cv_files() -> list[Path]:
+    """List master CV files in the discovered 'Master CVs' folder."""
+    cv_dir = _find_master_cvs_dir()
+    if cv_dir is None:
+        return []
+    try:
+        return sorted(
+            p for p in cv_dir.iterdir()
+            if p.is_file() and not p.name.startswith("~$") and p.suffix.lower() in {".docx", ".md", ".txt", ".markdown", ".html", ".htm", ".pdf"}
+        )
+    except Exception:
+        return []
+
 def _profile_text(profile: dict) -> str:
     chunks = list(profile_skills(profile))
     chunks.append(profile.get("summary", ""))
@@ -65,6 +182,13 @@ def _profile_text(profile: dict) -> str:
     for proj in profile.get("projects", []):
         chunks.append(str(proj.get("description", "")))
         chunks.extend(str(t) for t in proj.get("tech", []))
+    # Append master CV reference text for fit checks (Master CVs folder if present).
+    try:
+        cv_text = _master_cv_text()
+        if cv_text:
+            chunks.append(cv_text)
+    except Exception:
+        pass
     return "\n".join(chunks)
 
 
