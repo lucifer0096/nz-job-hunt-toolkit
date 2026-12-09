@@ -1,8 +1,14 @@
 # NZ Jobs Toolkit
 
+[![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://nz-job-hunt-toolkit.streamlit.app)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![GitHub repo](https://img.shields.io/badge/repo-lucifer0096%2Fnz--job--hunt--toolkit-181717)](https://github.com/lucifer0096/nz-job-hunt-toolkit)
+
 Automated NZ job hunt toolkit with live SEEK data, ATS scoring, and Streamlit dashboard.
 
 **Repository:** [lucifer0096/nz-job-hunt-toolkit](https://github.com/lucifer0096/nz-job-hunt-toolkit)
+
+**App:** [Open local app](http://localhost:8501) · [App source code](https://github.com/lucifer0096/nz-job-hunt-toolkit/tree/main/NZ-Jobs-Dashboard/app/app.py) · [Streamlit Cloud deploy](https://share.streamlit.io) · **Cloud URL:** `https://nz-job-hunt-toolkit.streamlit.app` (once deployed)
 
 This toolkit automates the process of fetching, scoring, and tracking data analyst and BI roles from New Zealand job portals. It consists of:
 
@@ -75,6 +81,31 @@ flowchart TD
 - ✅ All four NZ job portals covered (SEEK primary, Trade Me/LinkedIn/Govt via browser adapters)
 - ✅ Source tagging on all job data (seek, linkedin, trademe, govt)
 
+## App
+
+**Run locally:**
+```bash
+git clone https://github.com/lucifer0096/nz-job-hunt-toolkit.git
+cd nz-job-hunt-toolkit
+
+# Install dependencies
+pip install -r NZ-Jobs-Dashboard/requirements.txt
+pip install -r NZ-Jobs-Dashboard/requirements-jobhunt.txt
+
+# Launch the Streamlit dashboard
+streamlit run NZ-Jobs-Dashboard/app/app.py
+```
+
+**Open in browser:** http://localhost:8501
+
+**App source code:** [`NZ-Jobs-Dashboard/app/app.py`](NZ-Jobs-Dashboard/app/app.py)
+
+**Deploy online (Streamlit Community Cloud):**
+1. Go to https://share.streamlit.io
+2. Connect GitHub repo `lucifer0096/nz-job-hunt-toolkit`
+3. **Main file path:** `NZ-Jobs-Dashboard/app/app.py`
+4. Deploy → app will be live at `https://nz-job-hunt-toolkit.streamlit.app`
+
 ## Quick Start
 
 ```bash
@@ -82,10 +113,10 @@ flowchart TD
 git clone https://github.com/lucifer0096/nz-job-hunt-toolkit.git
 
 # Run daily sync + score + tracker update
-python3 scripts/daily_job_hunt.py --limit 5 --min-fit 60
+python3 daily_job_hunt.py --limit 9999 --min-fit 60 --weeks-back 3
 
 # Launch the Streamlit dashboard
-streamlit run app/app.py
+streamlit run NZ-Jobs-Dashboard/app/app.py
 ```
 
 ## Workflow
