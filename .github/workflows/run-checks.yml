@@ -20,7 +20,7 @@ jobs:
           python -m py_compile daily_job_hunt.py
           python -m py_compile NZ-Jobs-Dashboard/.opencode/skills/nz-job-hunt/scripts/*.py
       - name: Render check
-        run: python3 -c "import sys; sys.path.insert(0, 'NZ-Jobs-Dashboard/app'); import app; app.main(); print('render OK')
+        run: python3 NZ-Jobs-Dashboard/scripts/render_check.py
       - name: Selftest
         if: always()
         run: |
