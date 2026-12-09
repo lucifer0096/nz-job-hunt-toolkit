@@ -1488,7 +1488,6 @@ def render_tracker():
         ]
         st.markdown("**Closing soon (end date within 14 days)**")
         if len(closing_soon):
-            soon_keys = set(closing_soon.strftime("%Y-%m-%d"))
             df_master = master.copy()
             df_master["End Date"] = pd.to_datetime(df_master["End Date"], errors="coerce")
             soon = df_master[df_master["End Date"].notna() & (df_master["End Date"] <= today + pd.Timedelta(days=14)) & (df_master["End Date"] >= today)]
