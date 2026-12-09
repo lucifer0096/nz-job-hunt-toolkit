@@ -205,6 +205,91 @@ def inject_custom_css():
                 border: 1px solid rgba(148, 163, 184, 0.25);
                 border-radius: 10px;
             }
+
+            /* ---- Revamped tracker additions ---- */
+            .kpi-card--secondary {
+                border: 1px solid rgba(148, 163, 184, 0.14);
+                background: rgba(13, 20, 38, 0.6);
+            }
+            .kpi-value--sm { font-size: 1.5rem; }
+            .filtered-banner {
+                padding: 0.7rem 1rem;
+                border-radius: 12px;
+                border: 1px solid rgba(45, 212, 191, 0.35);
+                background: rgba(45, 212, 191, 0.08);
+                color: #5eead4;
+                margin-bottom: 0.8rem;
+                font-size: 0.92rem;
+            }
+            .filtered-banner.master-banner {
+                border-color: rgba(96, 165, 250, 0.35);
+                background: rgba(96, 165, 250, 0.08);
+                color: #93c5fd;
+            }
+            .kpi-card {
+                padding: 1rem 1.1rem;
+                border-radius: 14px;
+                border: 1px solid rgba(148, 163, 184, 0.16);
+                background: linear-gradient(135deg, rgba(13, 20, 38, 0.95), rgba(10, 15, 28, 0.95));
+                transition: transform 0.15s ease, border-color 0.15s ease;
+            }
+            .kpi-card:hover {
+                transform: translateY(-2px);
+                border-color: rgba(45, 212, 191, 0.45);
+            }
+            .kpi-label {
+                font-size: 0.72rem;
+                text-transform: uppercase;
+                letter-spacing: 0.12em;
+                color: #94a3b8;
+                margin-bottom: 0.35rem;
+            }
+            .kpi-value {
+                font-size: 1.85rem;
+                font-weight: 800;
+                color: #e6eaf2;
+                line-height: 1.1;
+            }
+            .kpi-sub { color: #94a3b8; font-size: 0.78rem; margin-top: 0.3rem; }
+
+            /* Tabs styling */
+            .stTabs [data-baseweb="tab-list"] { gap: 0.4rem; }
+            .stTabs [data-baseweb="tab"] {
+                border-radius: 10px;
+                padding: 0.5rem 1rem;
+                background: rgba(13, 20, 38, 0.6);
+                border: 1px solid rgba(148, 163, 184, 0.14);
+            }
+            .stTabs [aria-selected="true"] {
+                border-color: rgba(45, 212, 191, 0.5);
+                background: rgba(45, 212, 191, 0.08);
+                color: #5eead4;
+            }
+
+            /* Dataframe container */
+            div[data-testid="stDataFrame"] { border-radius: 12px; overflow: hidden; }
+
+            /* Download buttons */
+            .stDownloadButton button {
+                border-radius: 10px;
+                border: 1px solid rgba(45, 212, 191, 0.35);
+                background: rgba(45, 212, 191, 0.08);
+                color: #5eead4;
+                font-weight: 600;
+            }
+            .stDownloadButton button:hover { background: rgba(45, 212, 191, 0.18); }
+
+            /* Buttons */
+            .stButton button { border-radius: 10px; }
+
+            /* Hero refinements */
+            .hero-pill .dot {
+                width: 7px; height: 7px; border-radius: 50%;
+                background: #2dd4bf; display: inline-block;
+            }
+
+            /* Section titles */
+            .stApp h2, .stApp h3 { letter-spacing: -0.01em; }
         </style>
         """,
         unsafe_allow_html=True,
@@ -519,15 +604,17 @@ def render_header():
     st.markdown(
         """
         <div class="hero">
-            <div class="hero-pill"><span class="dot"></span>Live data · NZ job boards</div>
-            <h1>Find your next analyst role</h1>
+            <div class="hero-pill"><span class="dot"></span>Live data · NZ job boards · updated daily</div>
+            <h1>Find your next analytics role</h1>
             <p>
-                Jobs for data, analytics, BI and reporting roles across New
-                Zealand — synced daily from SEEK NZ, Trade Me Jobs, LinkedIn NZ
-                and NZ Government jobs, with Indeed and ZEIL roles added through
-                apply links. Filter by board, group, type, work setup and status,
-                then open any listing to decide if it is worth tailoring your CV
-                for.
+                Data analyst, business analytics, insights, reporting, BI,
+                application specialist and related roles across New Zealand —
+                synced from SEEK NZ, Trade Me Jobs, LinkedIn NZ and NZ
+                Government. <strong>Master list</strong> on <em>Applications</em>,
+                <strong>Filtered</strong> tab shows roles matching
+                <strong>Match ≥ 60</strong> + <strong>ATS ≥ 70</strong>. Scan of
+                jobs posted in the previous <strong>3 weeks</strong>, refreshed
+                4× daily.
             </p>
         </div>
         """,
@@ -758,51 +845,108 @@ def render_explorer(df: pd.DataFrame):
     )
 
 
+def _num(v, default=0.0):
+    try:
+        if v in (None, ""):
+            return default
+        f = float(v)
+        return default if f != f else f  # NaN check
+    except (TypeError, ValueError):
+        return default
+
+
+def _str(v):
+    if v is None:
+        return ""
+    try:
+        if v != v:  # NaN
+            return ""
+    except Exception:
+        pass
+    return str(v).strip()
+
+
+def _load_sheet(sheet_name: str) -> pd.DataFrame:
+    if not JOB_HUNT_TRACKER_PATH.exists():
+        return pd.DataFrame()
+    try:
+        return pd.read_excel(JOB_HUNT_TRACKER_PATH, sheet_name=sheet_name)
+    except Exception:
+        return pd.DataFrame()
+
+
+def _add_recommendation(tracker: pd.DataFrame) -> pd.DataFrame:
+    tracker = tracker.copy()
+    if "Match Score" in tracker.columns and "ATS Score" in tracker.columns:
+        tracker["Recommended Fit"] = [
+            tracker_recommendation(_num(fit), _num(ats))
+            for fit, ats in zip(tracker["Match Score"], tracker["ATS Score"])
+        ]
+    return tracker
+
+
 def render_tracker():
     st.markdown(
         '<div class="section-note">Your application tracker, read from the master <strong>Applications</strong> sheet. '
-        'Use Match Score (fit) and ATS Score to decide whether a role is worth applying for.</div>',
+        'The <strong>Filtered</strong> tab shows only roles matching <strong>Match Score ≥ 60</strong> and '
+        '<strong>ATS Score ≥ 70</strong>, sorted best-first. Use <strong>Recommended Fit</strong> to decide what to tailor and apply for.</div>',
         unsafe_allow_html=True,
     )
 
-    tracker = None
-    if JOB_HUNT_TRACKER_PATH.exists():
-        tracker = load_tracker_file(str(JOB_HUNT_TRACKER_PATH), JOB_HUNT_TRACKER_PATH.stat().st_mtime)
-
-    if tracker is None or tracker.empty:
+    if not JOB_HUNT_TRACKER_PATH.exists():
         st.info(
             "No tracker file found at "
             f"`{JOB_HUNT_TRACKER_PATH}`. The tracker is personal data and is never committed, "
             "so upload `applications.xlsx` below to view it here."
         )
         st.caption("Tracker file not available locally. Your tracker data is stored in nz-job-hunt/applications.xlsx and is used by the daily sync workflow.")
-
-    if tracker is None or tracker.empty:
         return
 
-    tracker = tracker.copy()
-    tracker["Recommended Fit"] = [
-        tracker_recommendation(fit, ats)
-        for fit, ats in zip(
-            tracker.get("Match Score", pd.Series(dtype="float64")),
-            tracker.get("ATS Score", pd.Series(dtype="float64")),
-        )
-    ]
+    master = _load_sheet("Applications")
+    if master.empty:
+        st.info("No tracker entries yet. The daily workflow will populate it, or run `python3 daily_job_hunt.py`.")
+        return
 
-    total = len(tracker)
-    if "Status" in tracker.columns:
-        status = tracker["Status"].fillna("").astype(str).str.strip()
+    master = _add_recommendation(master)
+    filtered = _add_recommendation(_load_sheet("Filtered"))
+
+    # Fall back: compute filtered from master if Filtered sheet not available
+    if filtered.empty and "Match Score" in master.columns and "ATS Score" in master.columns:
+        mask = (master["Match Score"].apply(_num) >= 60) & (master["ATS Score"].apply(_num) >= 70)
+        filtered = master[mask].sort_values("Match Score", ascending=False).reset_index(drop=True)
+
+    total = len(master)
+    filtered_total = len(filtered)
+    match_ready = filtered_total
+
+    # Match / ATS stats from master
+    if "Match Score" in master.columns:
+        match_vals = master["Match Score"].apply(_num)
+    else:
+        match_vals = pd.Series(dtype="float64")
+    if "ATS Score" in master.columns:
+        ats_vals = master["ATS Score"].apply(_num)
+    else:
+        ats_vals = pd.Series(dtype="float64")
+
+    best_match = float(match_vals.max()) if len(match_vals) else 0.0
+    avg_match = float(match_vals.mean()) if len(match_vals) else 0.0
+    best_ats = float(ats_vals.max()) if len(ats_vals) else 0.0
+
+    if "Status" in master.columns:
+        status = master["Status"].fillna("").astype(str).str.strip()
         applied = int(status.isin(["Submitted", "Applied"]).sum())
         interviewing = int(status.isin(["Interview", "Offer"]).sum())
         skipped = int((status == "Skipped").sum())
     else:
         applied = interviewing = skipped = 0
 
+    # KPI cards
     cards = [
-        ("Tracked roles", f"{total:,}", "in the master Applications sheet"),
-        ("Applied", f"{applied:,}", "submitted applications"),
-        ("Interviews & offers", f"{interviewing:,}", "in progress"),
-        ("Skipped", f"{skipped:,}", "not pursued"),
+        ("All tracked roles", f"{total:,}", "master list from last 3 weeks"),
+        ("Matching roles", f"{match_ready:,}", "ATS ≥ 70 + match ≥ 60"),
+        ("Best match", f"{best_match:.0f}", "highest match score"),
+        ("Best ATS", f"{best_ats:.0f}", "highest ATS score"),
     ]
     cols = st.columns(4)
     for col, (label, value, sub) in zip(cols, cards):
@@ -818,32 +962,133 @@ def render_tracker():
                 unsafe_allow_html=True,
             )
 
-    display_cols = [
-        "Company",
-        "Job Title",
-        "Status",
-        "Match Score",
-        "ATS Score",
-        "Recommended Fit",
-        "Date",
-        "Job URL",
+    # Secondary stats row
+    stats2 = [
+        ("Average match", f"{avg_match:.0f}", "across all tracked"),
+        ("Applied", f"{applied:,}", "submitted applications"),
+        ("Interviews & offers", f"{interviewing:,}", "in progress"),
+        ("Skipped", f"{skipped:,}", "not pursued"),
     ]
-    available = [c for c in display_cols if c in tracker.columns]
-    if not available:
-        st.warning("The workbook has no recognised columns on the Applications sheet.")
-        return
+    cols2 = st.columns(4)
+    for col, (label, value, sub) in zip(cols2, stats2):
+        with col:
+            st.markdown(
+                f"""
+                <div class="kpi-card kpi-card--secondary">
+                    <div class="kpi-label">{label}</div>
+                    <div class="kpi-value kpi-value--sm">{value}</div>
+                    <div class="kpi-sub">{sub}</div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
 
-    st.dataframe(
-        tracker[available],
-        hide_index=True,
-        height=560,
-        column_config={
-            "Job URL": st.column_config.LinkColumn("Open role", display_text="Apply"),
-            "Match Score": st.column_config.NumberColumn("Match Score", format="%.0f"),
-            "ATS Score": st.column_config.NumberColumn("ATS Score", format="%.0f"),
-        },
-    )
-    st.caption("Tracker data is personal and stays local (git-ignored). Uploads are used for this session only.")
+    display_cols = [
+        "Company", "Job Title", "Status", "Match Score", "ATS Score",
+        "Recommended Fit", "Date", "Job URL", "Location", "Work Mode",
+        "Source", "Notes",
+    ]
+
+    # Two tabs: Filtered first, Master second
+    tab_filtered, tab_master = st.tabs([
+        f"✅ Filtered matching ({filtered_total})",
+        f"📋 Master list ({total})",
+    ])
+
+    # ---- Shared filters ----
+    with st.expander("🔍 Search & refine tracked roles", expanded=False):
+        search = st.text_input("Search role or company", key="tracker_search", placeholder="e.g. Data Analyst, Auckland University...")
+        min_match = st.slider("Minimum match score", 0, 100, 0, key="tracker_min_match")
+        min_ats = st.slider("Minimum ATS score", 0, 100, 0, key="tracker_min_ats")
+        rec_filter = st.multiselect(
+            "Recommended fit",
+            ["Apply", "Consider", "Skip"],
+            default=[],
+            key="tracker_rec_filter",
+        )
+
+    def _apply_user_filters(df: pd.DataFrame) -> pd.DataFrame:
+        if df.empty:
+            return df
+        out = df
+        if search:
+            s = search.lower()
+            title_mask = out.get("Job Title", pd.Series(dtype="object")).astype(str).str.lower().str.contains(s, na=False)
+            company_mask = out.get("Company", pd.Series(dtype="object")).astype(str).str.lower().str.contains(s, na=False)
+            out = out[title_mask | company_mask]
+        if min_match and "Match Score" in out.columns:
+            out = out[out["Match Score"].apply(_num) >= min_match]
+        if min_ats and "ATS Score" in out.columns:
+            out = out[out["ATS Score"].apply(_num) >= min_ats]
+        if rec_filter and "Recommended Fit" in out.columns:
+            out = out[out["Recommended Fit"].astype(str).isin(rec_filter)]
+        return out
+
+    column_config = {
+        "Job URL": st.column_config.LinkColumn("Open role", display_text="Apply"),
+        "Match Score": st.column_config.ProgressColumn("Match Score", min_value=0, max_value=100, format="%.0f"),
+        "ATS Score": st.column_config.ProgressColumn("ATS Score", min_value=0, max_value=100, format="%.0f"),
+    }
+
+    with tab_filtered:
+        st.markdown(
+            f'<div class="filtered-banner">✅ <strong>{filtered_total}</strong> roles matching '
+            f'<strong>Match ≥ 60</strong> + <strong>ATS ≥ 70</strong></div>',
+            unsafe_allow_html=True,
+        )
+        f_available = [c for c in display_cols if c in filtered.columns]
+        f_show = _apply_user_filters(filtered)
+        if not f_available:
+            st.warning("Filtered sheet has no recognised columns.")
+        elif f_show.empty:
+            st.info("No roles matching your filters.")
+        else:
+            st.dataframe(
+                f_show[f_available],
+                hide_index=True,
+                height=520,
+                column_config=column_config,
+                width="stretch",
+            )
+            csv = f_show.to_csv(index=False).encode("utf-8")
+            st.download_button(
+                "⬇️ Download Filtered matching roles (CSV)",
+                data=csv,
+                file_name="nz-jobs-filtered-matching.csv",
+                mime="text/csv",
+                key="dl_filtered",
+            )
+
+    with tab_master:
+        st.markdown(
+            f'<div class="filtered-banner master-banner">📋 <strong>{total}</strong> total roles '
+            f'from the last 3 weeks</div>',
+            unsafe_allow_html=True,
+        )
+        m_available = [c for c in display_cols if c in master.columns]
+        m_show = _apply_user_filters(master)
+        if not m_available:
+            st.warning("The workbook has no recognised columns on the Applications sheet.")
+        elif m_show.empty:
+            st.info("No roles match your filters.")
+        else:
+            st.dataframe(
+                m_show[m_available],
+                hide_index=True,
+                height=560,
+                column_config=column_config,
+                width="stretch",
+            )
+            csv = m_show.to_csv(index=False).encode("utf-8")
+            st.download_button(
+                "⬇️ Download Master list (CSV)",
+                data=csv,
+                file_name="nz-jobs-master-all-roles.csv",
+                mime="text/csv",
+                key="dl_master",
+            )
+
+    st.caption("Tracker data is personal and stays local (git-ignored). Daily workflow scans the previous 3 weeks; Filtered tab rebuilds automatically.")
 
 
 def render_footer():
