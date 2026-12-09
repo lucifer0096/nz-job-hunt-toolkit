@@ -1863,6 +1863,77 @@ def render_role_detail(df: pd.DataFrame):
         mailto = _mailto_draft(row)
         st.markdown(f'<a href="{mailto}"> Email draft (mailto)</a>', unsafe_allow_html=True)
 
+    # ---- Section 2 matching details ----
+    score_entry = _scores_by_url().get(_norm_key(url), {}) if url else {}
+    with st.expander("Scoring details: sections + evidence + eligibility + salary + rewards", expanded=False):
+        if not score_entry:
+            st.info("No score.json entry for this role; run scoring to see section breakdown + evidence.")
+        else:
+            sections = score_entry.get("sections", {}) or {}
+            if sections:
+                st.markdown("**Required vs preferred vs nice-to-have**")
+                for section_name in ("required", "preferred", "nice_to_have"):
+                    sec = sections.get(section_name, {}) or {}
+                    matched = sec.get("matched", [])
+                    missing = sec.get("missing", [])
+                    st.markdown(f"*{section_name.replace('_',' ').title()}*")
+                    st.markdown("- matched: " + (", ".join(matched) if matched else "none") + "  |  - missing: " + (", ".join(missing) if missing else "none"))
+                st.caption(
+                    f"required_missing={len(sections.get('required_missing', []) or [])} "
+                    f"preferred_missing={len(sections.get('preferred_missing', []) or [])} "
+                    f"nice_to_have_missing={len(sections.get('nice_to_have_missing', []) or [])}"
+                )
+
+            evidence = score_entry.get("evidence", []) or []
+            if evidence:
+                st.markdown("**Evidence citation per matched skill**")
+                for e in evidence[:15]:
+                    if e.get("matched"):
+                        st.markdown(f"- **{e.get('skill','')}** ({e.get('source','')}): {e.get('snippet','')[:160]}")
+                    else:
+                        st.markdown(f"- {e.get('skill','')}: no evidence line found")
+                ev_csv = pd.DataFrame(evidence).to_csv(index=False).encode("utf-8")
+                st.download_button("Download evidence (CSV)", data=ev_csv, file_name="skill-evidence.csv", mime="text/csv", key="dl_evidence")
+
+            eligibility_d = score_entry.get("eligibility_details", {}) or {}
+            if eligibility_d:
+                st.markdown("**Work-rights + eligibility + clearance + licence + visa + sponsorship**")
+                flags = []
+                for k in ["nz_citizen_required", "nz_resident_required", "citizen_or_resident_required", "work_rights_required", "sponsorship_unavailable", "security_clearance_required", "police_check_required"]:
+                    if eligibility_d.get(k):
+                        flags.append(k.replace("_", " "))
+                st.markdown("Required by ad: " + (", ".join(flags) if flags else "none detected"))
+                st.markdown("Clearance markers: " + (", ".join(eligibility_d.get("clearance_markers", []) or []) or "none"))
+                st.markdown("Licences required: " + (", ".join(eligibility_d.get("licences_required", []) or []) or "none"))
+                st.markdown("Explicit gaps vs your profile: " + (", ".join(eligibility_d.get("explicit_gaps", []) or []) or "none detected"))
+                st.markdown(f"Your work rights: {eligibility_d.get('your_work_rights', 'unknown')}")
+
+            seniority_d = score_entry.get("seniority_detail", {}) or {}
+            if seniority_d:
+                st.markdown(
+                    "**Seniority + years** - "
+                    f"ad={seniority_d.get('ad_level','')}, you={seniority_d.get('you_level','')}; "
+                    f"years required={seniority_d.get('ad_years_required','n/a')}, yours={seniority_d.get('your_years','n/a')}; "
+                    f"meet={seniority_d.get('years_meet','n/a')}"
+                )
+
+            salary_d = score_entry.get("salary_detail", {}) or {}
+            if salary_d:
+                st.markdown(
+                    "**Salary** - "
+                    f"ad range ${salary_d.get('jd_low') or '?'}-${salary_d.get('jd_high') or '?'}; "
+                    f"confidence={salary_d.get('high_confidence', False)}"
+                )
+
+            rewards = score_entry.get("total_rewards", {}) or {}
+            rewards_list = rewards.get("total_rewards", []) or []
+            st.markdown("**Total rewards / extras:** " + (", ".join(rewards_list) if rewards_list else "none detected in listing"))
+
+            st.markdown("**Title matching** - " + (", ".join(score_entry.get("title_synonyms", [])[:12]) if score_entry.get("title_synonyms") else "n/a"))
+            st.markdown(f"**Role family:** {score_entry.get('title_family', 'n/a')}")
+            semantic = score_entry.get("semantic", {}) or {}
+            st.markdown(f"**Semantic matching:** available={semantic.get('available', False)}; similarity={semantic.get('similarity')}; {semantic.get('note','')}")
+
     # ---- Apply workflow ----
     st.markdown("**Apply workflow**")
     status_options = [
@@ -2111,6 +2182,83 @@ def render_discovery(df: pd.DataFrame):
                 if cols:
                     st.dataframe(rows, hide_index=True, width="stretch")
 
+
+
+def _matching_module():
+    try:
+        sys_path_matching = str(PROJECT_DIR / ".opencode" / "skills" / "nz-job-hunt" / "scripts")
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("_matching", sys_path_matching + "/matching.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)  # type: ignore
+        return mod
+    except Exception:
+        return None
+
+
+def render_recommendations(df: pd.DataFrame):
+    matching = _matching_module()
+    if matching is None:
+        st.info("matching.py not found; recommendations unavailable.")
+        return
+    if df is None or df.empty:
+        st.info("No tracked roles for recommendations.")
+        return
+
+    rec = matching.recommendations(df)
+
+    t1, t2, t3, t4, t5 = st.tabs([
+        "Recurring titles", "Skills matrix", "Upskilling", "Related roles", "Role families",
+    ])
+
+    with t1:
+        rows = rec.get("recurring_titles", [])
+        if rows:
+            st.bar_chart(pd.DataFrame(rows).set_index("title")["roles"].head(15).rename("Roles").rename_axis("Job Title"), width="stretch")
+            st.dataframe(rows[:25], hide_index=True, width="stretch")
+        else:
+            st.info("No titles.")
+
+    with t2:
+        rows = rec.get("skills_matrix", [])
+        if rows:
+            st.bar_chart(pd.DataFrame(rows).set_index("skill")["matched_roles"].head(20).rename("Roles").rename_axis("Skill"), width="stretch")
+            st.dataframe(rows[:30], hide_index=True, width="stretch")
+        else:
+            st.info("No matched-skill data.")
+
+    with t3:
+        rows = rec.get("upskilling", [])
+        if rows:
+            st.dataframe(rows[:30], hide_index=True, width="stretch")
+            st.caption(rec.get("note", ""))
+        else:
+            st.info("No recurring missing skills.")
+
+    with t4:
+        rows = rec.get("related_roles", [])
+        if rows:
+            st.dataframe(rows[:30], hide_index=True, width="stretch")
+        else:
+            st.info("No related role pairs.")
+
+    with t5:
+        rows = rec.get("role_families", [])
+        if rows:
+            st.bar_chart(pd.DataFrame(rows).set_index("family")["roles"].head(15).rename("Roles").rename_axis("Family"), width="stretch")
+        else:
+            st.info("No family data.")
+
+    # Calibration + rubric + semantic availability
+    with st.expander("Scoring calibration + rubric + semantic matching status", expanded=False):
+        matching_mod = matching
+        rubric = matching_mod.scoring_rubric(PROJECT_DIR / "nz-job-hunt") if hasattr(matching_mod, "scoring_rubric") else {}
+        st.markdown(f"**Rubric version:** {rubric.get('version', 'n/a')}")
+        st.json(rubric.get("weights", {}))
+        calibration = matching_mod.calibration_report(df) if hasattr(matching_mod, "calibration_report") else {"available": False}
+        st.json(calibration)
+        st.markdown(f"**Local Ollama semantic matching available:** {matching_mod.ollama_available() if hasattr(matching_mod, 'ollama_available') else False}")
+        st.caption("No weights changed automatically. Calibration uses real tracker outcomes only; honest insufficient-data when too few applications.")
 
 def render_tracker():
     st.markdown(
@@ -2524,6 +2672,10 @@ def render_tracker():
             st.info("No missing-skill data.")
 
         render_score_trends()
+        st.divider()
+
+        st.markdown("### Role clustering + recommendations")
+        render_recommendations(master)
         st.divider()
 
         with st.expander("Market insights charts", expanded=False):
