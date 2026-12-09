@@ -8,7 +8,7 @@ from build_info import LAST_SYNC
 
 st.set_page_config(
     page_title="NZ Analyst Jobs Explorer",
-    page_icon="📊",
+    page_icon="",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -44,8 +44,24 @@ def inject_custom_css():
             }
 
             .stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp h5, .stApp h6,
-            .stApp p, .stApp span, .stApp label {
+            .stApp p, .stApp label {
                 font-family: 'Inter', 'Helvetica Neue', sans-serif;
+            }
+            .stApp span:not([data-testid="stIconMaterial"]):not(.material-icons):not(.material-symbols-rounded):not(.material-symbols-outlined):not(.material-symbols-sharp):not([class*="icon"]):not([class*="Icon"]) {
+                font-family: 'Inter', 'Helvetica Neue', sans-serif;
+            }
+            /* Never let Inter override Streamlit Material icon fonts */
+            .stApp [data-testid="stIconMaterial"],
+            .stApp .material-icons,
+            .stApp .material-symbols-rounded,
+            .stApp .material-symbols-outlined,
+            .stApp .material-symbols-sharp,
+            .stApp [class*="icon"],
+            .stApp [class*="Icon"] {
+                font-family: 'Material Symbols Rounded', 'Material Symbols', 'Material Icons', 'Material Symbols Outlined', sans-serif !important;
+                font-feature-settings: 'liga' !important;
+                -webkit-font-smoothing: antialiased;
+                text-rendering: optimizeLegibility;
             }
 
             section[data-testid="stSidebar"] {
@@ -752,17 +768,17 @@ def render_header():
     st.markdown(
         """
         <div class="hero">
-            <div class="hero-pill"><span class="dot"></span>Live data · NZ job boards · updated daily</div>
+            <div class="hero-pill"><span class="dot"></span>Live data | NZ job boards | updated daily</div>
             <h1>Find your next analytics role</h1>
             <p>
                 Data analyst, business analytics, insights, reporting, BI,
-                application specialist and related roles across New Zealand —
+                application specialist and related roles across New Zealand -
                 synced from SEEK NZ, Trade Me Jobs, LinkedIn NZ and NZ
                 Government. <strong>Master list</strong> on <em>Applications</em>,
                 <strong>Filtered</strong> tab shows roles matching
-                <strong>Match ≥ 60</strong> + <strong>ATS ≥ 70</strong>. Scan of
+                <strong>Match >= 60</strong> + <strong>ATS >= 70</strong>. Scan of
                 jobs posted in the previous <strong>3 weeks</strong>, refreshed
-                4× daily.
+                4x daily.
             </p>
         </div>
         """,
@@ -1748,7 +1764,7 @@ def render_role_detail(df: pd.DataFrame):
     if df.empty:
         return
     st.divider()
-    st.markdown("### 🔍 Role detail + apply workflow")
+    st.markdown("###  Role detail + apply workflow")
 
     # Sort displayed pick list by match score
     picks = df.copy()
@@ -1760,7 +1776,7 @@ def render_role_detail(df: pd.DataFrame):
         title = _str(picks.at[i, "Job Title"] if "Job Title" in picks.columns else "")[:55]
         company = _str(picks.at[i, "Company"] if "Company" in picks.columns else "")[:30]
         match = picks.at[i, "Match Score"] if "Match Score" in picks.columns else ""
-        return f"{title} — {company}  ({_num(match):.0f})"
+        return f"{title} - {company}  ({_num(match):.0f})"
 
     selected_idx = st.selectbox(
         "Select a role",
@@ -1784,9 +1800,9 @@ def render_role_detail(df: pd.DataFrame):
     badge_col[2].metric("Recommended Fit", rec_fit)
     badge_col[3].metric("Closing in", _str(row.get("Days Until Close", "")) or "n/a")
 
-    st.markdown(f"**{title}**  ·  *{company}*")
+    st.markdown(f"**{title}**  |  *{company}*")
     st.caption(
-        " · ".join(
+        " | ".join(
             s for s in [
                 _str(row.get("Location", "")),
                 _str(row.get("Work Mode", "")),
@@ -1817,7 +1833,7 @@ def render_role_detail(df: pd.DataFrame):
             st.markdown("**Flags:**")
             for flag in flags.split(";"):
                 if flag.strip():
-                    st.markdown(f"- ⚠️ {flag.strip()}")
+                    st.markdown(f"-  {flag.strip()}")
 
     with right:
         st.markdown("**CV match**")
@@ -1825,11 +1841,11 @@ def render_role_detail(df: pd.DataFrame):
         missing_skills = [s.strip() for s in _str(row.get("Missing Skills", "")).split(",") if s.strip()]
         req_missing = [s.strip() for s in _str(row.get("Required Missing", "")).split(",") if s.strip()]
 
-        st.markdown("✅ **Matched skills**")
+        st.markdown(" **Matched skills**")
         st.markdown(", ".join(match_skills) if match_skills else "none detected")
-        st.markdown("⚠️ **Missing skills**")
+        st.markdown(" **Missing skills**")
         st.markdown(", ".join(missing_skills) if missing_skills else "none listed")
-        st.markdown("🔴 **Required missing**")
+        st.markdown(" **Required missing**")
         st.markdown(", ".join(req_missing) if req_missing else "none listed")
 
         recommended_cv = _recommend_cv(title, _str(row.get("Match Skills", "")))
@@ -1837,14 +1853,14 @@ def render_role_detail(df: pd.DataFrame):
 
         checklist_md = _build_cv_tailoring_checklist(row, recommended_cv)
         st.download_button(
-            "⬇️ CV tailoring checklist (Markdown)",
+            " CV tailoring checklist (Markdown)",
             data=checklist_md.encode("utf-8"),
             file_name=f"{(title or 'role').replace('/', '-')[:60]}-cv-tailoring.md",
             mime="text/markdown",
             key="dl_cv_checklist",
         )
         mailto = _mailto_draft(row)
-        st.markdown(f'<a href="{mailto}">📧 Email draft (mailto)</a>', unsafe_allow_html=True)
+        st.markdown(f'<a href="{mailto}"> Email draft (mailto)</a>', unsafe_allow_html=True)
 
     # ---- Apply workflow ----
     st.markdown("**Apply workflow**")
@@ -1857,7 +1873,7 @@ def render_role_detail(df: pd.DataFrame):
     new_status = st.selectbox("Set status", status_options, index=status_idx, key="apply_status")
     notes_current = _str(row.get("Notes", ""))
     new_notes = st.text_area("Notes", value=notes_current, key="apply_notes", height=100)
-    if st.button("💾 Update status + notes", key="apply_update"):
+    if st.button(" Update status + notes", key="apply_update"):
         ok = _update_tracker_row(url, status=new_status, notes=new_notes)
         if ok:
             st.success("Tracker updated. Filtered + group sheets rebuilt. Reload to see updated ordering.")
@@ -1868,8 +1884,8 @@ def render_role_detail(df: pd.DataFrame):
 def render_tracker():
     st.markdown(
         '<div class="section-note">Your application tracker, read from the master <strong>Applications</strong> sheet. '
-        'The <strong>Filtered</strong> tab shows only roles matching <strong>Match Score ≥ 60</strong> and '
-        '<strong>ATS Score ≥ 70</strong>, sorted best-first. Extra tabs break down company size, scoring details, '
+        'The <strong>Filtered</strong> tab shows only roles matching <strong>Match Score >= 60</strong> and '
+        '<strong>ATS Score >= 70</strong>, sorted best-first. Extra tabs break down company size, scoring details, '
         'and dates (posting + closing) so nothing overlaps. <strong>Master CVs</strong> in the repo are used for fit checks.</div>',
         unsafe_allow_html=True,
     )
@@ -1917,7 +1933,7 @@ def render_tracker():
     # KPI cards
     cards = [
         ("All tracked roles", f"{total:,}", "master list from last 3 weeks"),
-        ("Matching roles", f"{filtered_total:,}", "Match ≥ 60 + ATS ≥ 70"),
+        ("Matching roles", f"{filtered_total:,}", "Match >= 60 + ATS >= 70"),
         ("Best match", f"{best_match:.0f}", "highest match score"),
         ("Best ATS", f"{best_ats:.0f}", "highest ATS score"),
     ]
@@ -1955,25 +1971,25 @@ def render_tracker():
 
     # ---- Saved views / presets ----
     PRESETS = {
-        "🎯 Best matching (Apply + ATS ≥ 80 + match ≥ 85)": {
+        " Best matching (Apply + ATS >= 80 + match >= 85)": {
             "min_match": 85, "min_ats": 80, "rec_filter": ["Apply"],
         },
-        "🟡 Consider + matching (60+ + ATS 70+)": {
+        " Consider + matching (60+ + ATS 70+)": {
             "min_match": 60, "min_ats": 70, "rec_filter": ["Consider", "Apply"],
         },
-        "⏳ Closing in 7 days": {
+        " Closing in 7 days": {
             "min_match": 0, "min_ats": 0, "closing_within": "7 days",
         },
-        "⏳ Closing in 14 days": {
+        " Closing in 14 days": {
             "min_match": 0, "min_ats": 0, "closing_within": "14 days",
         },
-        "🏠 Remote / hybrid + matching": {
+        " Remote / hybrid + matching": {
             "min_match": 60, "min_ats": 70, "remote_only": True,
         },
-        "🆕 Posted last 7 days + matching": {
+        " Posted last 7 days + matching": {
             "min_match": 60, "min_ats": 70, "posted_within": "7 days",
         },
-        "🏢 Enterprise + matching": {
+        " Enterprise + matching": {
             "min_match": 60, "min_ats": 70, "company_size": ["Enterprise"],
         },
     }
@@ -1996,15 +2012,15 @@ def render_tracker():
     def _reset_tracker_filters():
         _set_preset({})
 
-    with st.expander("💾 Saved views / presets", expanded=False):
+    with st.expander(" Saved views / presets", expanded=False):
         preset_cols = st.columns(3)
         for i, (name, preset) in enumerate(PRESETS.items()):
             with preset_cols[i % 3]:
                 st.button(name, key=f"preset_{i}", on_click=_set_preset, args=(preset,), width="stretch")
-        st.button("↺ Reset tracker filters", key="reset_tracker_filters", on_click=_reset_tracker_filters, width="stretch")
+        st.button("Reset Reset tracker filters", key="reset_tracker_filters", on_click=_reset_tracker_filters, width="stretch")
 
     # ---- Shared filters ----
-    with st.expander("🔍 Search & refine tracked roles", expanded=False):
+    with st.expander(" Search & refine tracked roles", expanded=False):
         search = st.text_input("Search role, company, location", key="tracker_search", placeholder="e.g. Data Analyst, Auckland University...")
         min_match = st.slider("Minimum match score", 0, 100, 0, key="tracker_min_match")
         min_ats = st.slider("Minimum ATS score", 0, 100, 0, key="tracker_min_ats")
@@ -2156,14 +2172,14 @@ def render_tracker():
             page_df = shown_all.iloc[start:end]
 
             st.dataframe(page_df[available], hide_index=True, height=height, column_config=column_config, width="stretch")
-            st.caption(f"Showing {start + 1}-{min(end, total_rows)} of {total_rows} matching roles · page {int(page)}/{total_pages}")
+            st.caption(f"Showing {start + 1}-{min(end, total_rows)} of {total_rows} matching roles | page {int(page)}/{total_pages}")
 
             csv = shown_all.to_csv(index=False).encode("utf-8")
-            st.download_button(f"⬇️ {dl_label}", data=csv, file_name=dl_name, mime="text/csv", key=key)
+            st.download_button(f" {dl_label}", data=csv, file_name=dl_name, mime="text/csv", key=key)
             # calendar + markdown + mailto helpers
             if "Date Closing" in shown_all.columns or "End Date" in shown_all.columns:
                 st.download_button(
-                    "📅 Download closing calendar (.ics)",
+                    " Download closing calendar (.ics)",
                     data=_ics_calendar(shown_all).encode("utf-8"),
                     file_name=dl_name.replace(".csv", ".ics"),
                     mime="text/calendar",
@@ -2172,24 +2188,24 @@ def render_tracker():
 
 
     tab_filtered, tab_master, tab_company, tab_scoring, tab_dates = st.tabs([
-        f"✅ Filtered matching ({filtered_total})",
-        f"📋 Master list ({total})",
-        f"🏢 Company insights ({total})",
-        f"📊 Scoring details ({total})",
-        f"📅 Dates & closing ({total})",
+        f" Filtered matching ({filtered_total})",
+        f" Master list ({total})",
+        f" Company insights ({total})",
+        f" Scoring details ({total})",
+        f" Dates & closing ({total})",
     ])
 
     with tab_filtered:
         st.markdown(
-            f'<div class="filtered-banner">✅ <strong>{filtered_total}</strong> roles matching '
-            f'<strong>Match ≥ 60</strong> + <strong>ATS ≥ 70</strong></div>',
+            f'<div class="filtered-banner"> <strong>{filtered_total}</strong> roles matching '
+            f'<strong>Match >= 60</strong> + <strong>ATS >= 70</strong></div>',
             unsafe_allow_html=True,
         )
         _render_table(filtered, full_display, 520, "nz-jobs-filtered-matching.csv", "Download Filtered matching (CSV)", "dl_filtered")
 
     with tab_master:
         st.markdown(
-            f'<div class="filtered-banner master-banner">📋 <strong>{total}</strong> total roles from the last 3 weeks</div>',
+            f'<div class="filtered-banner master-banner"> <strong>{total}</strong> total roles from the last 3 weeks</div>',
             unsafe_allow_html=True,
         )
         _render_table(master, full_display, 560, "nz-jobs-master-all-roles.csv", "Download Master list (CSV)", "dl_master")
@@ -2231,10 +2247,10 @@ def render_tracker():
     with tab_scoring:
         st.markdown("**Match / ATS scoring breakdown**")
         st.markdown(
-            '<span class="badge-apply">Apply</span> match ≥ 75 &nbsp;'
-            '<span class="badge-consider">Consider</span> match ≥ 60 &nbsp;'
-            '<span class="badge-skip">Skip</span> match &lt; 60 &nbsp;'
-            '· matching tracker filter requires match ≥ 60 + ATS ≥ 70',
+            '<span class="badge-apply">Apply</span> match >= 75  '
+            '<span class="badge-consider">Consider</span> match >= 60  '
+            '<span class="badge-skip">Skip</span> match < 60  '
+            '| matching tracker filter requires match >= 60 + ATS >= 70',
             unsafe_allow_html=True,
         )
         sc1, sc2, sc3, sc4 = st.columns(4)
@@ -2279,7 +2295,7 @@ def render_tracker():
         render_score_trends()
         st.divider()
 
-        with st.expander("📈 Market insights charts", expanded=False):
+        with st.expander(" Market insights charts", expanded=False):
             charts = master
             if not charts.empty:
                 cc1, cc2 = st.columns(2)
@@ -2398,7 +2414,7 @@ def render_tracker():
 def render_footer():
     st.markdown("---")
     st.markdown(
-        f'<div class="footer-note">Source: OpenJobData · <a href="{DATASET_URL}" target="_blank">openjobdata.com</a> · <a href="{DOCS_URL}" target="_blank">documentation</a></div>',
+        f'<div class="footer-note">Source: OpenJobData | <a href="{DATASET_URL}" target="_blank">openjobdata.com</a> | <a href="{DOCS_URL}" target="_blank">documentation</a></div>',
         unsafe_allow_html=True,
     )
 
@@ -2424,7 +2440,7 @@ def main():
 
     render_header()
 
-    tab_overview, tab_market, tab_tracker = st.tabs(["📊 Overview", "🔎 Job Market", "📋 Tracker"])
+    tab_overview, tab_market, tab_tracker = st.tabs([" Overview", " Job Market", " Tracker"])
 
     with tab_overview:
         render_overview(filtered_df, file_updated_text)
