@@ -965,10 +965,10 @@ def render_overview(df: pd.DataFrame, file_updated_text: str):
     with st.expander("About this dataset"):
         st.markdown(
             """
-            - This app focuses on analyst, analytics, BI, reporting, and related data roles in New Zealand.
-            - Covered boards include SEEK NZ, Trade Me Jobs, LinkedIn NZ, and NZ Government jobs, which are synced daily by the GitHub Action. Indeed (Cloudflare-protected) and ZEIL (domain unreachable) are not automated; roles found there work through the apply-link workflow.
-            - Job Group is inferred from role titles and should be treated as a browsing aid rather than a perfect classification.
-            - The app includes both a file update time and a workflow sync marker to make freshness easier to verify.
+- This app focuses on analyst, analytics, BI, reporting, and related data roles in New Zealand.
+- Covered boards include SEEK NZ, Trade Me Jobs, LinkedIn NZ, and NZ Government jobs, which are synced daily by the GitHub Action. Indeed (Cloudflare-protected) and ZEIL (domain unreachable) are not automated; roles found there work through the apply-link workflow.
+- Job Group is inferred from role titles and should be treated as a browsing aid rather than a perfect classification.
+- The app includes both a file update time and a workflow sync marker to make freshness easier to verify.
             """
         )
 
