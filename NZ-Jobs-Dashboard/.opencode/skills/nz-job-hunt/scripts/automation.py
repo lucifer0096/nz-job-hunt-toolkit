@@ -331,31 +331,7 @@ jobs:
           SMTP_PASS: ${{ secrets.SMTP_PASS }}
           DIGEST_EMAIL_TO: ${{ secrets.DIGEST_EMAIL_TO }}
           DIGEST_EMAIL_FROM: ${{ secrets.DIGEST_EMAIL_FROM }}
-        run: |
-          python3 - <<'PY'
-            import os, sys, json
-            sys.path.insert(0, 'NZ-Jobs-Dashboard/app')
-            sys.path.insert(0, 'NZ-Jobs-Dashboard/.opencode/skills/nz-job-hunt/scripts')
-            import app
-            import automation
-            period = os.environ.get('PERIOD') or 'weekly'
-            tracker = app._load_sheet('Applications') if app.JOB_HUNT_TRACKER_PATH.exists() else __import__('pandas').DataFrame()
-            df = app._add_recommendation(app._enrich_tracker(tracker)) if len(tracker) else tracker
-            message = automation.digest_message(df, period=period)
-            results = []
-            if os.environ.get('SLACK_WEBHOOK_URL'):
-                results.append(automation.send_slack(message, webhook_url=os.environ['SLACK_WEBHOOK_URL'], dry_run=False))
-            if os.environ.get('TEAMS_WEBHOOK_URL'):
-                results.append(automation.send_teams(message, webhook_url=os.environ['TEAMS_WEBHOOK_URL'], dry_run=False))
-            if os.environ.get('DISCORD_WEBHOOK_URL'):
-                results.append(automation.send_discord(message, webhook_url=os.environ['DISCORD_WEBHOOK_URL'], dry_run=False))
-            if os.environ.get('TELEGRAM_BOT_TOKEN') and os.environ.get('TELEGRAM_CHAT_ID'):
-                results.append(automation.send_telegram(message, bot_token=os.environ['TELEGRAM_BOT_TOKEN'], chat_id=os.environ['TELEGRAM_CHAT_ID'], dry_run=False))
-            if os.environ.get('SMTP_HOST') and os.environ.get('DIGEST_EMAIL_TO'):
-                results.append(automation.send_email(message, dry_run=False, subject=f"NZ Jobs {period} digest"))
-            print(json.dumps(results, indent=2, default=str))
-            # no secrets printed
-          PY
+        run: python3 NZ-Jobs-Dashboard/scripts/weekly_digest.py
 
       - name: Failure alert
         if: failure()
@@ -386,18 +362,10 @@ jobs:
           python -m py_compile daily_job_hunt.py
           python -m py_compile NZ-Jobs-Dashboard/.opencode/skills/nz-job-hunt/scripts/*.py
       - name: Render check
-        run: |
-          python3 - <<'PY'
-            import sys
-            sys.path.insert(0, 'NZ-Jobs-Dashboard/app')
-            import app
-            app.main()
-            print('render OK')
-          PY
+        run: python3 NZ-Jobs-Dashboard/scripts/render_check.py
       - name: Selftest
         if: always()
-        run: |
-          python3 NZ-Jobs-Dashboard/.opencode/skills/nz-job-hunt/scripts/selftest.py || true
+        run: python3 NZ-Jobs-Dashboard/.opencode/skills/nz-job-hunt/scripts/selftest.py || true
 """
 
 
@@ -423,20 +391,7 @@ jobs:
           streamlit run NZ-Jobs-Dashboard/app/app.py --server.headless true --server.port 8501 &
           sleep 12
       - name: Screenshot check
-        run: |
-          python3 - <<'PY'
-            from playwright.sync_api import sync_playwright
-            with sync_playwright() as pw:
-                browser = pw.chromium.launch(headless=True)
-                page = browser.new_page(viewport={"width": 1400, "height": 1000})
-                page.goto("http://localhost:8501", wait_until="networkidle", timeout=30000)
-                page.wait_for_timeout(5000)
-                page.screenshot(path="screenshot-home.png", full_page=True)
-                body = page.inner_text("body")
-                assert body and len(body) > 100, "app rendered too little"
-                print("screenshot check OK; len=", len(body))
-                browser.close()
-          PY
+        run: python3 NZ-Jobs-Dashboard/scripts/screenshot_check.py
       - name: Upload screenshots
         if: always()
         uses: actions/upload-artifact@v4
