@@ -1,13 +1,12 @@
 name: Daily Job Hunt Run
 
+# Scans jobs posted in the previous 3 weeks; tracker has two tabs:
+#   Applications = master list (all scored roles)
+#   Filtered     = next tab, roles matching ATS >= 70 and fit >= 60
 on:
   schedule:
     # 4x daily at 6-hour intervals
     # User requested: 6am, 12pm, 6pm, 12am (NZDT times converted to UTC)
-    #   6am NZDT = 17pm previous day UTC   → 0 17 * * *
-    #   12pm NZDT = 23am UTC             → 0 23 * * *
-    #   6pm NZDT = 5am UTC               → 0 5 * * *
-    #   12am midnight NZDT = 11pm UTC    → 0 23 * * * (duplicate, use 0 11 * * *)
     - cron: "0 5 * * *"    # 5am UTC = 6pm NZDT
     - cron: "0 11 * * *"   # 11am UTC = 12am (midnight) NZDT next day  
     - cron: "0 17 * * *"   # 17pm UTC = 6am NZDT next day
@@ -16,8 +15,8 @@ on:
     # Allow manual trigger from the Actions tab
     inputs:
       limit:
-        description: "Max new job ads to fetch (default: 5)"
-        default: "5"
+        description: "Max new job ads to fetch (default: 9999 = no limit)"
+        default: "9999"
         required: false
       min_fit:
         description: "Minimum fit score to import into tracker (default: 60)"
@@ -26,6 +25,10 @@ on:
       skip_sync:
         description: "Skip re-running the SEEK sync step"
         default: "false"
+        required: false
+      weeks_back:
+        description: "Scan jobs posted in previous N weeks (default: 3)"
+        default: "3"
         required: false
 
 jobs:

@@ -24,23 +24,35 @@ flowchart TD
     end
 
     subgraph "Daily Job Hunt Pipeline"
-        A2 --> B1[Start: workflow_dispatch or scheduled trigger]
-        B1 --> B2[Check profile.json exists]
+        B1[Start: workflow_dispatch or scheduled trigger] --> B2[Check profile.json]
         B2 -- No --> B3[Exit 0: Graceful skip]
         B2 -- Yes --> B4[Install dependencies]
         B4 --> B5[Fetch jobs from SEEK, Trade Me, LinkedIn, Govt]
-        B5 --> B6[Score jobs against profile.json]
-        B6 --> B7[Update tracker Excel (applications.xlsx)]
+        B5 --> B6[Filter: scan previous 3 weeks]
+        B6 --> B7[Score against profile.json]
         B7 --> B8[Update scores.json with fit/ats/band]
-        B8 --> B9[Upload applications.xlsx as artifact]
-        B9 --> B10[Always exit 0: Workflow never fails]
+        B8 --> B9[Update tracker Excel]
     end
 
-    style A1 fill:#e1f5fe,stroke:#01579b,stroke-width:2px
+    subgraph "Tracker Tabs (applications.xlsx)"
+        B9 --> T1[Tab 1: Applications - master list with all scored roles from last 3 weeks]
+        B9 --> T2[Tab 2: Filtered - next tab with only roles matching ATS >= 70 and Fit >= 60]
+        T1 --> T3[Summary, Submitted, Needs User Input, Ready, Skipped, Interviews & Outcomes groups]
+    end
+
+    subgraph "Final Steps"
+        T1 --> B10[Upload applications.xlsx as artifact]
+        T2 --> B10
+        B10 --> B11[Always exit 0: Workflow never fails]
+    end
+
     style B1 fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px
     style B3 fill:#fff3e0,stroke:#ef6c00,stroke-width:2px
     style B2 fill:#fff3e0,stroke:#ef6c00,stroke-width:2px
-    style B10 fill:#ffeb3b,stroke:#f57f17,stroke-width:2px
+    style B6 fill:#e1f5fe,stroke:#01579b,stroke-width:2px
+    style T1 fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px
+    style T2 fill:#ffeb3b,stroke:#f57f17,stroke-width:2px
+    style B11 fill:#ffeb3b,stroke:#f57f17,stroke-width:2px
 ```
 
 *The workflow runs **4× daily** at 6-hour intervals (UTC), converted for Auckland NZDT:*
@@ -52,7 +64,10 @@ flowchart TD
 ## Features
 
 - ✅ Fetches jobs from SEEK, Trade Me, LinkedIn, and Govt Jobs portals
+- ✅ Scans jobs posted in the **previous 3 weeks** (configurable with `--weeks-back`)
 - ✅ Rules-based fit scoring (model-free, deterministic, reproducible)
+- ✅ **Master list** on Applications tab with all scored roles from last 3 weeks
+- ✅ **Filtered** tab (next tab) with only roles matching **ATS >= 70** and **Fit >= 60**
 - ✅ Auto-populated tracker Excel with Match Score, ATS Score, and Fit recommendations
 - ✅ Daily GitHub Actions workflow (4× daily, guaranteed exit 0)
 - ✅ Profile-driven scoring (11 target titles, $80–100k NZD, 5 years experience, 17 skills)
@@ -80,10 +95,17 @@ The GitHub Actions workflow runs **4× daily** at 6-hour intervals (UTC), conver
 
 Each run:
 1. Syncs job data from all four boards
-2. Scores jobs against your profile
-3. Updates the tracker Excel
+2. Filters to jobs posted in the **previous 3 weeks**
+3. Scores jobs against your profile
 4. Updates `scores.json` with fit/ats/band data
-5. Uploads artefact — always exits 0
+5. Updates the tracker Excel:
+   - **Applications** tab (master): every scored role from last 3 weeks
+   - **Filtered** tab (next tab): roles matching **ATS >= 70** and **Fit >= 60**
+6. Uploads artefact — always exits 0
+
+**Tracker structure:** `applications.xlsx` with sheets Summary, Applications, Filtered, Submitted, Needs User Input, Ready (Not Submitted), Skipped, Interviews & Outcomes.
+
+**Run manually:** `python3 daily_job_hunt.py --limit 9999 --min-fit 60 --weeks-back 3`
 
 ## Data Sources
 

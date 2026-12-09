@@ -50,6 +50,7 @@ def main(argv=None) -> int:
     ap.add_argument("--limit", type=int, default=9999, help="max new job ads to fetch per run (unlimited if higher than available)")
     ap.add_argument("--min-fit", type=float, default=60.0, help="minimum fit score to add to the tracker")
     ap.add_argument("--skip-sync", action="store_true", help="do not re-run the SEEK sync first")
+    ap.add_argument("--weeks-back", type=int, default=3, help="scan jobs posted in previous N weeks (default: 3)")
     args = ap.parse_args(argv)
 
     if not PROFILE.exists():
@@ -68,6 +69,15 @@ def main(argv=None) -> int:
     if "Application Link" not in df.columns:
         print("Application Link column missing; cannot fetch ads.")
         return 1
+    
+    # Scan jobs posted in the previous 3 weeks
+    if "Date Posted" in df.columns:
+        df["Date Posted"] = pd.to_datetime(df["Date Posted"], errors="coerce")
+        weeks_back = getattr(args, "weeks_back", 3) or 3
+        cutoff_date = pd.Timestamp.now() - pd.Timedelta(weeks=weeks_back)
+        df = df[df["Date Posted"].isna() | (df["Date Posted"] >= cutoff_date)]
+        print(f"Filtered to jobs posted in last {weeks_back} weeks: {len(df)} remaining")
+    
     df = df.sort_values("Date Posted", ascending=False, na_position="last")
 
     known = set()
