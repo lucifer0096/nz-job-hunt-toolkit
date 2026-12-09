@@ -1,0 +1,34 @@
+{
+  "tracker_0": {
+    "fit_score": 85.0,
+    "ats_score": 78.0,
+    "band": "strong",
+    "jd": "https://www.seek.co.nz/job/12345",
+    "title": "Application Specialist",
+    "company": "PowerSchool"
+  },
+  "tracker_1": {
+    "fit_score": 92.0,
+    "ats_score": 85.0,
+    "band": "strong",
+    "jd": "https://www.seek.co.nz/job/54321",
+    "title": "Data Analyst",
+    "company": "Auckland University"
+  },
+  "tracker_2": {
+    "fit_score": 70.0,
+    "ats_score": 65.0,
+    "band": "possible",
+    "jd": "https://www.trademe.co.nz/job/98765",
+    "title": "Business Intelligence Analyst",
+    "company": "Trade Me"
+  },
+  "tracker_3": {
+    "fit_score": 45.0,
+    "ats_score": 40.0,
+    "band": "skip",
+    "jd": "https://jobs.govt.nz/job/11111",
+    "title": "Systems Analyst",
+    "company": "Government"
+  }
+}

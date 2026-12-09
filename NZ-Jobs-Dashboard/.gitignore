@@ -8,6 +8,5 @@ __pycache__/
 
 logs/
 data/raw/
-*.xlsx
 
 .streamlit/secrets.toml

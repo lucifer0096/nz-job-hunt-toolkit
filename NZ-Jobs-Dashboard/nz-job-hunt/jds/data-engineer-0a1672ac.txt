@@ -1,0 +1,102 @@
+Title: Data Engineer
+Company: 
+Location: 
+Salary: 
+Employment: 
+URL: https://nz.seek.com/job/96367002
+
+------------------------------------------------------------------------
+Data Engineer Job in Auckland CBD, Auckland - SEEK
+Skip to content
+SEEK
+Open app
+Sign in
+Sign in
+Job search
+People search
+Career advice
+Companies
+Recruiters
+Graduates
+New
+New Zealand
+Australia
+Hong Kong
+Indonesia
+Malaysia
+New Zealand
+Philippines
+Singapore
+Thailand
+Employer site
+Sign in
+Sign in
+Open app
+Sign in
+Sign in
+Employer site
+Job search
+People search
+Career advice
+Companies
+Recruiters
+Graduates
+New
+Data Engineer
+Younity
+View all jobs
+Auckland CBD, Auckland (Hybrid)
+Engineering - Software (Information & Communication Technology)
+Contract/Temp
+$130 - $140 per hour
+Posted 1h ago
+Quick apply
+Save
+The opportunity
+An exciting opportunity for an experienced Data Engineer to design, develop and optimise enterprise-scale data solutions. You will play an important role in building and maintaining modern data platforms, developing high-performing data pipelines and delivering reliable, scalable data solutions.
+Working with modern cloud technologies, particularly Databricks and Azure, you will collaborate with technical teams and business stakeholders to deliver data solutions that support business needs and enable better use of organisational data.
+Key responsibilities
+Design, develop and maintain scalable data engineering solutions using Databricks.
+Build and optimise data pipelines, ETL/ELT processes and data transformation frameworks.
+Implement modern data architectures, including Medallion (Bronze, Silver and Gold) architectures.
+Develop and optimise data processing solutions using PySpark, Python and SQL.
+Work closely with architects, analysts and business stakeholders to translate requirements into technical solutions.
+Ensure data quality, performance, reliability and governance across data platforms.
+Contribute to cloud data platform improvements and engineering best practices.
+Support CI/CD processes and automation to improve data engineering delivery.
+What you'll bring
+Proven experience as a Data Engineer or Senior Data Engineer within complex enterprise environments.
+Strong hands-on experience with Databricks, including Spark, Delta Lake and PySpark.
+Advanced SQL and Python programming skills.
+Experience designing and developing large-scale data pipelines and ETL/ELT solutions.
+Good understanding of modern data architecture and Medallion data patterns.
+Experience working with Azure cloud data services.
+Knowledge of CI/CD, DevOps practices and data engineering automation.
+Strong problem-solving skills and the ability to work collaboratively with technical and business teams.
+Why apply?
+Work on important enterprise data engineering initiatives.
+Gain exposure to modern cloud and data technologies.
+Contribute to the development and optimisation of data platforms.
+Be part of a collaborative environment with interesting technical challenges.
+How to apply
+If you are an experienced Data Engineer with strong Databricks expertise and enjoy designing and delivering quality data solutions, we'd love to hear from you.
+Apply now or contact Cornelia Jacobs at ••••@younity.co.nz for a confidential discussion.
+#SCR-cornelia-jacobs
+Unlock job insights
+Hirer responsivenessSalary matchNumber of applicants
+Sign InRegister
+About the recruiter
+Employer questions
+Your application will include the following questions:
+Which of the following statements best describes your right to work in New Zealand?
+Report this job advert
+Be carefulDon’t provide your bank or credit card details when applying for jobs.Learn how to protect yourself
+Report this job ad⁠
+Your email address
+Reason for reporting job
+Please selectFraudulentDiscriminationMisleadingSalary below minimum wage
+Additional comments
+To help fast track investigation, please include here any other relevant details that prompted you to report this job ad as fraudulent / misleading / discriminatory / salary below minimum wage.
+Report jobCancel
+What can I earn as a Data Engineer
+See more detailed salary information
