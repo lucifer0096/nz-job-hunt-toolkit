@@ -45,6 +45,41 @@ class TestTracker(unittest.TestCase):
             needs = [r for r in wb["Needs User Input"].iter_rows(min_row=2, values_only=True) if any(r)]
             self.assertEqual([r for r in needs if r[4] == "https://nz.seek.com/job/96365755"], [])
 
+    def test_freshness_score_formula(self):
+        from datetime import date as _d
+        today = _d(2026, 12, 10)
+        self.assertEqual(tr.freshness_score("2026-12-10", today), 100.0)
+        self.assertEqual(tr.freshness_score("2026-12-09", today), 90.6)
+        self.assertEqual(tr.freshness_score("2026-12-03", today), 50.0)
+        self.assertEqual(tr.freshness_score("2026-11-26", today), 25.0)
+        self.assertEqual(tr.freshness_score("2026-12-12", today), 100.0)  # future clamps
+        self.assertEqual(tr.freshness_score("", today), "")
+        self.assertEqual(tr.freshness_score(None, today), "")
+        self.assertEqual(tr._posted_ago_days("Posted 3h ago"), 0.125)
+        self.assertEqual(tr._posted_ago_days("Posted 2d ago"), 2.0)
+        self.assertEqual(tr._posted_ago_days("Posted 1w ago"), 7.0)
+        self.assertIsNone(tr._posted_ago_days("no stamp here"))
+
+    def test_freshness_column_populated_in_rebuild(self):
+        from datetime import date as _d
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp); tr.init_workbook(ws, force=True)
+            jd_dir = ws / "jds"; jd_dir.mkdir(exist_ok=True)
+            (jd_dir / "fresh.json").write_text(json.dumps({"url": "https://nz.seek.com/job/111", "text": "Posted 7d ago Data Analyst"}))
+            tr.add_row(ws, "Shortlist", {"company": "AgoCo", "role": "Data Analyst", "url": "https://nz.seek.com/job/111", "status": "Shortlisted"})
+            tr.add_row(ws, "Shortlist", {"company": "TodayCo", "role": "Data Analyst", "url": "https://nz.seek.com/job/222", "status": "Shortlisted", "date_posted": _d.today().isoformat()})
+            wb = __import__("openpyxl").load_workbook(ws / "applications.xlsx")
+            headers = [c.value for c in wb["Applications"][1]]
+            self.assertIn("Freshness Score", headers)
+            fcol = headers.index("Freshness Score") + 1
+            vals = {}
+            for r in wb["Applications"].iter_rows(min_row=2, values_only=True):
+                if any(r): vals[r[1]] = r[fcol - 1]
+            self.assertEqual(vals.get("AgoCo"), 50.0)
+            self.assertEqual(vals.get("TodayCo"), 100.0)
+            sheaders = [c.value for c in wb["Filtered"][1]]
+            self.assertIn("Freshness Score", sheaders)
+
     def test_canonical_tracker_mirrors_to_local_copy(self):
         # User rule: repo + local (E-drive) tracker copies always stay in sync.
         with tempfile.TemporaryDirectory() as tmp:

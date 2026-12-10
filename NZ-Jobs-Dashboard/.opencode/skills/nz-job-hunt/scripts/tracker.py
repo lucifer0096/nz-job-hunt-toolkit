@@ -46,6 +46,8 @@ GROUPS = [
 ]
 STATUS_COL = 11  # K - Status in the master sheet (1-based)
 ATS_COL = 13  # M - ATS Score in the master sheet (1-based)
+FRESHNESS_COL = 16  # P - Freshness Score in the master sheet (1-based)
+FRESHNESS_HEADER = "Freshness Score"
 LAST = 2000
 
 MASTER_COLUMNS = [
@@ -64,6 +66,7 @@ MASTER_COLUMNS = [
     ("ATS Score", 12),
     ("Date Posted", 12),
     ("Date Closing", 12),
+    ("Freshness Score", 14),
 ]
 
 HEADER_FILL = PatternFill("solid", fgColor="1F3864")
@@ -130,12 +133,119 @@ def known(status) -> bool:
     return any(s in statuses for _, statuses, _ in GROUPS)
 
 
+def _to_date(v):
+    """Best-effort date (datetime/date/ISO string/Excel serial) -> date|None."""
+    if v in (None, ""):
+        return None
+    if isinstance(v, datetime):
+        return v.date()
+    if isinstance(v, date):
+        return v
+    try:
+        return date.fromisoformat(str(_fmt_iso_date(v) or "")[:10])
+    except Exception:
+        return None
+
+
+def freshness_score(posted_value, today=None):
+    """Freshness Score 0-100 from a posted date: 100 today, halving weekly.
+
+    0d=100, 1d=90.6, 2d=82.0, 3d=74.3, 7d=50, 14d=25, 21d=12.5.
+    Unknown posted date -> "" (never invented). Future dates clamp to 100."""
+    posted = _to_date(posted_value)
+    if posted is None:
+        return ""
+    days = ((_to_date(today) or date.today()) - posted).days
+    if days < 0:
+        days = 0
+    return round(100 * (0.5 ** (days / 7)), 1)
+
+
+def _posted_ago_days(text):
+    """Parse SEEK 'Posted 3h ago' / 'Posted 2d ago' / 'Posted 1w ago' -> days|None."""
+    import re
+
+    m = re.search(r"Posted\s+(?:(\d+)h|(\d+)d|(\d+)w)\s*ago", text or "", re.I)
+    if not m:
+        return None
+    if m.group(1):
+        return int(m.group(1)) / 24
+    if m.group(2):
+        return float(m.group(2))
+    return float(m.group(3)) * 7
+
+
+def _freshness_meta_by_url(workspace: str | Path) -> dict:
+    """Map normalized URL key -> {date_posted, ago_days} from workspace JD JSONs."""
+    out: dict = {}
+    jd_dir = Path(workspace) / "jds"
+    if not jd_dir.is_dir():
+        return out
+    for p in jd_dir.glob("*.json"):
+        try:
+            data = json.loads(p.read_text(encoding="utf-8", errors="ignore"))
+        except Exception:
+            continue
+        key = _norm_key(str(data.get("url", "") or ""))
+        if not key or key in out:
+            continue
+        out[key] = {
+            "date_posted": _fmt_iso_date(data.get("date_posted", "")),
+            "ago_days": _posted_ago_days(str(data.get("text", "") or "")),
+        }
+    return out
+
+
+def _ensure_freshness_column(src, rows, workspace: str | Path) -> None:
+    """Add/refresh the Freshness Score column (P) on the master sheet in place."""
+    header_values = [c.value for c in src[1]]
+    if FRESHNESS_HEADER not in header_values:
+        col_idx = len(MASTER_COLUMNS)
+        cell = src.cell(1, col_idx, FRESHNESS_HEADER)
+        prev = src.cell(1, col_idx - 1)
+        if prev.has_style:
+            cell.font = copy(prev.font)
+            cell.fill = copy(prev.fill)
+            cell.alignment = copy(prev.alignment)
+            cell.border = copy(prev.border)
+        src.column_dimensions[get_column_letter(col_idx)].width = 14
+    try:
+        meta = _freshness_meta_by_url(workspace)
+    except Exception:
+        meta = {}
+    from datetime import timedelta
+
+    for r in rows:
+        url = str(r[4].value or "") if len(r) > 4 else ""
+        key = _norm_key(url)
+        posted = _to_date(r[13].value) if len(r) > 13 else None  # Date Posted (N)
+        m = meta.get(key, {}) if key else {}
+        if posted is None:
+            posted = _to_date(m.get("date_posted"))
+        if posted is None and m.get("ago_days") is not None:
+            added = _to_date(r[0].value)  # Date added (A) = JD capture date
+            if added is not None:
+                posted = added - timedelta(days=float(m["ago_days"]))
+        src.cell(row=r[0].row, column=FRESHNESS_COL, value=freshness_score(posted) if posted else "")
+
+
 def rebuild_workbook(wb, path) -> dict:
     """Rebuild the per-status group sheets from the master Applications sheet."""
     src = wb[MASTER_SHEET]
+    # Ensure Freshness Score column exists (migration for pre-existing files),
+    # then collect rows so group/Filtered sheets include it.
+    _hdr = [c.value for c in src[1]]
+    if FRESHNESS_HEADER not in _hdr:
+        _ci = len(MASTER_COLUMNS)
+        _cell = src.cell(1, _ci, FRESHNESS_HEADER)
+        _prev = src.cell(1, _ci - 1)
+        if _prev.has_style:
+            _cell.font = copy(_prev.font); _cell.fill = copy(_prev.fill); _cell.alignment = copy(_prev.alignment); _cell.border = copy(_prev.border)
+        src.column_dimensions[get_column_letter(_ci)].width = 14
     header = [c for c in src[1]]
     widths = {k: v.width for k, v in src.column_dimensions.items()}
     rows = [r for r in src.iter_rows(min_row=2) if any(c.value not in (None, "") for c in r)]
+    _ensure_freshness_column(src, rows, Path(path).parent)
 
     src.freeze_panes = "A2"
     src.auto_filter.ref = f"A1:{get_column_letter(len(MASTER_COLUMNS))}{src.max_row}"
@@ -308,6 +418,7 @@ def add_row(workspace: str | Path, sheet: str, values: dict) -> bool:
         values.get("ats", "") or values.get("fit", ""),  # ATS Score fallback to match score when no separate ATS provided
         values.get("date_posted", ""),   # when the job was originally posted
         values.get("date_closing", ""),  # application close / end date
+        values.get("freshness", ""),  # Freshness Score; computed in rebuild_workbook when blank
     ]
     ws.append(row)
     ws.freeze_panes = "A2"
