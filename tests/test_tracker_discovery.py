@@ -45,6 +45,33 @@ class TestTracker(unittest.TestCase):
             needs = [r for r in wb["Needs User Input"].iter_rows(min_row=2, values_only=True) if any(r)]
             self.assertEqual([r for r in needs if r[4] == "https://nz.seek.com/job/96365755"], [])
 
+    def test_canonical_tracker_mirrors_to_local_copy(self):
+        # User rule: repo + local (E-drive) tracker copies always stay in sync.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); ws_a = root / "repo" / "nz-job-hunt"; ws_b = root / "local" / "nz-job-hunt"
+            ws_a.mkdir(parents=True); ws_b.mkdir(parents=True)
+            original = tr.CANONICAL_TRACKER_PATHS
+            tr.CANONICAL_TRACKER_PATHS = [ws_a / "applications.xlsx", ws_b / "applications.xlsx"]
+            try:
+                tr.init_workbook(ws_a, force=True)
+                (ws_a / "scores.json").write_text(json.dumps([{"jd": "x/1", "fit_score": 78.8}]))
+                tr.add_row(ws_a, "Shortlist", {"company": "Basketball New Zealand", "role": "Data & Insights Analyst", "fit": 78.8, "ats": 83.3, "url": "https://nz.seek.com/job/96365755", "status": "Applied"})
+                mirrored = ws_b / "applications.xlsx"
+                self.assertTrue(mirrored.exists(), "canonical A must mirror to local B")
+                self.assertTrue((ws_b / "scores.json").exists(), "sibling scores.json must mirror too")
+                wb = __import__("openpyxl").load_workbook(mirrored)
+                submitted = [r for r in wb["Submitted"].iter_rows(min_row=2, values_only=True) if any(r)]
+                self.assertEqual(len(submitted), 1)
+                self.assertEqual(submitted[0][10], "Applied")
+                # Non-canonical workspaces must NOT mirror (tests cannot clobber B).
+                before = mirrored.read_bytes()
+                ws_c = root / "tmpws"; ws_c.mkdir()
+                tr.init_workbook(ws_c, force=True)
+                tr.add_row(ws_c, "Shortlist", {"company": "Other", "role": "Temp", "url": "x/9", "status": "Shortlisted"})
+                self.assertEqual(mirrored.read_bytes(), before)
+            finally:
+                tr.CANONICAL_TRACKER_PATHS = original
+
     def test_import_scores(self):
         with tempfile.TemporaryDirectory() as tmp:
             ws = Path(tmp); tr.init_workbook(ws, force=True)
