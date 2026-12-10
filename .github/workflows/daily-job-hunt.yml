@@ -65,7 +65,7 @@ jobs:
       - name: Install sync + browser dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install pandas pyarrow xlsxwriter huggingface_hub playwright
+          pip install pandas pyarrow openpyxl xlsxwriter huggingface_hub playwright
           # Install headless Chromium + deps
           python -m playwright install --with-deps chromium
 
@@ -93,7 +93,7 @@ jobs:
         with:
           name: applications-xlsx
           path: NZ-Jobs-Dashboard/nz-job-hunt/applications.xlsx
-          if-exists: true
+          if-no-files-found: ignore
 
       - name: Commit tracker + scores + JDs + runs
         if: always()
