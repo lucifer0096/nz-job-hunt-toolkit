@@ -32,6 +32,19 @@ class TestTracker(unittest.TestCase):
             self.assertEqual(len(filtered_rows), 1)
             self.assertEqual(filtered_rows[0][1], "Acme")
 
+    def test_applied_status_lands_in_submitted_sheet(self):
+        # "Applied" (app status wording) must rebuild into the Submitted group sheet.
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp); tr.init_workbook(ws, force=True)
+            tr.add_row(ws, "Shortlist", {"company": "Basketball New Zealand", "role": "Data & Insights Analyst", "fit": 78.8, "ats": 83.3, "url": "https://nz.seek.com/job/96365755", "status": "Applied", "cv_file": "Rahul-Bhaskaran-CV-Data-Insights-Analyst-Basketball-New-Zealand.docx", "cover_file": "Rahul-Bhaskaran-Data-Insights-Analyst-Basketball-New-Zealand-cover-letter.docx"})
+            wb = __import__("openpyxl").load_workbook(ws / "applications.xlsx")
+            submitted = [r for r in wb["Submitted"].iter_rows(min_row=2, values_only=True) if any(r)]
+            self.assertEqual(len(submitted), 1)
+            self.assertEqual(submitted[0][1], "Basketball New Zealand")
+            self.assertEqual(submitted[0][10], "Applied")
+            needs = [r for r in wb["Needs User Input"].iter_rows(min_row=2, values_only=True) if any(r)]
+            self.assertEqual([r for r in needs if r[4] == "https://nz.seek.com/job/96365755"], [])
+
     def test_import_scores(self):
         with tempfile.TemporaryDirectory() as tmp:
             ws = Path(tmp); tr.init_workbook(ws, force=True)

@@ -47,7 +47,7 @@ python3 NZ-Jobs-Dashboard/scripts/render_check.py
 
 Sources registered honestly active/fallback/stub/blocked. Profile `nz-job-hunt/profile.json`. Safe template `nz-job-hunt/profile.example.json`. Master CVs `Master CVs/` or `nz-job-hunt` sibling or env `NZ_MASTER_CVS`; supported `.docx` `.md` `.txt` `.html` `.pdf` (`.pdf` needs `pypdf`); **not committed**.
 
-**Personal data** - `profile.json`, `applications.xlsx`, `scores.json`, `jds/`, `runs/`, `tailored_cvs/`, `cv_versions.json`, `letter_versions.json`, `Master CVs/`, attachments, packages - keep repo private + verify repo visibility. No invented experience, claims, salary, dates, sizes, sources, results. Honestly marks **Not specified** when unknown.
+**Personal data** - `profile.json`, `applications.xlsx`, `scores.json`, `jds/`, `runs/`, `CV and Cover letter/`, `tailored_cvs/` (legacy), `cv_versions.json`, `letter_versions.json`, `Master CVs/`, attachments, packages - keep repo private + verify repo visibility. No invented experience, claims, salary, dates, sizes, sources, results. Honestly marks **Not specified** when unknown.
 
 ## Scripts + modules
 

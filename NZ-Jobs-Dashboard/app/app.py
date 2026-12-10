@@ -2409,17 +2409,27 @@ def render_cv_prep(row: pd.Series):
                 workspace=workspace,
             )
             st.session_state["cover_letter_output"] = letter["letter_md"]
+            st.session_state["cover_letter_outputs"] = letter.get("outputs", {})
         if st.session_state.get("cover_letter_output"):
-            st.markdown(st.session_state["cover_letter_output"][:6000])
-            st.download_button("Download cover letter (Markdown)", data=st.session_state["cover_letter_output"].encode("utf-8"), file_name=f"{(title or 'role').replace('/','-')[:50]}-cover-letter.md", mime="text/markdown", key="dl_cover_md")
-            # DOCX render
-            try:
-                tmp_docx = workspace / "tailored_cvs" / f"{(title or 'role').replace('/','-')[:50]}-cover-letter.docx"
-                tmp_docx.parent.mkdir(parents=True, exist_ok=True)
-                cv_prep.write_docx_from_markdown(st.session_state["cover_letter_output"], tmp_docx)
-                st.download_button("Download cover letter (DOCX)", data=tmp_docx.read_bytes(), file_name=tmp_docx.name, mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document", key="dl_cover_docx")
-            except Exception:
-                pass
+            letter_markdown = st.session_state["cover_letter_output"]
+            letter_outputs = st.session_state.get("cover_letter_outputs", {}) or {}
+            st.markdown(letter_markdown[:6000])
+            markdown_path = Path(letter_outputs["markdown"]) if letter_outputs.get("markdown") else None
+            markdown_data = markdown_path.read_bytes() if markdown_path and markdown_path.exists() else letter_markdown.encode("utf-8")
+            markdown_name = markdown_path.name if markdown_path else f"{(title or 'role').replace('/','-')[:50]}-cover-letter.md"
+            st.download_button("Download cover letter (Markdown)", data=markdown_data, file_name=markdown_name, mime="text/markdown", key="dl_cover_md")
+
+            output_dir_name = getattr(cv_prep, "OUTPUT_DIR_NAME", "CV and Cover letter")
+            output_dir = workspace / output_dir_name
+            output_dir.mkdir(parents=True, exist_ok=True)
+            letter_docx = Path(letter_outputs["docx"]) if letter_outputs.get("docx") else None
+            if letter_docx is None or not letter_docx.exists():
+                safe_sender = re.sub(r"[^A-Za-z0-9_-]+", "-", (profile.get("name") or "Rahul Bhaskaran"))[:50].strip("-") or "Candidate"
+                safe_role = re.sub(r"[^A-Za-z0-9_-]+", "-", (title or "role"))[:50].strip("-") or "role"
+                safe_company = re.sub(r"[^A-Za-z0-9_-]+", "-", (company or ""))[:40].strip("-")
+                letter_docx = output_dir / (safe_sender + "-" + safe_role + ("-" + safe_company if safe_company else "") + "-cover-letter.docx")
+                cv_prep.write_docx_from_markdown(letter_markdown, letter_docx)
+            st.download_button("Download cover letter (DOCX)", data=letter_docx.read_bytes(), file_name=letter_docx.name, mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document", key="dl_cover_docx")
 
     with tab_ats:
         if not master_cvs:
@@ -3393,7 +3403,7 @@ def render_quality():
         st.markdown("**Committed sensitive artifacts checklist**")
         st.markdown("- `Master CVs/` NOT committed (gitignored); personal CVs local or private repo")
         st.markdown("- `.env`, `.streamlit/secrets.toml`, `credentials`, API keys, webhooks, SMTP creds NOT in commits/logs")
-        st.markdown("- `applications.xlsx`, `scores.json`, `jds/`, `runs/`, `profile.json`, `tailored_cvs/` contain personal data; local-first OR repo-private; verify repo visibility")
+        st.markdown("- `applications.xlsx`, `scores.json`, `jds/`, `runs/`, `profile.json`, `CV and Cover letter/`, `tailored_cvs/` (legacy) contain personal data; local-first OR repo-private; verify repo visibility")
         st.markdown("- secrets in GitHub `Settings > Secrets`; `.env.example` names only")
         st.markdown("- no fabricated PII in tests/fixtures")
 
@@ -3406,7 +3416,7 @@ def render_quality():
             qp.export_data(workspace, out); st.success(f"Exported {out}")
         with st.expander("Delete generated outputs (requires explicit confirmation)"):
             st.caption("Only explicitly confirmed + matched paths inside workspace deleted. No destructive action by default. Source + Master CVs + profile untouched unless explicitly targeted. Backup first.")
-            patterns_raw = st.text_input("Glob patterns comma-separated", key="qp_delete_patterns", placeholder="tailored_cvs/*, runs/*.json")
+            patterns_raw = st.text_input("Glob patterns comma-separated", key="qp_delete_patterns", placeholder="CV and Cover letter/*, runs/*.json")
             confirm = st.checkbox("I confirm deletion of matched generated outputs", key="qp_delete_confirm")
             if st.button("Delete confirmed", key="qp_delete", width="stretch"):
                 patterns = [x.strip() for x in patterns_raw.split(",") if x.strip()]

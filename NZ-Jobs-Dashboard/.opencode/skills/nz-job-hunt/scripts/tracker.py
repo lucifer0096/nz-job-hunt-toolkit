@@ -37,7 +37,7 @@ FILTERED_SHEET = "Filtered"
 FIT_THRESHOLD = 60.0
 ATS_THRESHOLD = 70.0
 GROUPS = [
-    ("Submitted", ["Submitted"], "2E7D32"),
+    ("Submitted", ["Submitted", "Applied"], "2E7D32"),
     ("Needs User Input", ["Needs user input"], "E65100"),
     ("Ready (Not Submitted)", ["Ready (not submitted)"], "F9A825"),
     ("Skipped", ["Skipped"], "757575"),

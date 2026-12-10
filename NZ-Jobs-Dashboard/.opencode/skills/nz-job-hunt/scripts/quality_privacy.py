@@ -399,7 +399,7 @@ def scan_repo_pii(repo_root, scan_contents=False, max_files=200, max_file_size=5
 
 def verify_gitignore(workspace_repo_root, required_patterns=None) -> dict:
     repo = Path(workspace_repo_root)
-    patterns = required_patterns or ["Master CVs/", "*.env", ".env", ".streamlit/secrets.toml", "tailored_cvs/", "cv_versions.json", "letter_versions.json", "*.log"]
+    patterns = required_patterns or ["Master CVs/", "*.env", ".env", ".streamlit/secrets.toml", "CV and Cover letter/", "tailored_cvs/", "cv_versions.json", "letter_versions.json", "*.log"]
     root_ignore = ""
     for cand in [repo / ".gitignore", repo / "NZ-Jobs-Dashboard" / ".gitignore", repo / "NZ-Jobs-Dashboard" / "nz-job-hunt" / ".gitignore"]:
         if cand.exists(): root_ignore += "\n" + cand.read_text(encoding="utf-8", errors="ignore")
@@ -553,7 +553,7 @@ python3 -m py_compile NZ-Jobs-Dashboard/app/app.py daily_job_hunt.py
 
 GITIGNORE_REQUIRED = [
     "Master CVs/", "Master CVs", ".env", ".env.local", ".streamlit/secrets.toml",
-    "tailored_cvs/", "cv_versions.json", "letter_versions.json", "__pycache__/", ".venv/",
+    "CV and Cover letter/", "tailored_cvs/", "cv_versions.json", "letter_versions.json", "__pycache__/", ".venv/",
 ]
 
 REPO_HYGIENE_CHECKLIST = [

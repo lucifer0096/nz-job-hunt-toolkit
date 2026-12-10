@@ -4,7 +4,8 @@
 # jds/ contains job descriptions fetched daily
 
 # Section 3 generated outputs (personal; regenerated per role)
-tailored_cvs/
+tailored_cvs/   # legacy generated outputs
+CV and Cover letter/
 letter_versions.json
 cv_versions.json
 

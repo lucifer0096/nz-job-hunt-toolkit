@@ -10304,11 +10304,11 @@
   {
     "jd": "https://nz.seek.com/job/96365755",
     "title": "Data & Insights Analyst",
-    "company": "",
-    "fit_score": 84.5,
+    "company": "Basketball New Zealand",
+    "fit_score": 78.8,
     "band": "strong",
     "components": {
-      "skills": 40.0,
+      "skills": 34.3,
       "title": 9.0,
       "seniority": 10.5,
       "location": 15.0,
@@ -10320,11 +10320,24 @@
       "Tableau",
       "Power BI",
       "Excel",
+      "communication",
+      "problem solving",
+      "written communication",
+      "verbal communication",
+      "reliable",
       "data quality",
-      "reporting"
+      "reporting",
+      "dashboards",
+      "reports"
     ],
-    "missing_skills": [],
-    "required_missing": [],
+    "missing_skills": [
+      "organised",
+      "multiple projects"
+    ],
+    "required_missing": [
+      "organised",
+      "multiple projects"
+    ],
     "eligibility": {
       "status": "pass",
       "reasons": [
@@ -10340,29 +10353,54 @@
       "ad": "intermediate",
       "you": "senior"
     },
-    "flags": [],
-    "summary": "84.5/100 (strong). Strong on: SQL, Tableau, Power BI, Excel, data quality, reporting.",
+    "flags": [
+      "2 required skill(s) missing"
+    ],
+    "summary": "78.8/100 (strong). Strong on: SQL, Tableau, Power BI, Excel, communication, problem solving. Gaps: organised, multiple projects.",
     "sections": {
       "required": {
-        "demanded": [],
-        "matched": [],
-        "missing": []
+        "demanded": [
+          "communication",
+          "problem solving",
+          "organised",
+          "reliable",
+          "multiple projects",
+          "data quality",
+          "reporting",
+          "dashboards",
+          "reports"
+        ],
+        "matched": [
+          "communication",
+          "problem solving",
+          "reliable",
+          "data quality",
+          "reporting",
+          "dashboards",
+          "reports"
+        ],
+        "missing": [
+          "organised",
+          "multiple projects"
+        ]
       },
       "preferred": {
         "demanded": [
           "SQL",
-          "Tableau",
-          "Power BI",
+          "communication",
+          "written communication",
+          "verbal communication",
           "Excel",
-          "data quality",
+          "Power BI",
           "reporting"
         ],
         "matched": [
           "SQL",
-          "Tableau",
-          "Power BI",
+          "communication",
+          "written communication",
+          "verbal communication",
           "Excel",
-          "data quality",
+          "Power BI",
           "reporting"
         ],
         "missing": []
@@ -10372,7 +10410,10 @@
         "matched": [],
         "missing": []
       },
-      "required_missing": [],
+      "required_missing": [
+        "organised",
+        "multiple projects"
+      ],
       "preferred_missing": [],
       "nice_to_have_missing": []
     },
@@ -10402,186 +10443,33 @@
         "matched": true
       },
       {
-        "skill": "data quality",
+        "skill": "communication",
         "source": "profile.json",
-        "snippet": "Data Quality, Integrity and Governance",
+        "snippet": "Delivery coordination, stakeholder communication, issue resolution and project documentation.",
         "matched": true
       },
       {
-        "skill": "reporting",
+        "skill": "problem solving",
         "source": "profile.json",
-        "snippet": "Data analyst and BI specialist with five years of experience turning complex operational data into actionable insights. Strong in SQL, Python and Power BI, with Tableau and Excel a",
-        "matched": true
-      }
-    ],
-    "eligibility_details": {
-      "nz_citizen_required": false,
-      "nz_resident_required": false,
-      "citizen_or_resident_required": false,
-      "work_rights_required": true,
-      "sponsorship_unavailable": false,
-      "security_clearance_required": false,
-      "police_check_required": false,
-      "clearance_markers": [
-        "work_visa"
-      ],
-      "licences_required": [],
-      "your_work_rights": "open_work_visa",
-      "explicit_gaps": []
-    },
-    "seniority_detail": {
-      "ad_level": "intermediate",
-      "you_level": "senior",
-      "ad_years_required": 0,
-      "your_years": 5,
-      "years_meet": null,
-      "match_ratio": 0.5
-    },
-    "salary_detail": {
-      "jd_low": null,
-      "jd_high": null,
-      "high_confidence": false
-    },
-    "total_rewards": {
-      "total_rewards": [
-        "hybrid"
-      ],
-      "has_extra_rewards": true
-    },
-    "title_synonyms": [
-      "data analyst",
-      "data analytics",
-      "analytics analyst",
-      "reporting analyst",
-      "insights analyst",
-      "BI analyst",
-      "business intelligence analyst",
-      "data reporting analyst"
-    ],
-    "title_family": "data analytics",
-    "semantic": {
-      "available": false,
-      "similarity": null,
-      "note": "Local Ollama not reachable; keyword matching only. Start Ollama + pull embedding model to enable."
-    },
-    "rubric": {
-      "version": "1.0",
-      "weights": {
-        "skills": 40,
-        "title": 15,
-        "seniority": 15,
-        "location": 15,
-        "salary": 10,
-        "rights": 5
-      },
-      "default_weights": {
-        "skills": 40,
-        "title": 15,
-        "seniority": 15,
-        "location": 15,
-        "salary": 10,
-        "rights": 5
-      }
-    }
-  },
-  {
-    "jd": "https://nz.seek.com/job/96365755",
-    "title": "Data & Insights Analyst",
-    "company": "",
-    "fit_score": 84.5,
-    "band": "strong",
-    "components": {
-      "skills": 40.0,
-      "title": 9.0,
-      "seniority": 10.5,
-      "location": 15.0,
-      "salary": 5.0,
-      "rights": 5.0
-    },
-    "matched_skills": [
-      "SQL",
-      "Tableau",
-      "Power BI",
-      "Excel",
-      "data quality",
-      "reporting"
-    ],
-    "missing_skills": [],
-    "required_missing": [],
-    "eligibility": {
-      "status": "pass",
-      "reasons": [
-        "Ad asks for NZ citizen/resident or existing right to work"
-      ]
-    },
-    "salary": {
-      "jd_low": null,
-      "jd_high": null,
-      "target": 80000
-    },
-    "seniority": {
-      "ad": "intermediate",
-      "you": "senior"
-    },
-    "flags": [],
-    "summary": "84.5/100 (strong). Strong on: SQL, Tableau, Power BI, Excel, data quality, reporting.",
-    "sections": {
-      "required": {
-        "demanded": [],
-        "matched": [],
-        "missing": []
-      },
-      "preferred": {
-        "demanded": [
-          "SQL",
-          "Tableau",
-          "Power BI",
-          "Excel",
-          "data quality",
-          "reporting"
-        ],
-        "matched": [
-          "SQL",
-          "Tableau",
-          "Power BI",
-          "Excel",
-          "data quality",
-          "reporting"
-        ],
-        "missing": []
-      },
-      "nice_to_have": {
-        "demanded": [],
-        "matched": [],
-        "missing": []
-      },
-      "required_missing": [],
-      "preferred_missing": [],
-      "nice_to_have_missing": []
-    },
-    "evidence": [
-      {
-        "skill": "SQL",
-        "source": "profile.json",
-        "snippet": "SQL",
+        "snippet": "Strong written and verbal communication, problem-solving and client-facing consulting skills.",
         "matched": true
       },
       {
-        "skill": "Tableau",
+        "skill": "written communication",
         "source": "profile.json",
-        "snippet": "Tableau",
+        "snippet": "Strong written and verbal communication, problem-solving and client-facing consulting skills.",
         "matched": true
       },
       {
-        "skill": "Power BI",
+        "skill": "verbal communication",
         "source": "profile.json",
-        "snippet": "Power BI",
+        "snippet": "Strong written and verbal communication, problem-solving and client-facing consulting skills.",
         "matched": true
       },
       {
-        "skill": "Excel",
+        "skill": "reliable",
         "source": "profile.json",
-        "snippet": "Excel",
+        "snippet": "Data modelling and preparation of reliable datasets to support business intelligence and reporting.",
         "matched": true
       },
       {
@@ -10594,6 +10482,18 @@
         "skill": "reporting",
         "source": "profile.json",
         "snippet": "Data analyst and BI specialist with five years of experience turning complex operational data into actionable insights. Strong in SQL, Python and Power BI, with Tableau and Excel a",
+        "matched": true
+      },
+      {
+        "skill": "dashboards",
+        "source": "profile.json",
+        "snippet": "Built interactive Streamlit dashboards to visualize key performance indicators, enabling stakeholders to explore trends without technical expertise.",
+        "matched": true
+      },
+      {
+        "skill": "reports",
+        "source": "profile.json",
+        "snippet": "Development of interactive dashboards, KPI reports, and performance scorecards using Power BI and Tableau.",
         "matched": true
       }
     ],

@@ -95,3 +95,76 @@ class TestMatching(unittest.TestCase):
         r = m.scoring_rubric()
         self.assertEqual(r["version"], m.RUBRIC_VERSION)
         self.assertEqual(sum(r["weights"].values()), 100)
+
+
+class TestMatchingAccuracyImprovements(unittest.TestCase):
+    def test_ideally_preferred_not_location_preferred(self):
+        text = """Wellington based (preferred)
+Could this be you?
+We're looking for someone who is reliable.
+Skills and Experience
+Ideally, you will have:
+Experience using Excel or Google Sheets.
+Basic SQL skills.
+"""
+        sections = m.split_jd_sections(text)
+        self.assertNotIn("Excel", sections["required"])
+        self.assertIn("Excel", sections["preferred"])
+        self.assertIn("Google Sheets", sections["preferred"])
+        self.assertTrue(sections["preferred"].lstrip().startswith("Ideally"))
+
+    def test_verified_or_alternative_not_double_counted(self):
+        demanded, matched = __import__("common").apply_or_alternatives(
+            ["Excel", "Google Sheets", "SQL"],
+            "Microsoft Excel SQL",
+            "Experience using Excel or Google Sheets. Basic SQL.",
+            ["Excel", "SQL"],
+        )
+        self.assertEqual(demanded.count("Excel") + demanded.count("Google Sheets"), 1)
+        self.assertIn("SQL", demanded)
+        self.assertNotIn("Google Sheets", matched)
+        self.assertIn("Excel", matched)
+
+    def test_jd_scan_aliases_and_rendered_noise(self):
+        profile = {"skills": [], "ats": {}}
+        jd = """Could this be you?
+We're looking for someone who is organised and reliable.
+Ideally, you will have:
+Experience using Excel or Google Sheets.
+Strong written and verbal communication.
+Enjoys solving problems.
+Unlock job insights
+Report this job advert
+"""
+        terms = __import__("common").jd_skill_terms(profile, jd)
+        self.assertIn("google sheets", [t.lower() for t in terms])
+        self.assertIn("organised", [t.lower() for t in terms])
+        self.assertIn("problem solving", [t.lower() for t in terms])
+        self.assertIn("written communication", [t.lower() for t in terms])
+        self.assertNotIn("report", [t.lower() for t in terms])
+        self.assertTrue(__import__("common").term_in("problem solving", "problem-solving"))
+
+    def test_salary_ignores_url_job_id_fragments(self):
+        # Regression: SEEK job id 96365755 must not read as a $55k salary.
+        text = ("URL: https://nz.seek.com/job/96365755\n"
+                "What's your expected annual base salary?")
+        self.assertEqual(__import__("common").extract_salary(text), (None, None))
+        self.assertIsNone(m.salary_range(text)["jd_low"])
+        self.assertEqual(__import__("common").extract_salary("Salary $80,000-$100,000 per annum"), (80000, 100000))
+
+    def test_ats_phone_accepts_nz_grouping(self):
+        # Regression: +64 290 222 7420 (3-digit group after country code) is a phone.
+        import ats_score as ats
+        self.assertTrue(ats.PHONE_RE.search("+64 290 222 7420 | rahulbhaskaran96@gmail.com"))
+        resume = ("RAHUL BHASKARAN\n+64 290 222 7420 rahulbhaskaran96@gmail.com\n"
+                  "Professional Summary\nExperience 2019-2024\nSQL reporting\nEducation\nAUT 2024\nSkills\nSQL Excel")
+        result = ats.ats_score(resume, "Data Analyst SQL Excel reporting", "Data Analyst", {})
+        self.assertNotIn("no phone number", result["format_issues"])
+        self.assertEqual(result["components"]["format"], 10.0)
+
+    def test_core_data_reporting_keywords_scan_and_match_only_verified(self):
+        profile = {"skills": [], "ats": {}}
+        jd = "Dashboards KPIs data accuracy data integrity data validation reconciliation stakeholder communication reporting"
+        terms = __import__("common").jd_skill_terms(profile, jd)
+        for keyword in ["dashboards", "kpis", "data accuracy", "data integrity", "data validation", "reconciliation", "stakeholder communication"]:
+            self.assertIn(keyword, [t.lower() for t in terms])

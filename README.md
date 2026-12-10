@@ -165,9 +165,24 @@ python3 NZ-Jobs-Dashboard/scripts/render_check.py
 
 Reboot + hard refresh if cached.
 
+## Generated CV + cover letter output
+
+Generated CV + letter files are written to `CV and Cover letter`.
+
+- **Windows E drive:** `E:\CV and Cover letter`
+- **WSL E drive:** `/mnt/e/CV and Cover letter`
+- **Repo fallback when E drive is not mounted:** `NZ-Jobs-Dashboard/nz-job-hunt/CV and Cover letter`
+- **Explicit override:** set environment variable `NZ_JOB_HUNT_OUTPUT_DIR` to the full output folder path.
+
+DOCX CV output starts from your original master DOCX + preserves formatting/content; no original master CV is modified. Legacy outputs in `tailored_cvs/` are retained but new outputs use `CV and Cover letter`. Personal generated outputs are not committed.
+
+**File naming:** `Rahul-Bhaskaran-<Role>-<Company>.docx` for the CV and `Rahul-Bhaskaran-<Role>-<Company>-cover-letter.docx` for the cover letter (hyphenated, spaces/symbols in role/company names become hyphens).
+
+**Formatting + hyperlinks:** existing hyperlinks in your master CV/letter (email, LinkedIn, GitHub/portfolio) are preserved with their display text and targets; replacements also apply inside hyperlink runs. Newly inserted project paragraphs clone your master's own project title/body templates (style, justification, spacing, font size, bullet numbering) instead of the header style. Cover letters are rendered from your reference letters and the contact line's email/LinkedIn/GitHub entries are emitted as real hyperlinks with correct targets.
+
 ## Privacy + hygiene
 
-- Local-first; no personal CVs committed; `Master CVs/` gitignored; `profile.json`, `applications.xlsx`, `scores.json`, `jds/`, `runs/`, `tailored_cvs/`, `cv_versions.json`, `letter_versions.json`, attachments, packages, snapshots may contain personal data - verify repo visibility; keep private or scrub
+- Local-first; no personal CVs committed; `Master CVs/` gitignored; `profile.json`, `applications.xlsx`, `scores.json`, `jds/`, `runs/`, `CV and Cover letter/`, `tailored_cvs/` (legacy), `cv_versions.json`, `letter_versions.json`, attachments, packages, snapshots may contain personal data - verify repo visibility; keep private or scrub
 - No secrets in commits / logs / messages; secrets in env + platform secrets; `.env.example` names only; PII scan + secret scan masked; honest scan output; no external sending without explicit configuration; verify accuracy; no misrepresentation; no pressure
 - Data retention + export + delete; deletion requires explicit `confirm=True` + explicit patterns; backup first; no destructive commands without approval; no `git lfs migrate` without explicit approval + backup + coordination
 - Git LFS `.gitattributes` for `*.xlsx`, `*.xls`, `*.csv`, `*.RData`, `*.rdata`, etc. if shared + large; not migrated; local-only personal data doesn't need LFS
