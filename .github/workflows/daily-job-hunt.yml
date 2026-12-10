@@ -31,6 +31,11 @@ on:
         default: "3"
         required: false
 
+# Never let two daily hunts race each other's pushes to main.
+concurrency:
+  group: daily-job-hunt
+  cancel-in-progress: false
+
 jobs:
   run-daily-hunt:
     name: Daily Job Hunt
@@ -93,10 +98,32 @@ jobs:
       - name: Commit tracker + scores + JDs + runs
         if: always()
         run: |
+          # Identity is required: runners have no default git author (this was
+          # the 2026-12-10 failure: "Author identity unknown", exit 128).
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # runs/ may not exist on a fresh checkout; never let a missing
+          # pathspec abort the whole git add.
+          mkdir -p NZ-Jobs-Dashboard/nz-job-hunt/runs
           git add NZ-Jobs-Dashboard/nz-job-hunt/applications.xlsx NZ-Jobs-Dashboard/nz-job-hunt/scores.json || true
           git add NZ-Jobs-Dashboard/nz-job-hunt/jds/ NZ-Jobs-Dashboard/nz-job-hunt/runs/ || true
-          git diff --cached --quiet || git commit -m "Daily job hunt update - tracker + scores + JDs + runs"
-          git push origin main || true
+          if git diff --cached --quiet; then
+            echo "No tracker changes to commit."
+            exit 0
+          fi
+          git commit -m "Daily job hunt update - tracker + scores + JDs + runs"
+          # Push with rebase retries so a concurrent push cannot fail the run.
+          for attempt in 1 2 3; do
+            if git push origin main; then
+              echo "Pushed daily hunt update (attempt $attempt)."
+              exit 0
+            fi
+            echo "Push attempt $attempt failed; rebasing onto latest origin/main..."
+            git pull --rebase origin main || true
+            sleep 5
+          done
+          echo "Push failed after 3 attempts." >&2
+          exit 1
 
       - name: Failure alert
         if: failure()

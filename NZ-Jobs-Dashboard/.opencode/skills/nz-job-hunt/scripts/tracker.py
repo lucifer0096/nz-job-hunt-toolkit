@@ -48,6 +48,8 @@ STATUS_COL = 11  # K - Status in the master sheet (1-based)
 ATS_COL = 13  # M - ATS Score in the master sheet (1-based)
 FRESHNESS_COL = 16  # P - Freshness Score in the master sheet (1-based)
 FRESHNESS_HEADER = "Freshness Score"
+PRIORITY_COL = 17  # Q - Priority Score in the master sheet (1-based)
+PRIORITY_HEADER = "Priority Score"
 LAST = 2000
 
 MASTER_COLUMNS = [
@@ -67,6 +69,7 @@ MASTER_COLUMNS = [
     ("Date Posted", 12),
     ("Date Closing", 12),
     ("Freshness Score", 14),
+    ("Priority Score", 14),
 ]
 
 HEADER_FILL = PatternFill("solid", fgColor="1F3864")
@@ -229,6 +232,45 @@ def _ensure_freshness_column(src, rows, workspace: str | Path) -> None:
         src.cell(row=r[0].row, column=FRESHNESS_COL, value=freshness_score(posted) if posted else "")
 
 
+def priority_score(match_value, freshness_value):
+    """Priority Score: 85% Match Score + 15% Freshness Score (fresher ranks higher).
+
+    Match alone is still shown in its own column; Priority is only the ranking
+    blend. Unknown freshness -> Priority = Match (neutral). No match -> ""."""
+    if match_value in (None, ""):
+        return ""
+    try:
+        match = float(match_value)
+    except (TypeError, ValueError):
+        return ""
+    if freshness_value in (None, ""):
+        return round(match, 1)
+    try:
+        fresh = float(freshness_value)
+    except (TypeError, ValueError):
+        return round(match, 1)
+    return round(0.85 * match + 0.15 * fresh, 1)
+
+
+def _ensure_priority_column(src, rows) -> None:
+    """Add/refresh the Priority Score column (Q) from Match + Freshness cells."""
+    header_values = [c.value for c in src[1]]
+    if PRIORITY_HEADER not in header_values:
+        col_idx = len(MASTER_COLUMNS)
+        cell = src.cell(1, col_idx, PRIORITY_HEADER)
+        prev = src.cell(1, col_idx - 1)
+        if prev.has_style:
+            cell.font = copy(prev.font)
+            cell.fill = copy(prev.fill)
+            cell.alignment = copy(prev.alignment)
+            cell.border = copy(prev.border)
+        src.column_dimensions[get_column_letter(col_idx)].width = 14
+    for r in rows:
+        match = r[7].value if len(r) > 7 else None  # Match Score (H)
+        fresh = r[FRESHNESS_COL - 1].value if len(r) > FRESHNESS_COL - 1 else None
+        src.cell(row=r[0].row, column=PRIORITY_COL, value=priority_score(match, fresh))
+
+
 def rebuild_workbook(wb, path) -> dict:
     """Rebuild the per-status group sheets from the master Applications sheet."""
     src = wb[MASTER_SHEET]
@@ -242,10 +284,18 @@ def rebuild_workbook(wb, path) -> dict:
         if _prev.has_style:
             _cell.font = copy(_prev.font); _cell.fill = copy(_prev.fill); _cell.alignment = copy(_prev.alignment); _cell.border = copy(_prev.border)
         src.column_dimensions[get_column_letter(_ci)].width = 14
+    if PRIORITY_HEADER not in [c.value for c in src[1]]:
+        _ci = len(MASTER_COLUMNS)
+        _cell = src.cell(1, _ci, PRIORITY_HEADER)
+        _prev = src.cell(1, _ci - 1)
+        if _prev.has_style:
+            _cell.font = copy(_prev.font); _cell.fill = copy(_prev.fill); _cell.alignment = copy(_prev.alignment); _cell.border = copy(_prev.border)
+        src.column_dimensions[get_column_letter(_ci)].width = 14
     header = [c for c in src[1]]
     widths = {k: v.width for k, v in src.column_dimensions.items()}
     rows = [r for r in src.iter_rows(min_row=2) if any(c.value not in (None, "") for c in r)]
     _ensure_freshness_column(src, rows, Path(path).parent)
+    _ensure_priority_column(src, rows)
 
     src.freeze_panes = "A2"
     src.auto_filter.ref = f"A1:{get_column_letter(len(MASTER_COLUMNS))}{src.max_row}"
@@ -314,8 +364,16 @@ def rebuild_workbook(wb, path) -> dict:
     def _ats(r):
         return _num(r[ATS_COL_IDX].value if ATS_COL_IDX < len(r) else None)
 
+    def _priority(r):
+        return _num(r[PRIORITY_COL - 1].value if PRIORITY_COL - 1 < len(r) else None)
+
+    def _fresh(r):
+        return _num(r[FRESHNESS_COL - 1].value if FRESHNESS_COL - 1 < len(r) else None)
+
     filtered = [r for r in rows if _fit(r) >= FIT_THRESHOLD and _ats(r) >= ATS_THRESHOLD]
-    filtered.sort(key=_fit, reverse=True)
+    # Rank by Priority (Match blended with Freshness — fresher ranks higher),
+    # then Match, then Freshness as tiebreaks.
+    filtered.sort(key=lambda r: (_priority(r), _fit(r), _fresh(r)), reverse=True)
     for ri, r in enumerate(filtered, 2):
         for ci, c in enumerate(r, 1):
             n = fs.cell(ri, ci, datekey(c.value) if ci == 1 else c.value)
@@ -419,6 +477,7 @@ def add_row(workspace: str | Path, sheet: str, values: dict) -> bool:
         values.get("date_posted", ""),   # when the job was originally posted
         values.get("date_closing", ""),  # application close / end date
         values.get("freshness", ""),  # Freshness Score; computed in rebuild_workbook when blank
+        values.get("priority", ""),  # Priority Score; computed in rebuild_workbook when blank
     ]
     ws.append(row)
     ws.freeze_panes = "A2"
