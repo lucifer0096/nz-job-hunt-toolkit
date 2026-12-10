@@ -34,6 +34,7 @@ from common import (
     required_section,
     term_in,
     unique,
+    apply_or_alternatives,
 )
 
 WEIGHTS = {"skills": 40, "title": 15, "seniority": 15, "location": 15, "salary": 10, "rights": 5}
@@ -147,8 +148,11 @@ def _master_cv_text() -> str:
         if p.name.startswith("~$"):
             continue
         if p.suffix.lower() in {".docx", ".md", ".txt", ".markdown", ".html", ".htm", ".pdf"}:
-            if p.name.lower().startswith("readme"):
+            lowered_name = p.name.lower()
+            if lowered_name.startswith("readme"):
                 continue
+            if any(marker in lowered_name for marker in ["cover-letter", "cover letter", "cover_letter"]):
+                continue   # reference letters are not master CV evidence
             text = _read_cv_file(p)
             if text.strip():
                 chunks.append(f"--- MASTER CV: {p.name} ---\n{text}")
@@ -246,7 +250,12 @@ def _location_score(profile: dict, jd_text: str, jd_location: str) -> float:
 
 
 def _salary_score(profile: dict, jd_text: str) -> tuple[float, dict]:
-    low, high = extract_salary(jd_text)
+    # Never interpret numeric fragments in URLs / rendered-page metadata as pay.
+    salary_text = re.sub(r"https?://\S+", " ", jd_text or "")
+    salary_text = re.sub(r"(?im)^(?:Title|Company|Location|Employment|URL):.*$", "", salary_text)
+    salary_text = re.sub(r"(?im)^(?:Title|Company|Location|Employment|URL):\s*", "", salary_text)
+    salary_text = re.sub(r"\b[\w.+-]+@[\w-]+\.[\w.-]+\b", " ", salary_text)
+    low, high = extract_salary(salary_text)
     target = profile.get("salary_min")
     info = {"jd_low": low, "jd_high": high, "target": target}
     if not target:
@@ -292,10 +301,11 @@ def score_job(profile: dict, jd: dict) -> dict:
 
     demanded = jd_skill_terms(profile, jd_text)
     required_text = required_section(jd_text)
-    matched = [s for s in demanded if term_in(s, profile_text)]
-    missing = [s for s in demanded if s not in matched]
+    matched = [s for s in demanded if term_in(s, profile_text)]   # all verified keyword matches for CV insertion
+    scoring_demanded, scoring_matched = apply_or_alternatives(demanded, profile_text, jd_text, matched)
+    missing = [s for s in scoring_demanded if s not in scoring_matched]   # OR-aware unmet requirements
     required_missing = [s for s in missing if term_in(s, required_text)]
-    coverage = len(matched) / len(demanded) if demanded else 0.5
+    coverage = len(scoring_matched) / len(scoring_demanded) if scoring_demanded else 0.5
 
     title_ratio, title_hits = _title_match(jd_title, profile.get("target_titles", []))
     jd_level = detect_seniority(jd_title or jd_text)

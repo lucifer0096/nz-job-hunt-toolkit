@@ -37,7 +37,7 @@ HEADINGS = ["summary", "profile", "experience", "employment", "education",
             "skills", "projects", "certification", "referee"]
 
 EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
-PHONE_RE = re.compile(r"(?:\+?64|0)\s?\d{1,2}[\s-]?\d{3,4}[\s-]?\d{3,4}")
+PHONE_RE = re.compile(r"(?:\+?64|0)\s?\d{1,3}[\s-]?\d{3,4}[\s-]?\d{3,4}")
 DATE_RE = re.compile(r"\b(?:19|20)\d{2}\b|\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b", re.I)
 
 

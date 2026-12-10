@@ -18,6 +18,7 @@ SOFT_SKILLS = [
     "time management", "ownership", "initiative", "leadership",
     "critical thinking", "adaptability", "interpersonal", "presentation",
     "written communication", "verbal communication", "customer service",
+    "organised", "organized", "reliable", "multi-project", "multiple projects",
 ]
 
 FIELD_SKILLS = {
@@ -27,6 +28,7 @@ FIELD_SKILLS = {
         "data warehouse", "data modelling", "data modeling", "dax",
         "power query", "git", "airflow", "spark", "kafka", "statistics",
         "machine learning", "pandas", "numpy", "looker", "qlik", "sas",
+        "research",
         "spss", "vba", "alteryx", "power automate", "sharepoint", "jira",
         "agile", "scrum", "data governance", "data quality", "forecasting",
         "a/b testing", "regression", "dashboard", "visualisation",
@@ -34,6 +36,13 @@ FIELD_SKILLS = {
         "predictive modelling", "predictive modeling", "bigquery",
         "redshift", "postgresql", "mysql", "sql server", "ssis", "ssrs",
         "power pivot", "google analytics", "streamlit", "plotly",
+        "microsoft excel", "microsoft power bi", "powerbi", "google sheets",
+        "spreadsheet", "spreadsheets", "kpi", "kpis", "key performance indicators",
+        "dashboards", "data insights", "business intelligence", "reports",
+        "kpi reports", "management reporting", "operational reporting", "business reporting",
+        "stakeholder communication", "communication", "written communication",
+        "verbal communication", "problem solving", "data accuracy", "data integrity",
+        "data validation", "reconciliation", "data reconciliation",
     ],
     "software": [
         "python", "java", "javascript", "typescript", "react", "node",
@@ -56,6 +65,21 @@ FIELD_SKILLS = {
     "general": [],
 }
 
+SKILL_ALIASES = {
+    "problem solving": ["problem-solving", "solving problems", "problem solver"],
+    "organised": ["organized", "organisation skills", "organization skills"],
+    "communication": ["written communication", "verbal communication", "stakeholder communication"],
+    "written communication": ["written and verbal communication", "strong written and verbal communication", "written communication skills"],
+    "verbal communication": ["written and verbal communication", "verbal communication skills"],
+    "power bi": ["microsoft power bi", "powerbi"],
+    "excel": ["microsoft excel", "ms excel"],
+    "data validation": ["validation", "data reconciliation"],
+    "data accuracy": ["accuracy", "data integrity"],
+    "reporting": ["report", "reports", "reporting tools", "reporting processes"],
+    "dashboards": ["dashboard", "dashboard development", "dashboard reporting"],
+}
+
+
 SENIORITY_ORDER = [
     "intern", "graduate", "junior", "intermediate", "senior",
     "lead", "principal", "manager", "head", "director",
@@ -71,18 +95,28 @@ def normalize(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
-def term_in(term: str, text: str) -> bool:
-    """Whole-word-ish match that also handles phrases and symbols like C#/.NET."""
+def _term_in_single(term: str, text: str) -> bool:
     term = normalize(term)
     if not term:
         return False
     text = normalize(text)
-    # escape, allow flexible whitespace inside multiword terms
     body = re.escape(term).replace(r"\ ", r"\s+")
-    # avoid matching inside longer alphanumerics for plain words
     left = r"(?<![a-z0-9])" if term[0].isalnum() else ""
     right = r"(?![a-z0-9])" if term[-1].isalnum() else ""
     return re.search(left + body + right, text) is not None
+
+
+def term_in(term: str, text: str) -> bool:
+    """Whole-word/phrase match + verified-equivalent synonym aliases.
+
+    Aliases match wording only; callers still verify whether the concept is
+    actually evidenced in profile / master CV before adding a match.
+    """
+    key = normalize(term)
+    if not key:
+        return False
+    candidates = [key] + SKILL_ALIASES.get(key, [])
+    return any(_term_in_single(candidate, text) for candidate in candidates)
 
 
 def unique(seq):
@@ -144,7 +178,12 @@ def _amount(num: str, thousands: str | None, k: str | None) -> int:
 
 def extract_salary(text: str) -> tuple[int | None, int | None]:
     """Return (low, high) annual NZD values if a plausible salary is found."""
-    t = normalize(text)
+    t = normalize(text or "")
+    # Numeric fragments in URLs, IDs + rendered-page metadata are not pay.
+    t = re.sub(r"https?://\S+", " ", t)
+    t = re.sub(r"(?i)(?:title|company|location|employment|url):\s*\S*(?:\s|$)", " ", t)
+    t = re.sub(r"(?i)^(?:title|company|location|employment|url):.*$", "", t)
+    t = re.sub(r"\b[\w.+-]+@[\w-]+\.[\w.-]+\b", " ", t)
     if not re.search(r"\b(salary|remuneration|pay|package|per annum|p\.a\.|nzd|rate)\b", t):
         return None, None
     candidates = []
@@ -210,39 +249,133 @@ def field_for(profile: dict, jd_text: str) -> str:
         return "nursing"
     if any(term_in(k, t) for k in ["developer", "software engineer", "react", "api", "backend", "frontend"]):
         return "software"
-    if any(term_in(k, t) for k in ["data", "analyst", "analytics", "bi", "sql", "dashboard"]):
+    if any(term_in(k, t) for k in [
+        "data", "analyst", "analytics", "bi", "sql", "dashboard", "dashboards",
+        "excel", "google sheets", "microsoft excel", "spreadsheet", "spreadsheets",
+        "kpi", "kpis", "key performance indicators", "reporting", "reports",
+    ]):
         return "data"
     return "general"
 
 
+
+
+def clean_jd_text(jd_text: str) -> str:
+    """Remove rendered-page noise while preserving actual job-description text."""
+    t = jd_text or ""
+    # SEEK + other rendered pages append page chrome / report controls after ad.
+    tail_markers = [
+        "Unlock job insights",
+        "Unlock Job Insights",
+        "Report this job advert",
+        "Report this job ad",
+        "Report job advert",
+        "Career Advice",
+    ]
+    tail_positions = [pos for marker in tail_markers if (pos := t.find(marker)) >= 0]
+    if tail_positions:
+        t = t[: min(tail_positions)]
+    noise_prefixes = (
+        "report this job",
+        "your email address",
+        "reason for reporting job",
+        "additional comments",
+        "to help fast track investigation",
+        "be careful",
+    )
+    lines = [line for line in t.splitlines() if not line.strip().lower().startswith(noise_prefixes)]
+    return "\n".join(lines).strip()
+
 def jd_skill_terms(profile: dict, jd_text: str) -> list[str]:
     """Skills the ad appears to demand: profile skills + field vocabulary found in the ad."""
+    scan_text = clean_jd_text(jd_text)
     terms = []
     for skill in profile_skills(profile):
-        if term_in(skill, jd_text):
+        if term_in(skill, scan_text):
             terms.append(skill)
-    field = field_for(profile, jd_text)
-    for skill in FIELD_SKILLS.get(field, []):
-        if term_in(skill, jd_text):
+    field = field_for(profile, scan_text)
+    for skill in SOFT_SKILLS + FIELD_SKILLS.get(field, []):
+        if term_in(skill, scan_text):
             terms.append(skill)
     extra = profile.get("ats", {}).get("hard_skills", [])
     if isinstance(extra, dict):
         extra = list(extra.keys())
     for skill in extra:
-        if term_in(skill, jd_text):
+        if term_in(skill, scan_text):
             terms.append(skill)
     ignore = {normalize(x) for x in profile.get("ats", {}).get("ignore_keywords", [])}
     return [t for t in unique(terms) if normalize(t) not in ignore]
 
 
+OR_ALTERNATIVE_GROUPS = [
+    ["excel", "google sheets"],
+    ["power bi", "tableau"],
+    ["research", "reporting"],
+]
+
+
+def _norm_key(text: str) -> str:
+    return normalize(text)
+
+
+def apply_or_alternatives(
+    demanded: list[str],
+    source_text: str,
+    jd_text: str,
+    matched: list[str] | None = None,
+) -> tuple[list[str], list[str]]:
+    """Count a verified OR requirement once while preserving match evidence.
+
+    Only applies when an alternatives group has at least two members scanned
+    from JD and JD contains ``or``. ``matched`` output retains all verified
+    keywords separately in callers; this return value is for requirement
+    scoring + missing output.
+    """
+    result_demanded = list(demanded)
+    result_matched = list(matched if matched is not None else [s for s in result_demanded if term_in(s, source_text)])
+    original_matched = list(result_matched)
+    t = jd_text or ""
+
+    for group in OR_ALTERNATIVE_GROUPS:
+        group_keys = {_norm_key(alt) for alt in group}
+        present = [alt for alt in group if _norm_key(alt) in {_norm_key(s) for s in result_demanded}]
+        if len(present) < 2:
+            continue
+        or_clauses = [part for part in re.split(r"[.!?;\n]+", t) if re.search(r"\bor\b", part, re.I)]
+        has_or_alternatives = any(
+            sum(1 for alt in group if term_in(alt, clause)) >= 2
+            for clause in or_clauses
+        )
+        if not has_or_alternatives:
+            continue
+        matched_keys = {_norm_key(s) for s in original_matched}
+        verified_alts = [alt for alt in group if _norm_key(alt) in matched_keys]
+        retained_alt = verified_alts[0] if verified_alts else present[0]
+        retained_keyword = next((s for s in result_demanded if _norm_key(s) == _norm_key(retained_alt)), retained_alt)
+        result_demanded = [s for s in result_demanded if _norm_key(s) not in group_keys] + [retained_keyword]
+        result_matched = [s for s in result_matched if _norm_key(s) not in group_keys] + ([retained_keyword] if _norm_key(retained_alt) in matched_keys else [])
+    return result_demanded, result_matched
+
+
 def required_section(jd_text: str) -> str:
-    """Text before a 'nice to have' / 'desirable' marker counts as required."""
-    t = jd_text
-    m = re.search(
-        r"\b(nice to have|desirable|desired|bonus|advantageous|preferred)\b",
-        t, re.I,
+    """Text before a preferred / nice-to-have marker counts as required.
+
+    Parenthetical location preferences such as ``Wellington based (preferred)``
+    are not requirement-section markers.
+    """
+    t = jd_text or ""
+    pattern = re.compile(
+        r"\b(preferred|nice to have|nice-to-have|desirable|desired|bonus|advantageous|beneficial|would be a bonus|is a plus|plus|ideally|optional|not required|not essential)\b",
+        re.I,
     )
-    return t[: m.start()] if m else t
+    for match in pattern.finditer(t):
+        if match.group(0).lower() == "preferred":
+            before = t[: match.start()].rstrip()
+            after = t[match.end() :].lstrip()
+            if before.endswith("(") and after.startswith(")"):
+                continue
+        return t[: match.start()]
+    return t
 
 
 def split_sentences(text: str) -> list[str]:

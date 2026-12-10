@@ -31,6 +31,107 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+OUTPUT_DIR_NAME = "CV and Cover letter"
+
+
+def _output_dir(workspace: str | Path) -> Path:
+    """Choose generated-output folder.
+
+    Priority:
+    1. ``NZ_JOB_HUNT_OUTPUT_DIR`` explicit output folder;
+    2. ``E:\\CV and Cover letter`` / ``/mnt/e/CV and Cover letter`` when
+       E drive is mounted;
+    3. ``<workspace>/CV and Cover letter`` local repo fallback.
+
+    Nothing existing is removed. Generated outputs are added in place.
+    """
+    explicit_output = os.environ.get("NZ_JOB_HUNT_OUTPUT_DIR", "").strip()
+    if explicit_output:
+        out_dir = Path(explicit_output)
+    elif Path("/mnt/e").is_dir():
+        out_dir = Path("/mnt/e") / OUTPUT_DIR_NAME
+    else:
+        out_dir = Path(workspace) / OUTPUT_DIR_NAME
+    out_dir.mkdir(parents=True, exist_ok=True)
+    return out_dir
+
+
+def _safe_filename_component(value: str, limit: int, fallback: str) -> str:
+    safe = re.sub(r"[^A-Za-z0-9_-]+", "-", (value or ""))[:limit].strip("-")
+    return safe or fallback
+
+
+_LINK_RE = re.compile(
+    r"(https?://[^\s|]+|www\.[^\s|]+|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|linkedin\.com/[^\s|]+|github\.com/[^\s|]+)",
+    re.I,
+)
+
+
+def _hyperlink_target(display: str) -> str:
+    """Map display text to a correct external target (never swapped)."""
+    d = (display or "").strip().rstrip(".,;")
+    if re.fullmatch(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", d):
+        return "mailto:" + d
+    if d.lower().startswith(("http://", "https://")):
+        return d
+    return "https://" + d
+
+
+def _append_runs_with_hyperlinks(p_element, text: str, doc, base_rPr=None, bold: bool = False) -> None:
+    """Append runs to ``p_element``, wrapping URLs/emails in real hyperlinks.
+
+    Display text is preserved exactly. The hyperlink run carries
+    ``w:rStyle Hyperlink`` plus the template run properties, matching the
+    user's hand-made hyperlinks. Plain segments keep the template rPr.
+    """
+    from copy import deepcopy
+
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+    from docx.opc.constants import RELATIONSHIP_TYPE as RT
+
+    text = text or ""
+    segments: list[tuple[str, str | None]] = []
+    pos = 0
+    for match in _LINK_RE.finditer(text):
+        if match.start() > pos:
+            segments.append((text[pos:match.start()], None))
+        display = match.group(0)
+        segments.append((display, _hyperlink_target(display)))
+        pos = match.end()
+    if pos < len(text) or not segments:
+        segments.append((text[pos:], None))
+
+    for segment, target in segments:
+        if not segment:
+            continue
+        run = OxmlElement("w:r")
+        rPr = deepcopy(base_rPr) if base_rPr is not None else OxmlElement("w:rPr")
+        if target:
+            for old_style in rPr.findall(qn("w:rStyle")):
+                rPr.remove(old_style)
+            r_style = OxmlElement("w:rStyle")
+            r_style.set(qn("w:val"), "Hyperlink")
+            rPr.insert(0, r_style)
+        if bold and rPr.find(qn("w:b")) is None:
+            # rStyle must stay first in rPr child order.
+            rPr.insert(1 if target else 0, OxmlElement("w:b"))
+        run.append(rPr)
+        text_node = OxmlElement("w:t")
+        text_node.text = segment
+        text_node.set(qn("xml:space"), "preserve")
+        run.append(text_node)
+        if target:
+            hyperlink = OxmlElement("w:hyperlink")
+            r_id = doc.part.rels.get_or_add_ext_rel(RT.HYPERLINK, target)
+            hyperlink.set(qn("r:id"), r_id)
+            hyperlink.set(qn("w:history"), "1")
+            hyperlink.append(run)
+            p_element.append(hyperlink)
+        else:
+            p_element.append(run)
+
+
 # ---------- helpers ----------
 
 def _norm(x) -> str:
@@ -59,6 +160,15 @@ def _master_cv_dirs(workspace: str | Path | None = None) -> list[Path]:
         Path("NZ-Jobs-Dashboard/Master CVs"),
         repo_project / "Master CVs",
     ]
+    configured_master_cvs = os.environ.get("NZ_MASTER_CVS", "").strip()
+    if configured_master_cvs:
+        candidates.insert(0, Path(configured_master_cvs))
+    if Path("/mnt/e").is_dir():
+        candidates.extend([
+            Path("/mnt/e/NZ-Jobs-Dashboard/Master CVs"),
+            Path("/mnt/e/NZ-Jobs-Dashboard/nz-job-hunt/Master CVs"),
+            Path("/mnt/e/Master CVs"),
+        ])
     out = []
     for c in candidates:
         if c.is_dir():
@@ -75,8 +185,11 @@ def find_master_cvs(workspace: str | Path | None = None) -> list[Path]:
             for p in sorted(d.iterdir()):
                 if p.is_file() and not p.name.startswith("~$"):
                     if p.suffix.lower() in {".docx", ".md", ".txt", ".markdown", ".html", ".htm", ".pdf"}:
-                        if p.name.lower().startswith("readme"):
+                        lowered_name = p.name.lower()
+                        if lowered_name.startswith("readme"):
                             continue
+                        if any(marker in lowered_name for marker in ["cover-letter", "cover letter", "cover_letter"]):
+                            continue   # reference letters are not master CVs
                         if p.name not in seen:
                             seen.add(p.name); files.append(p)
         except Exception:
@@ -193,9 +306,9 @@ def _evidence_lines(text, skills, n=5):
 
 CV_SECTION_HEADERS = {
     "summary": re.compile(r"^(professional summary|summary|profile|professional profile|about me|personal statement)\s*$", re.I),
-    "skills": re.compile(r"^(skills|technical skills|key skills|competencies|core competencies|skills & tools|skills and tools)\s*$", re.I),
+    "skills": re.compile(r"^(skills|technical skills|key skills|competencies|core competencies|core skills(?: and tools)?|skills & tools|skills and tools)\s*$", re.I),
     "experience": re.compile(r"^(experience|work experience|employment history|professional experience|career history)\s*$", re.I),
-    "projects": re.compile(r"^(projects|personal projects|key projects|portfolio)\s*$", re.I),
+    "projects": re.compile(r"^(projects|personal projects|key projects|portfolio|selected portfolio projects.*)\s*$", re.I),
     "education": re.compile(r"^(education|academic background|qualifications)\s*$", re.I),
 }
 
@@ -213,37 +326,52 @@ def extract_cv_sections(text) -> dict:
             if pat.match(s.rstrip(":")):
                 matched_section = name; break
         if matched_section:
+            if matched_section == "projects":
+                match = re.match(r"^selected portfolio projects\s*-\s*(.+)$", s, re.I)
+                if match:
+                    sections["projects"].append("Portfolio: " + match.group(1).strip())
             current = matched_section; continue
         sections[current].append(line)
     return {k: "\n".join(v).strip() for k, v in sections.items()}
 
 
 def _reorder_bullets_by_keywords(text, keywords) -> str:
-    """Reorder list items to surface lines containing matched keywords first;
-    content unchanged; nothing reworded + no content removed."""
+    """Reorder contiguous bullet blocks only; preserve content + project boundaries."""
     if not text:
         return text
-    keywords_n = [k.lower() for k in keywords if k]
+    keywords_n = [k for k in keywords if k]
+
+    def is_bullet(line):
+        stripped = line.strip()
+        return stripped.startswith(("-", "*", "•", "–")) or bool(re.match(r"^\d+\.", stripped))
+
+    def hits(line):
+        return sum(1 for keyword in keywords_n if _term_in(keyword, line))
+
     lines = text.split("\n")
-    bullets = [l for l in lines if l.strip().startswith(("-", "*", "•", "–")) or re.match(r"^\d+\.", l.strip())]
-    non_bullets = [l for l in lines if not (l.strip().startswith(("-", "*", "•", "–")) or re.match(r"^\d+\.", l.strip()))]
-    if not bullets:
-        return text
-    def hits(l):
-        ll = l.lower(); return sum(1 for k in keywords_n if k in ll)
-    ordered_bullets = sorted(bullets, key=hits, reverse=True)
-    return "\n".join(non_bullets[:1] + ordered_bullets + non_bullets[1:]) if len(non_bullets) >= 1 else "\n".join(ordered_bullets)
+    out = []
+    i = 0
+    while i < len(lines):
+        if not is_bullet(lines[i]):
+            out.append(lines[i])
+            i += 1
+            continue
+        block = []
+        while i < len(lines) and is_bullet(lines[i]):
+            block.append(lines[i])
+            i += 1
+        # Python's sort is stable; no lines are added, removed, or reworded.
+        out.extend(sorted(block, key=hits, reverse=True))
+    return "\n".join(out)
 
 
 def _reorder_skills(text, match_skills) -> str:
-    if not text:
-        return text
-    match_n = [m.lower() for m in (match_skills or []) if m]
-    items = [s.strip(" -*•") for s in re.split(r"[\n,;|]", text) if s.strip()]
-    if not items:
-        return text
-    ordered = sorted(items, key=lambda x: any(m in x.lower() for m in match_n), reverse=True)
-    return ", ".join(ordered)
+    """Return original skills content unchanged.
+
+    Matched keywords are surfaced separately. In particular, never split on
+    commas inside parentheses or reorder pieces of an original skills line.
+    """
+    return text or ""
 
 
 def tailor_cv_markdown(
@@ -254,15 +382,15 @@ def tailor_cv_markdown(
     match_skills: list[str] | None = None,
     missing_skills: list[str] | None = None,
 ) -> dict:
-    """Generate tailored CV in Markdown. Reorder + reword-light ONLY existing
-    content; no fabricated experience. Includes honest gap + don't-claim
-    list. Returns markdown + sections + gaps + output hints."""
+    """Generate clean tailored CV in Markdown.
+
+    Reorder + reword-light existing content only; no fabricated experience.
+    Original content is retained; match/gap/honest checks are returned
+    separately, not injected into CV body."""
     cv_text = read_cv_text(Path(master_cv_path))
     match_skills = match_skills or []
     missing_skills = missing_skills or []
     sections = extract_cv_sections(cv_text)
-
-    title_company = role_title + (f" at {company}" if company else "")
 
     # Personal header preserved (first non-empty 'other' lines like name/contact)
     header_lines = []
@@ -273,36 +401,23 @@ def tailor_cv_markdown(
     name_line = header_lines[0] if header_lines else "CV"
 
     summary_original = sections.get("summary", "").strip()
-    summary_sentence = ""
-    if match_skills:
-        summary_sentence = (
-            f"Targeted re-positioning for {title_company}; emphasises existing evidence for "
-            + ", ".join(match_skills[:8])
-            + ". No new claims added."
-        )
     summary_md = summary_original or "(Original professional summary not detected in source CV; add your real summary.)"
-    if summary_sentence:
-        summary_md = summary_md + "\n\n" + summary_sentence
 
     skills_md = _reorder_skills(sections.get("skills", ""), match_skills)
-    if match_skills:
-        extra = ", ".join(match_skills[:12])
-        skills_md = (skills_md + "\n\n**Role-relevant matched keywords (already supported in original CV):** " + extra) if skills_md else extra
 
     experience_md = _reorder_bullets_by_keywords(sections.get("experience", ""), match_skills)
     projects_md = _reorder_bullets_by_keywords(sections.get("projects", ""), match_skills)
 
     gap_list = missing_skills or []
     cannot_claim = list(gap_list)
-    cannot_claim_md = "\n".join(f"- {s}" for s in cannot_claim) if cannot_claim else "- (no specific gaps detected vs JD keyword scan; verify against actual JD requirements)"
 
+    other_lines = [line.strip() for line in sections.get("other", "").split("\n") if line.strip()]
+    if other_lines and other_lines[0].lower() == name_line.lower():
+        other_lines = other_lines[1:]
+    contact_md = "\n".join(other_lines)
     md = f"""# {name_line}
 
-*Targeted variant for: {title_company}*
-
-*Source master CV: {Path(master_cv_path).name}*
-
-*Tailoring policy: reorder + reword-light existing content only; no fabricated experience, qualifications, metrics, or responsibilities.*
+{contact_md}
 
 ## Professional Summary
 
@@ -322,30 +437,7 @@ def tailor_cv_markdown(
 
 ## Education
 
-{sections.get("education", "") or "(No education section detected in source CV.)"}
-
----
-
-## Honest gap + do not claim list (from JD keyword scan)
-
-The following appear in the job description but are **not evidenced** in your original CV / profile. Do **not** add them; consider an honest bridging statement, learning plan, or leave them off. Only add if actually true with verified evidence.
-
-{cannot_claim_md}
-
-## What changed vs original
-
-- Reordered skills + experience/project bullets to surface matched keywords first.
-- Added a targeted re-positioning sentence in Professional Summary using only your existing evidence.
-- Kept all original content; removed nothing.
-- Inserted explicit honest gap list.
-
-## Apply checklist
-
-- [ ] Re-read every claim against original CV + professional history; remove anything not strictly true.
-- [ ] Add real measurable results only where you have verified numbers.
-- [ ] Check page length + formatting + ATS section headers + keyword coverage.
-- [ ] Tailor cover letter honestly.
-"""
+{sections.get("education", "") or "(No education section detected in source CV.)"}"""
 
     return {
         "markdown": md,
@@ -357,6 +449,407 @@ The following appear in the job description but are **not evidenced** in your or
         "role_title": role_title,
         "company": company,
     }
+
+
+
+NBA_ANALYTICS_PROJECT = [
+    "NBA Analytics | Python, Streamlit, Data Analytics, GitHub Actions",
+    "Built NBA + WNBA analytics dashboard + data pipeline tracking schedules, scores, standings, player profiles, awards + all-time + GOAT boards + per-season trends + rankings across collected seasons.",
+    "Used ESPN data + transparent formulas + leak-free LightGBM projections + PuLP lineup optimisation + offline-first dashboard fallbacks + daily GitHub Actions refreshes.",
+]
+
+ONLINE_RETAIL_CLV_PROJECT = [
+    "Online Retail Sales & Customer Lifetime Value Analysis | Excel, PivotTables, CLV",
+    "Cleaned + analysed ~500k invoice lines across 4,372 customers; measured revenue + order value + repeat customers + product + time + geography + CLV + customer segmentation + retention + marketing priorities.",
+    "Validated ~ 500k transactions; top 20% customers generate ~ 75% revenue; identified high-value + priority segments + practical commercial recommendations through interactive dashboard + insights.",
+]
+
+
+def recommended_project_changes(role_title: str = "", company: str = "", jd_text: str = "") -> dict:
+    """Verified role-specific project curation for supported roles; no invented claims."""
+    company_key = _norm(company).lower()
+    role_key = _norm(role_title).lower()
+    basketball_nz = any(marker in company_key for marker in ["basketball new zealand", "basketball nz", "basketball aotearoa"])
+    insights_role = any(marker in role_key for marker in ["data insights analyst", "data & insights analyst", "data analyst", "business intelligence analyst", "reporting analyst"])
+    if basketball_nz and insights_role:
+        return {
+            "extra_projects": [NBA_ANALYTICS_PROJECT, ONLINE_RETAIL_CLV_PROJECT],
+            "remove_projects": ["NZ Jobs Dashboard"],
+            "replacements": {"Auckland": "Wellington"} if "wellington" in (jd_text or "").lower() else {},
+        }
+    return {"extra_projects": [], "remove_projects": [], "replacements": {}}
+
+
+def render_docx_preserving_master_format(
+    master_cv_path: Path,
+    out_path: Path,
+    role_title: str = "",
+    company: str = "",
+    match_skills: list[str] | None = None,
+    missing_skills: list[str] | None = None,
+    insert_match_keywords: bool = False,
+    insert_repositioning: bool = False,
+    append_honest_checks: bool = False,
+    center_header: bool = True,
+    replacements: dict[str, str] | None = None,
+    extra_projects: list[list[str]] | None = None,
+    remove_projects: list[str] | None = None,
+) -> Path:
+    """Render a tailored DOCX without rebuilding master formatting.
+
+    Start with an exact copy of a master ``.docx`` package. Keep original
+    paragraphs + runs + order, styles, numbering, fonts, theme, page setup,
+    headers + footers. Insert cloned-formatting paragraphs only.
+
+    Original content + ordering are retained by default. Explicit verified
+    ``remove_projects`` can remove named original projects when rendering a
+    tailored copy; original master itself remains unchanged. Additional
+    re-positioning, match-keyword + honest-check content is opt-in.
+    ``extra_projects`` inserts verified projects before Education.
+    ``replacements`` supports exact run-level text replacement (for example,
+    changing contact location from Auckland to Wellington). Original master
+    itself remains unchanged; output removals require explicit verified
+    ``remove_projects``.
+    """
+    from copy import deepcopy
+
+    from docx import Document
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+
+    source = Path(master_cv_path)
+    out_path = Path(out_path)
+    if source.suffix.lower() != ".docx":
+        raise ValueError("Master-format-preserving renderer requires a .docx master CV")
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(source, out_path)
+    doc = Document(str(out_path))
+
+    match_skills = match_skills or []
+    missing_skills = list(dict.fromkeys(missing_skills or []))
+    title_company = (role_title or "targeted role") + (f" at {company}" if company else "")
+
+    def remove_named_project(project_name: str) -> bool:
+        """Remove a title + its two following lines only in rendered output."""
+        for para in list(doc.paragraphs):
+            if not para.text.strip().lower().startswith(project_name.lower()):
+                continue
+            title_xml = para._p; parent = title_xml.getparent(); sibling = title_xml.getnext(); parent.remove(title_xml); removed_lines = 0
+            while sibling is not None and removed_lines < 2:
+                following_sibling = sibling.getnext()
+                if sibling.tag == qn("w:p"):
+                    sibling_text = "".join(sibling.itertext()).strip()
+                    if sibling_text.upper() in {"EDUCATION", "ACADEMIC BACKGROUND", "QUALIFICATIONS"}:
+                        break
+                    parent.remove(sibling); removed_lines += 1
+                sibling = following_sibling
+            return True
+        return False
+
+    for project_name in (remove_projects or []):
+        remove_named_project(project_name)
+
+    def para_key(text: str) -> str:
+        return re.sub(r"\s+", " ", text or "").strip().lower().rstrip(":")
+
+    def find_para(names: list[str], startswith=False):
+        for index, para in enumerate(doc.paragraphs):
+            key = para_key(para.text)
+            if (key in names if not startswith else any(key.startswith(name) for name in names)):
+                return index, para
+        return None, None
+
+    def cloned_paragraph(template_para, text: str, run_template=None, bold=False, keep_numbering=False):
+        p = deepcopy(template_para._p)
+        pPr = p.pPr
+        if pPr is not None and not keep_numbering:
+            numPr = pPr.find(qn("w:numPr"))
+            if numPr is not None:
+                pPr.remove(numPr)
+        for child in list(p):
+            if child.tag == qn("w:pPr"):
+                continue
+            p.remove(child)
+
+        run_template = run_template or template_para
+        source_runs = list(run_template.runs)
+        # Runs inside hyperlinks are not in .runs; fall back to any w:r so a
+        # hyperlink template still contributes its run properties.
+        base_rPr = None
+        if source_runs:
+            base_rPr = source_runs[0]._r.rPr
+        if base_rPr is None:
+            any_run = run_template._p.find(qn("w:r"))
+            if any_run is not None:
+                base_rPr = any_run.find(qn("w:rPr"))
+        _append_runs_with_hyperlinks(p, text, doc, base_rPr=base_rPr, bold=bold)
+        return p
+
+    def insert_before(anchor, text: str, template_para, run_template=None, keep_numbering=False):
+        anchor._p.addprevious(cloned_paragraph(template_para, text, run_template, keep_numbering=keep_numbering))
+
+    def insert_after(anchor, text: str, template_para, run_template=None, keep_numbering=False):
+        anchor._p.addnext(cloned_paragraph(template_para, text, run_template, keep_numbering=keep_numbering))
+
+    def append_para(text: str, template_para, bold=False, keep_numbering=False):
+        p = cloned_paragraph(template_para, text, bold=bold, keep_numbering=keep_numbering)
+        body = doc._body._element
+        sectPr = body.find(qn("w:sectPr"))
+        if sectPr is not None:
+            sectPr.addprevious(p)
+        else:
+            body.append(p)
+
+    if replacements:
+        # Replace inside every w:t, including runs wrapped in w:hyperlink, so
+        # existing hyperlinks (display text + target) survive replacements.
+        for para in doc.paragraphs[:12]:
+            for original_text, replacement_text in replacements.items():
+                for text_node in para._p.iter(qn("w:t")):
+                    if text_node.text and original_text in text_node.text:
+                        text_node.text = text_node.text.replace(original_text, replacement_text)
+
+    non_empty = [p for p in doc.paragraphs if p.text.strip()]
+    if center_header:
+        from docx.enum.text import WD_ALIGN_PARAGRAPH
+        for para in non_empty[:3]:
+            para.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    # Body template must be a real body paragraph, never the centred name
+    # header (20pt). Prefer the first substantial Normal paragraph after the
+    # header block; fall back to any substantial paragraph.
+    header_ids = {id(p) for p in non_empty[:3]}
+    body_candidates = [p for p in non_empty if id(p) not in header_ids and len(p.text.strip()) > 25]
+    body_template = next((p for p in body_candidates if p.style.name == "Normal"), body_candidates[0] if body_candidates else None)
+    if body_template is None:
+        body_template = next((p for p in non_empty if id(p) not in header_ids), non_empty[0] if non_empty else None)
+    if body_template is None:
+        # Very unusual empty DOCX; append to cloned document without inventing source formatting.
+        doc.add_paragraph(text="")
+        body_template = doc.paragraphs[-1]
+
+    _summary_idx, summary_anchor = find_para(["professional summary", "summary", "profile", "professional profile", "about me", "personal statement"])
+    _core_idx, core_anchor = find_para(["core skills and tools", "skills", "technical skills", "key skills", "competencies", "core competencies", "skills & tools", "skills and tools"])
+    insertion_anchor = core_anchor or summary_anchor
+    insertion_anchor = insertion_anchor or (doc.paragraphs[0] if doc.paragraphs else doc.add_paragraph())
+
+    summary_template = body_template
+    if summary_anchor is not None and _summary_idx is not None:
+        for following in doc.paragraphs[_summary_idx + 1 :]:
+            if following.text.strip():
+                summary_template = following
+                break
+
+    if insert_repositioning and match_skills:
+        re_positioning = (
+            f"Targeted re-positioning for {title_company}; emphasises existing evidence for "
+            + ", ".join(match_skills[:8])
+            + ". No new claims added."
+        )
+        insert_before(insertion_anchor, re_positioning, summary_template)
+
+    if insert_match_keywords and match_skills and core_anchor is not None:
+        match_keyword_text = (
+            "Role-relevant matched keywords (already supported in original CV): "
+            + ", ".join(match_skills)
+        )
+        insert_after(core_anchor, match_keyword_text, body_template)
+    elif insert_match_keywords and match_skills:
+        insert_after(insertion_anchor, "Role-relevant matched keywords (already supported in original CV): " + ", ".join(match_skills), body_template)
+
+    if extra_projects:
+        _education_idx, education_anchor = find_para(["education", "academic background", "qualifications"])
+        _projects_idx, projects_anchor = find_para(["selected portfolio projects", "projects", "personal projects", "key projects", "portfolio"], startswith=True)
+        _project_title_idx, project_title_template = find_para(["british airways reviews dashboard", "nz jobs dashboard", "telco customer churn explorer"], startswith=True)
+        project_title_template = project_title_template or projects_anchor or body_template
+        # Project body lines clone the master's own bullet template (the first
+        # paragraph after an existing project title: List Paragraph, justified,
+        # 11pt, with numbering), not the generic body/name template.
+        project_body_template = body_template
+        if _project_title_idx is not None:
+            for following in doc.paragraphs[_project_title_idx + 1 :]:
+                if following.text.strip():
+                    project_body_template = following
+                    break
+        inserted_any_project = False
+        existing_project_titles = {
+            para.text.strip().split("|", 1)[0].strip().lower()
+            for para in doc.paragraphs
+        }
+        for project in extra_projects:
+            lines = [str(line).strip() for line in project if str(line).strip()]
+            if not lines:
+                continue
+            project_title_key = lines[0].split("|", 1)[0].strip().lower()
+            if project_title_key in existing_project_titles:
+                continue   # don't duplicate verified projects already in source
+            existing_project_titles.add(project_title_key)
+            inserted_any_project = True
+            for line_index, line in enumerate(lines):
+                if line_index == 0:
+                    template = project_title_template
+                    keep_numbering = False
+                else:
+                    template = project_body_template
+                    keep_numbering = True
+                if education_anchor is not None:
+                    insert_before(education_anchor, line, template, keep_numbering=keep_numbering)
+                else:
+                    append_para(line, template, keep_numbering=keep_numbering)
+        # Exactly one blank line after the inserted projects, before Education
+        # (matching the master's spacing: no blank between projects, one before
+        # the next section heading).
+        if inserted_any_project:
+            if education_anchor is not None:
+                insert_before(education_anchor, "\xa0", project_title_template)
+            else:
+                append_para("\xa0", project_title_template)
+
+    if append_honest_checks:
+        append_para("Honest gap + do not claim list", body_template, bold=True)
+        append_para("Verify full JD requirements. No unmet item may be added unless actually true with verified evidence.", body_template)
+        if missing_skills:
+            append_para("Missing keyword + honest-check items passed by caller:", body_template)
+            for item in missing_skills:
+                append_para(f"- {item}", body_template)
+        else:
+            append_para("No keyword gaps detected by repo scan; verify full JD requirements. Separate domain-specific checks, if any, are listed by caller.", body_template)
+        append_para("No invented experience, qualifications, metrics, responsibilities, results, or keywords were added. Original master content + ordering are preserved; inserted keywords are only repeats of evidenced keywords.", body_template)
+
+    doc.save(str(out_path))
+    return out_path
+
+
+def find_reference_cover_letters(workspace: str | Path | None = None) -> list[Path]:
+    """Find user-provided reference letters in Master CVs without scoring them as CVs."""
+    references: list[Path] = []
+    seen = set()
+    markers = ("cover-letter", "cover letter", "cover_letter", "letter-", "letter_", "letter ")
+    for directory in _master_cv_dirs(workspace):
+        try:
+            for path in sorted(directory.iterdir()):
+                if not path.is_file() or path.suffix.lower() != ".docx" or path.name.startswith("~$"):
+                    continue
+                lowered = path.name.lower()
+                if not any(marker in lowered for marker in markers):
+                    continue
+                if path.name not in seen:
+                    seen.add(path.name); references.append(path)
+        except Exception:
+            continue
+    return references
+
+
+def reference_cover_letter_template(workspace: str | Path | None = None, role_title: str = "", company: str = "") -> Path | None:
+    references = find_reference_cover_letters(workspace)
+    if not references:
+        return None
+    role_key = re.sub(r"[^a-z0-9]+", "-", (role_title or "").lower()).strip("-")
+    company_key = re.sub(r"[^a-z0-9]+", "-", (company or "").lower()).strip("-")
+    for marker in ["basketball-nz", "basketball-new-zealand", "basketball", company_key, role_key]:
+        if marker:
+            for path in references:
+                if marker in path.name.lower():
+                    return path
+    for path in references:
+        if "data-insights-analyst" in path.name.lower():
+            return path
+    return references[0]
+
+
+def render_reference_cover_letter_docx(
+    reference_docx_path: Path,
+    out_path: Path,
+    *,
+    name: str,
+    contact_line: str,
+    date_text: str,
+    recipient_company: str,
+    recipient_location: str = "",
+    re_subject: str = "",
+    salutation: str = "Dear Hiring Manager,",
+    body_paragraphs: list[str],
+    closing_sentence: str = "I would welcome a conversation about how my verified experience can contribute to your team. Thank you for considering my application.",
+    signoff: str = "Yours sincerely,",
+) -> Path:
+    """Render letter using user-provided reference DOCX formatting + structure.
+
+    Clones original paragraph/run formatting + page/styles + numbering + fonts.
+    Clears only output body content; source reference remains unchanged.
+    """
+    from copy import deepcopy
+
+    from docx import Document
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+
+    reference_docx_path = Path(reference_docx_path); out_path = Path(out_path); out_path.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(reference_docx_path, out_path)
+    doc = Document(str(out_path))
+    original_paragraphs = list(doc.paragraphs)
+    body = doc._body._element
+    sectPr_xml = body.find(qn("w:sectPr")); sectPr_copy = deepcopy(sectPr_xml) if sectPr_xml is not None else None
+    for child in list(body):
+        if child.tag == qn("w:sectPr"):
+            continue
+        body.remove(child)
+    if sectPr_copy is not None and body.find(qn("w:sectPr")) is None:
+        body.append(sectPr_copy)
+
+    def template(index: int, fallback_index: int = 0):
+        if index < len(original_paragraphs):
+            return original_paragraphs[index]
+        if fallback_index < len(original_paragraphs):
+            return original_paragraphs[fallback_index]
+        return original_paragraphs[0] if original_paragraphs else None
+
+    def cloned(template_para, text: str, template_index: int):
+        if template_para is None:
+            p = OxmlElement("w:p")
+        else:
+            p = deepcopy(template_para._p)
+            for child in list(p):
+                if child.tag == qn("w:pPr"):
+                    continue
+                p.remove(child)
+        source_runs = list(template_para.runs) if template_para is not None else []
+        base_rPr = source_runs[0]._r.rPr if source_runs else None
+        if base_rPr is None and template_para is not None:
+            any_run = template_para._p.find(qn("w:r"))
+            if any_run is not None:
+                base_rPr = any_run.find(qn("w:rPr"))
+        # Emails / LinkedIn / GitHub in the contact line become real hyperlinks
+        # with correct targets (email -> mailto:<display>, linkedin.com/... ->
+        # https://linkedin.com/..., github.com/... -> https://github.com/...).
+        _append_runs_with_hyperlinks(p, text, doc, base_rPr=base_rPr)
+        return p
+
+    def emit(index: int, text: str, template_index: int | None = None):
+        template_para = template(template_index if template_index is not None else index, index)
+        p = cloned(template_para, text, index)
+        sectPr = body.find(qn("w:sectPr"))
+        if sectPr is not None: sectPr.addprevious(p)
+        else: body.append(p)
+
+    outputs = [
+        (0, name, 0),
+        (1, contact_line, 1),
+        (2, date_text, 2),
+        (3, recipient_company, 3),
+        (4, recipient_location, 4),
+        (5, re_subject, 5),
+        (6, salutation, 6),
+    ]
+    # Reference formatting uses three body paragraphs; generate exactly three only when supplied content exists.
+    paragraphs = [p for p in body_paragraphs if p and p.strip()]
+    if len(paragraphs) != 3:
+        raise ValueError("render_reference_cover_letter_docx requires exactly three body paragraphs; nothing invented")
+    outputs.extend([(7, paragraphs[0], 7), (8, paragraphs[1], 8), (9, paragraphs[2], 9)])
+    outputs.extend([(10, closing_sentence, 10), (11, signoff, 11), (12, name, 12)])
+    for index, text, template_index in outputs:
+        emit(index, text, template_index)
+
+    doc.save(str(out_path)); return out_path
+
 
 
 def write_docx_from_markdown(md_text: str, out_path: Path) -> Path:
@@ -500,12 +993,15 @@ def generate_tailored_cv(
     master_cv_name: str | None = None,
     output_formats: list[str] | None = None,
     profile: dict | None = None,
+    extra_projects: list[list[str]] | None = None,
+    remove_projects: list[str] | None = None,
+    replacements: dict[str, str] | None = None,
 ) -> dict:
     """Full Section 3 tailored CV pipeline for one role.
 
     Steps: choose master CV; read original; score variants; tailor markdown;
     output markdown + DOCX + PDF; honest gaps; diff-style 'what changed';
-    no fabricated content. Saves outputs under nz-job-hunt/tailored_cvs/."""
+    no fabricated content. Saves outputs under E drive CV and Cover letter when E drive is mounted; otherwise workspace CV and Cover letter; NZ_JOB_HUNT_OUTPUT_DIR overrides."""
     workspace = Path(workspace)
     output_formats = output_formats or ["markdown", "docx", "pdf"]
     match_skills = match_skills or _demanded_skills(profile or {}, jd_text)
@@ -534,11 +1030,11 @@ def generate_tailored_cv(
     variants = score_variants(profile or {"skills": []}, jd_text, match_skills, workspace)
     tailored = tailor_cv_markdown(chosen, role_title, jd_text, company, match_skills, missing_skills or [])
 
-    safe_name = re.sub(r"[^A-Za-z0-9_-]+", "-", (role_title or "role"))[:50].strip("-") or "role"
-    safe_company = re.sub(r"[^A-Za-z0-9_-]+", "-", (company or ""))[:40].strip("-")
-    base = safe_name + ("-" + safe_company if safe_company else "")
-    out_dir = workspace / "tailored_cvs"
-    out_dir.mkdir(parents=True, exist_ok=True)
+    safe_name = _safe_filename_component(role_title, 50, "role")
+    safe_company = _safe_filename_component(company, 40, "")
+    safe_sender = _safe_filename_component((profile or {}).get("name") or "Rahul Bhaskaran", 50, "Candidate")
+    base = safe_sender + "-" + safe_name + ("-" + safe_company if safe_company else "")
+    out_dir = _output_dir(workspace)
 
     outputs: dict[str, str] = {}
 
@@ -550,10 +1046,29 @@ def generate_tailored_cv(
     if "docx" in output_formats:
         docx_path = out_dir / f"{base}.docx"
         try:
-            write_docx_from_markdown(tailored["markdown"], docx_path)
+            if chosen.suffix.lower() == ".docx":
+                project_changes = recommended_project_changes(role_title, company, jd_text)
+                selected_extra_projects = project_changes["extra_projects"] if extra_projects is None else extra_projects
+                selected_remove_projects = project_changes["remove_projects"] if remove_projects is None else remove_projects
+                selected_replacements = dict(project_changes["replacements"] if replacements is None else replacements)
+                if replacements is not None:
+                    selected_replacements.update(replacements)
+                render_docx_preserving_master_format(
+                    chosen,
+                    docx_path,
+                    role_title=role_title,
+                    company=company,
+                    match_skills=match_skills,
+                    missing_skills=missing_skills or [],
+                    extra_projects=selected_extra_projects,
+                    remove_projects=selected_remove_projects,
+                    replacements=selected_replacements,
+                )
+            else:
+                write_docx_from_markdown(tailored["markdown"], docx_path)
             outputs["docx"] = str(docx_path)
-        except Exception:
-            pass
+        except Exception as exc:
+            outputs["docx_error"] = f"DOCX rendering failed honestly; no fake output claimed: {exc}"
 
     if "pdf" in output_formats:
         pdf_path = out_dir / f"{base}.pdf"
@@ -594,6 +1109,112 @@ def generate_tailored_cv(
 
 # ---------- Cover letter ----------
 
+def _clean_original_line(line: str) -> str:
+    cleaned = re.sub(r"\s+", " ", line or "").strip()
+    cleaned = re.sub(r"^[-*•–]\s*", "", cleaned).strip()
+    cleaned = re.sub(r"^\d+\.\s*", "", cleaned).strip()
+    return cleaned
+
+
+def _original_cv_lines(original_cv: str) -> list[str]:
+    return [_clean_original_line(line) for line in (original_cv or "").split("\n") if _clean_original_line(line)]
+
+
+def _pick_original_line(original_cv: str, keywords: list[str]) -> str:
+    lines = _original_cv_lines(original_cv)
+    for keyword in keywords:
+        matching = [line for line in lines if _term_in(keyword, line)]
+        if matching:
+            # Prefer substantive evidence over one-line headings where possible.
+            matching.sort(key=lambda line: (len(line) < 25, len(line)))
+            return matching[0]
+    return ""
+
+
+def _verified_metric_lines(original_cv: str, max_items: int = 3) -> list[str]:
+    lines = _original_cv_lines(original_cv)
+    metric_markers = ("%", "+", "more than", "over ", "up to", "100,000", "6,000", "1,300", "5,000", "50+", "100+", "90%", "75%", "3.5 years", "5 years")
+    relevance = ("data", "report", "project", "implementation", "delivery", "customer", "client", "student", "record", "review", "analysis", "migration", "automation", "stakeholder", "recommendation", "dashboard", "KPI", "requirement")
+    exclude = ("scholarship", "accommodation", "funding", "tuition", "contribution")
+    chosen = []
+    for line in lines:
+        lower = line.lower()
+        if any(word in lower for word in exclude):
+            continue
+        if not any(marker in line or marker in lower for marker in metric_markers):
+            continue
+        if not any(word in lower for word in relevance) and "%" not in line and "+" not in line:
+            continue
+        if line not in chosen:
+            chosen.append(line)
+        if len(chosen) >= max_items:
+            break
+    return chosen
+
+
+def _detailed_fit_evidence(original_cv: str, match_skills: list[str], max_items: int = 6) -> list[str]:
+    """Return verified original-CV evidence mapped to common job-fit areas."""
+    items: list[str] = []
+    used: set[str] = set()
+
+    def add(label: str, keywords: list[str], verified_line: str = "") -> None:
+        if len(items) >= max_items:
+            return
+        line = verified_line or _pick_original_line(original_cv, keywords)
+        if not line:
+            return
+        key = _norm(line).lower()
+        if key in used:
+            return
+        used.add(key)
+        items.append(f"**{label}:** {line}")
+
+    specs = [
+        ("Dashboards + reporting + KPIs", ["dashboard", "KPI", "report", "scorecard", "performance reporting"]),
+        ("Data accuracy + quality + governance", ["data quality", "validation", "reconciliation", "accuracy", "integrity", "governance"]),
+        ("SQL + analytics tools + Excel", ["SQL", "Excel", "Power BI", "Tableau", "Python", "R", "SAS", "Microsoft Excel"]),
+        ("Stakeholder insights + recommendations", ["stakeholder", "communication", "recommendations", "presentation", "decision-making", "business requirements"]),
+        ("Project + process + automation delivery", ["project", "implementation", "automation", "process", "migration", "delivery", "improvement"]),
+        ("Trends + insights + problem-solving", ["trends", "insights", "problem-solving", "analysis", "forecasting", "patterns"]),
+        ("Research + reporting + communication", ["research", "reporting", "communication", "written", "verbal", "presentation"]),
+    ]
+
+    # Surface verified keyword matching without treating keyword presence as experience depth.
+    for skill in match_skills:
+        add(f"Verified match - {skill}", [skill])
+        if len(items) >= max_items:
+            break
+
+    for label, keywords in specs:
+        if len(items) >= max_items:
+            break
+        add(label, keywords + match_skills[:3])
+
+    for metric_line in _verified_metric_lines(original_cv, max_items=2):
+        if len(items) >= max_items:
+            break
+        add("Verified measurable result", [""], metric_line)
+
+    return items[:max_items]
+
+
+def _choose_master_cv_for_letter(workspace, role_title: str, match_skills: list[str]):
+    try:
+        masters = find_master_cvs(workspace) if workspace else find_master_cvs()
+    except Exception:
+        masters = []
+    if not masters:
+        return None
+    recommended = recommended_cv(role_title, match_skills)
+    for path in masters:
+        if recommended.lower() in path.name.lower():
+            return path
+    for path in masters:
+        if path.suffix.lower() == ".docx":
+            return path
+    return masters[0]
+
+
 def generate_cover_letter(
     role_title: str,
     company: str,
@@ -605,32 +1226,57 @@ def generate_cover_letter(
     tone: str = "professional",
     length: str = "standard",   # short | standard | long
     sender_name: str = "Rahul Bhaskaran",
-    sender_location: str = "Auckland, New Zealand",
+    sender_location: str = "",
     workspace: str | Path | None = None,
     save_version: bool = True,
 ) -> dict:
-    """Role-specific cover letter draft from matched evidence; honest
-    can't-claim list; no invented experience; tone + length; saved version."""
+    """Generate a detailed, verified-evidence cover letter.
+
+    No invented experience, qualifications, metrics, responsibilities, results,
+    industry background, or claims. A “why I am a good fit” section maps JD
+    needs to original CV/profile evidence; unmet items stay explicitly
+    unproven. Professional + DOCX outputs are saved in ``CV and Cover letter``
+    when ``workspace`` is supplied.
+    """
     match_skills = match_skills or []
     missing_skills = missing_skills or []
     evidence_lines = evidence_lines or []
     company_disp = company or "the organisation"
     recruiter_salutation = f"Dear {recruiter_name}" if recruiter_name else f"Dear {company_disp} hiring team"
 
-    evidence_block = ""
-    evidence_snippets = []
-    for e in evidence_lines[:6]:
-        if e.get("matched") and e.get("snippet"):
-            evidence_snippets.append(f"- {e.get('skill','')}: {e.get('snippet','')[:140]}")
-    if match_skills and not evidence_snippets:
-        evidence_snippets = [f"- {s}" for s in match_skills[:8]]
+    profile: dict = {}
+    if workspace:
+        profile_path = Path(workspace) / "profile.json"
+        try:
+            profile = json.loads(profile_path.read_text(encoding="utf-8")) if profile_path.exists() else {}
+        except Exception:
+            profile = {}
+
+    if not sender_location:
+        if "wellington" in (jd_text or "").lower():
+            sender_location = "Wellington, New Zealand"
+        else:
+            sender_location = profile.get("location") or "Auckland, New Zealand"
+
+    chosen_master = _choose_master_cv_for_letter(workspace, role_title, match_skills)
+    original_cv = read_cv_text(chosen_master) if chosen_master else ""
+    source_text = original_cv + "\n" + json.dumps(profile or {}, ensure_ascii=False)
+
+    verified_match_skills = []
+    for skill in match_skills:
+        if _term_in(str(skill), source_text) or any(
+            _norm(str(e.get("snippet", ""))) and _term_in(str(skill), str(e.get("snippet", "")))
+            for e in evidence_lines
+        ):
+            verified_match_skills.append(str(skill))
+    match_skills = verified_match_skills if source_text.strip() else [str(s) for s in match_skills]
 
     if length == "short":
-        max_paras = 2
+        max_fit_items = 3
     elif length == "long":
-        max_paras = 5
+        max_fit_items = 9
     else:
-        max_paras = 3
+        max_fit_items = 6
 
     tone_open = {
         "professional": "I am writing to express my interest in",
@@ -641,9 +1287,8 @@ def generate_cover_letter(
 
     match_phrase = ""
     if match_skills:
-        match_phrase = "My background includes relevant experience in " + ", ".join(match_skills[:10]) + "."
+        match_phrase = "My verified background includes relevant experience in " + ", ".join(match_skills[:10]) + "."
 
-    # Honest bridging for missing skills
     bridge = ""
     if missing_skills:
         bridge = (
@@ -652,30 +1297,57 @@ def generate_cover_letter(
             + ", ".join(missing_skills[:8]) + "."
         )
 
-    evidence_md = "\n\n**Evidence from my CV (not fabricated):**\n" + "\n".join(evidence_snippets) if evidence_snippets else ""
+    fit_evidence = _detailed_fit_evidence(original_cv, match_skills, max_items=max_fit_items)
 
-    body_paras = []
-    body_paras.append(
+    evidence_snippets = []
+    for skill in match_skills[:max_fit_items]:
+        original_line = _pick_original_line(original_cv, [skill])
+        if original_line:
+            evidence_snippets.append(f"- **{skill}:** {original_line}")
+    if not evidence_snippets:
+        for evidence in evidence_lines[:max_fit_items]:
+            if not evidence.get("matched"):
+                continue
+            skill = _norm(evidence.get("skill", "")) or "Verified match"
+            if _term_in(skill, source_text):
+                evidence_snippets.append(f"- **{skill}:** original CV/profile match; verify accuracy + recency.")
+    if not evidence_snippets:
+        evidence_snippets = ["- (no matching evidence lines found; check CV; nothing invented)"]
+
+    intro = (
         f"{tone_open} the {role_title} role at {company_disp}. "
-        + (match_phrase or "My background includes relevant analytics, reporting, business analysis, and application support experience.")
+        + (match_phrase or "My CV contains relevant verified experience; nothing unsupported is claimed here.")
     )
-    if evidence_snippets:
-        body_paras.append("Relevant evidence includes: " + "; ".join(evidence_snippets[:4]).replace("- ", ""))
-    if max_paras >= 3:
+    body_paras = [intro]
+    body_paras.append(
+        "**Why I am a good fit**\n\n"
+        + ("\n".join(f"- {item}" for item in fit_evidence) if fit_evidence else "- No verified matching evidence was found; check original CV/profile before sending; nothing invented.")
+    )
+
+    # Conditional role-fit statement uses only verified themes already supported above.
+    verified_themes = []
+    for check_term, label in [
+        ("dashboard", "dashboards + reporting"),
+        ("KPI", "KPIs + performance measures"),
+        ("data quality", "data accuracy + quality"),
+        ("validation", "validation + reconciliation"),
+        ("stakeholder", "stakeholder communication"),
+        ("recommendations", "evidence-based recommendations"),
+        ("automation", "automation + process improvement"),
+        ("project", "project delivery"),
+    ]:
+        if _term_in(check_term, original_cv + "\n" + source_text):
+            verified_themes.append(label)
+    if verified_themes:
         body_paras.append(
-            "I enjoy turning complex requirements into clear reporting, maintaining data quality, "
-            "and working with stakeholders to deliver practical improvements. "
-            + ("I would welcome a conversation about how my experience fits your team's needs." if length != "short" else "")
+            "For this role, my strongest transferable contribution is "
+            + ", ".join(verified_themes[:6])
+            + ". These are verified themes in my CV, not assumed experience inside this organisation."
         )
-    if max_paras >= 4 and bridge:
+
+    if bridge:
         body_paras.append(bridge)
-    elif bridge and length == "standard":
-        body_paras.append(bridge)
-    if max_paras >= 5:
-        body_paras.append(
-            "I have attached my CV for your consideration and would welcome the opportunity to discuss "
-            "my fit for the role. Thank you for considering my application."
-        )
+    body_paras.append("I would welcome a conversation about how my verified experience fits your team's needs. Thank you for considering my application.")
 
     letter_md = f"""{sender_name}
 {sender_location}
@@ -691,16 +1363,79 @@ Kind regards,
 
 ---
 
-*Honest check - please verify before sending. Nothing below is claimed as done; it lists what cannot be claimed.*
+*Honest check - please verify before sending. Nothing below is claimed as done; it lists what cannot be claimed. No invented experience, qualifications, metrics, responsibilities, results, or industry background.*
 
 **Cannot claim (not evidenced in CV/profile; matching job keywords not your experience):**
-{chr(10).join('- ' + s for s in missing_skills) if missing_skills else '- (no keyword gaps detected; verify full JD requirements)'}
+{chr(10).join('- ' + s for s in missing_skills) if missing_skills else '- (no keyword gaps detected; verify full JD requirements; verify domain-specific claims separately)'}
 
-**Evidence references used** (from your CV/profile; verify accuracy + recency):
+**Evidence references used** (from original CV/profile; verify accuracy + recency + wording):
 {chr(10).join(evidence_snippets) if evidence_snippets else '- (no matching evidence lines found; check CV)'}
+
+**Requirements matching + honest gaps:**
+{chr(10).join('- Verified match: ' + s for s in match_skills[:20]) if match_skills else '- No verified keyword matches supplied.'}
+{chr(10).join('- Not evidenced / do not claim: ' + s for s in missing_skills[:20]) if missing_skills else '- No repo keyword gaps supplied; verify full JD requirements + domain-specific claims.'}
 """
 
+    outputs: dict[str, str] = {}
     version_id = None
+    if workspace:
+        output_dir = _output_dir(workspace)
+        safe_name = _safe_filename_component(role_title, 50, "role")
+        safe_company = _safe_filename_component(company, 40, "")
+        safe_sender = _safe_filename_component(sender_name or profile.get("name") or "Rahul Bhaskaran", 50, "Candidate")
+        letter_base = safe_sender + "-" + safe_name + ("-" + safe_company if safe_company else "") + "-cover-letter"
+        md_path = output_dir / f"{letter_base}.md"
+        docx_path = output_dir / f"{letter_base}.docx"
+        md_path.write_text(letter_md, encoding="utf-8")
+        outputs["markdown"] = str(md_path)
+        try:
+            reference_template = reference_cover_letter_template(workspace, role_title=role_title, company=company)
+            if reference_template is not None:
+                contact_parts = [sender_location]
+                contact_parts.extend(str(profile[key]) for key in ["phone", "email", "linkedin", "portfolio"] if profile.get(key))
+                contact_line = " | ".join(part for part in contact_parts if part)
+
+                def plain(text: str) -> str:
+                    return re.sub(r"[*_`]", "", text or "").strip()
+
+                fit_brief = " ".join(plain(item) for item in fit_evidence[:3])
+                if not fit_brief and verified_themes:
+                    fit_brief = "My verified transferable contribution includes " + ", ".join(verified_themes[:5]) + "."
+                if not fit_brief:
+                    fit_brief = "No verified matching evidence was found; check original CV/profile before sending; nothing invented."
+
+                evidence_paragraph = "Why I am a good fit: " + fit_brief
+                if verified_themes:
+                    evidence_paragraph += " Verified transferable themes include " + ", ".join(verified_themes[:6]) + "."
+                honest_paragraph = bridge or "My claims are limited to verified CV/profile evidence; unmet JD requirements are not presented as experience."
+                reference_paragraphs = [intro, evidence_paragraph, honest_paragraph]
+
+                recipient_location = ""
+                if re.search(r"\bwellington\b", jd_text or "", re.I):
+                    recipient_location = "Wellington Central, Wellington" if re.search(r"wellington central", jd_text or "", re.I) else "Wellington"
+                elif re.search(r"\bauckland\b", jd_text or "", re.I):
+                    recipient_location = "Auckland"
+
+                render_reference_cover_letter_docx(
+                    reference_template,
+                    docx_path,
+                    name=sender_name or profile.get("name") or "Rahul Bhaskaran",
+                    contact_line=contact_line,
+                    date_text=date.today().strftime("%-d %B %Y"),
+                    recipient_company=company_disp,
+                    recipient_location=recipient_location,
+                    re_subject="Re: " + (role_title or "Application"),
+                    salutation=recruiter_salutation + ",",
+                    body_paragraphs=reference_paragraphs,
+                    signoff="Yours sincerely,",
+                )
+            else:
+                write_docx_from_markdown(letter_md, docx_path)
+            outputs["docx"] = str(docx_path)
+        except Exception as exc:
+            outputs["docx_error"] = f"DOCX rendering failed honestly; Markdown produced; no fake output claimed: {exc}"
+        outputs["output_dir"] = str(output_dir)
+
     if save_version and workspace:
         version_id = save_letter_version(
             workspace,
@@ -713,7 +1448,15 @@ Kind regards,
             missing_skills=missing_skills,
         )
 
-    return {"letter_md": letter_md, "version_id": version_id, "honest_cannot_claim": missing_skills, "tone": tone, "length": length}
+    return {
+        "letter_md": letter_md,
+        "version_id": version_id,
+        "honest_cannot_claim": missing_skills,
+        "tone": tone,
+        "length": length,
+        "outputs": outputs,
+    }
+
 
 
 def save_letter_version(workspace, role_title, company, letter_md, tone, length, match_skills, missing_skills) -> str:

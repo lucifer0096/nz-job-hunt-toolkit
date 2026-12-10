@@ -23,14 +23,14 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from common import SENIORITY_ORDER, extract_salary, extract_years, normalize, term_in  # type: ignore
+from common import SENIORITY_ORDER, apply_or_alternatives, extract_salary, extract_years, normalize, term_in  # type: ignore
 
 RUBRIC_VERSION = "1.0"
 
 DEFAULT_WEIGHTS = {"skills": 40, "title": 15, "seniority": 15, "location": 15, "salary": 10, "rights": 5}
 
 PREFERRED_MARKERS = re.compile(
-    r"\b(preferred|nice to have|desirable|desired|bonus|advantageous|beneficial|would be a bonus|is a plus|plus)\b",
+    r"\b(preferred|nice to have|nice-to-have|desirable|desired|bonus|advantageous|beneficial|would be a bonus|is a plus|plus|ideally|optional|not required|not essential)\b",
     re.I,
 )
 NICE_MARKERS = re.compile(r"\b(nice to have|bonus|extra|optional|would be a bonus|is a plus)\b", re.I)
@@ -74,13 +74,30 @@ CLEARANCE_MARKERS = [
 ]
 
 
+def find_preferred_marker(text: str):
+    """Find requirement-preference marker, not location preference.
+
+    Basketball NZ uses ``Wellington based (preferred)`` in its location line;
+    that must not split required skills before ``Ideally, you will have``.
+    """
+    t = text or ""
+    for match in PREFERRED_MARKERS.finditer(t):
+        if match.group(0).lower() == "preferred":
+            before = t[: match.start()].rstrip()
+            after = t[match.end() :].lstrip()
+            if before.endswith("(") and after.startswith(")"):
+                continue
+        return match
+    return None
+
+
 def split_jd_sections(text) -> dict:
     """Split rendered JD into required / preferred / nice-to-have sections."""
     t = (text or "").strip()
     if not t:
         return {"required": "", "preferred": "", "nice_to_have": ""}
 
-    pref_m = PREFERRED_MARKERS.search(t)
+    pref_m = find_preferred_marker(t)
     nice_m = NICE_MARKERS.search(t)
 
     if pref_m:
@@ -123,8 +140,9 @@ def per_section_skills(profile: dict, jd_text: str) -> dict:
 
     out = {}
     for section_name, section_text in sections.items():
-        demanded = jd_skill_terms(profile, section_text) if section_text else []
-        matched = [s for s in demanded if _term_in(s, all_profile_text)]
+        raw_demanded = jd_skill_terms(profile, section_text) if section_text else []
+        raw_matched = [s for s in raw_demanded if _term_in(s, all_profile_text)]
+        demanded, matched = apply_or_alternatives(raw_demanded, all_profile_text, section_text or "", raw_matched)
         missing = [s for s in demanded if s not in matched]
         out[section_name] = {"demanded": demanded, "matched": matched, "missing": missing}
 
