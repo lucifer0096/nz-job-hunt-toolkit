@@ -30,7 +30,7 @@ Fetches data-analytics, business-analytics, insights, reporting, BI, application
    - Filters: search + full-text JD + match + ATS + recommended + company size + location + source + work mode + type + seniority + salary + closing + posted + remote + matching; sort + pagination; CSV + `.ics` + Markdown + DOCX + PDF + calendar + email; honest missing
 5. **Reporting** - weekly + monthly digest; new matching; closing; pipeline; source + board; company + repeat + hiring velocity + size + NZ + work + salary + location; location + work + salary + seniority dashboards; title + skill + salary + location trends; keyword emergence; per-day + per-week + per-run history + diffs; downloads; honest insufficient
 6. **Automation** - digest preview + channels + dry-run + send (Slack / Teams / Discord / Telegram / email); digest; GitHub Actions + scheduled + dispatch + outputs + rendered + secrets names; n8n / Make / Zapier + payload + templates + webhook + local-first + CRM + calendar + Slack; calendar per-role + combined + follow-up + interview + response + closing + posted + inbound + `.ics`; mobile + PWA + responsive + print + lightweight; voice note honest; no secrets printed + no synthetic + no pressure
-7. **Quality + Privacy** - **77 tests**; schema validation; rendering + filters; scoring + tracker rebuild; e2e screenshot; retry + backoff + rate + stale + source health + canary + rendered/API + screenshot; PII + secrets scan + masked; committed artifacts; verify `.gitignore`; no personal CVs committed verification; local-first; data retention + export + delete confirmation; `.env.example`; secrets in env + GitHub; **RUNBOOK.md**; pre-commit; branch protection; LFS guide; no remediation without explicit confirmation
+7. **Quality + Privacy** - **79 tests**; schema validation; rendering + filters; scoring + tracker rebuild; e2e screenshot; retry + backoff + rate + stale + source health + canary + rendered/API + screenshot; PII + secrets scan + masked; committed artifacts; verify `.gitignore`; no personal CVs committed verification; local-first; data retention + export + delete confirmation; `.env.example`; secrets in env + GitHub; **RUNBOOK.md**; pre-commit; branch protection; LFS guide; no remediation without explicit confirmation
 
 ## Tracker
 
@@ -42,7 +42,9 @@ Fetches data-analytics, business-analytics, insights, reporting, BI, application
 
 **Applications (master) columns:**
 
-Date · Company · Job Title · Source · Job URL · Location · Work Mode · Match Score · Resume Used · Cover Letter · Status · Notes · ATS Score · **Date Posted** · **Date Closing** · **Freshness Score**
+Date · Company · Job Title · Source · Job URL · Location · Work Mode · Match Score · Resume Used · Cover Letter · Status · Notes · ATS Score · **Date Posted** · **Date Closing** · **Freshness Score** · **Priority Score**
+
+**Priority Score** (0–100): 85% Match Score + 15% Freshness Score, so fresher roles rank higher among similar fits (unknown freshness = Priority equals Match). The Filtered sheet sorts by Priority, then Match, then Freshness. Scores can be refreshed honestly at any time with `refresh_tracker_scores.py` (recomputes Match + ATS for every unscored-stale row with the current scorer; already-Applied rows keep their submitted scores).
 
 **Freshness Score** (0–100, last column): how recently the role was posted — 100 if posted today, halving every 7 days (1 day ≈ 90.6, 2 days ≈ 82, 7 days = 50, 14 days = 25). Computed on every tracker rebuild from Date Posted when known, otherwise from the SEEK “Posted … ago” stamp in the captured JD relative to the date the role was added to the tracker. Blank when no posted date can be derived (never invented).
 
@@ -156,7 +158,7 @@ python3 NZ-Jobs-Dashboard/.opencode/skills/nz-job-hunt/scripts/selftest.py
 python3 NZ-Jobs-Dashboard/scripts/render_check.py
 ```
 
-**77 tests run + OK.** Unit + integration + rendering + filters + scoring + tracker rebuild + discovery + CV + apply + reporting + automation + quality; test fixtures separate from personal data. Schema + PII + secret + runbook checks. Screenshot e2e.
+**79 tests run + OK.** Unit + integration + rendering + filters + scoring + tracker rebuild + discovery + CV + apply + reporting + automation + quality; test fixtures separate from personal data. Schema + PII + secret + runbook checks. Screenshot e2e.
 
 ## Deploy online (Streamlit Community Cloud)
 

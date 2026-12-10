@@ -45,6 +45,30 @@ class TestTracker(unittest.TestCase):
             needs = [r for r in wb["Needs User Input"].iter_rows(min_row=2, values_only=True) if any(r)]
             self.assertEqual([r for r in needs if r[4] == "https://nz.seek.com/job/96365755"], [])
 
+    def test_priority_score_blends_match_and_freshness(self):
+        self.assertEqual(tr.priority_score(90, 100), 91.5)
+        self.assertEqual(tr.priority_score(80, 100), 83.0)
+        self.assertEqual(tr.priority_score(100, 0), 85.0)
+        self.assertEqual(tr.priority_score(90, ""), 90.0)
+        self.assertEqual(tr.priority_score("", 100), "")
+        self.assertEqual(tr.priority_score(None, 100), "")
+
+    def test_priority_column_and_filtered_order_prefers_fresher(self):
+        from datetime import date as _d, timedelta as _td
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp); tr.init_workbook(ws, force=True)
+            tr.add_row(ws, "Shortlist", {"company": "StaleCo", "role": "Data Analyst", "fit": 95, "ats": 90, "url": "x/stale", "status": "Shortlisted", "date_posted": (_d.today() - _td(days=14)).isoformat()})
+            tr.add_row(ws, "Shortlist", {"company": "FreshCo", "role": "Data Analyst", "fit": 90, "ats": 90, "url": "x/fresh", "status": "Shortlisted", "date_posted": _d.today().isoformat()})
+            wb = __import__("openpyxl").load_workbook(ws / "applications.xlsx")
+            headers = [c.value for c in wb["Applications"][1]]
+            self.assertIn("Priority Score", headers)
+            pcol = headers.index("Priority Score") + 1
+            vals = {r[1]: r[pcol - 1] for r in wb["Applications"].iter_rows(min_row=2, values_only=True) if any(r)}
+            self.assertEqual(vals.get("FreshCo"), 91.5)
+            self.assertEqual(vals.get("StaleCo"), 84.5)
+            filtered = [r for r in wb["Filtered"].iter_rows(min_row=2, values_only=True) if any(r)]
+            self.assertEqual([r[1] for r in filtered], ["FreshCo", "StaleCo"])
+
     def test_freshness_score_formula(self):
         from datetime import date as _d
         today = _d(2026, 12, 10)
