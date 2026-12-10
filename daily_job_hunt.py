@@ -155,8 +155,14 @@ def main(argv=None) -> int:
         print("No job ads on disk; skipping scoring.")
         return 0
 
-    run([sys.executable, str(SCRIPTS / "score.py"), "--profile", str(PROFILE), "--jd", JDS, "--out", SCORES, "--min", "0"])
-    run([sys.executable, str(SCRIPTS / "tracker.py"), "--workspace", str(WORKSPACE), "import-scores", SCORES, "--min", str(args.min_fit)])
+    # Fail honestly: a broken score/tracker step must NOT report success
+    # (silent continuation once hid a missing-openpyxl failure in CI).
+    if run([sys.executable, str(SCRIPTS / "score.py"), "--profile", str(PROFILE), "--jd", JDS, "--out", SCORES, "--min", "0"]) != 0:
+        print("ERROR: scoring step failed; scores.json may be stale. Failing run.", file=sys.stderr)
+        return 1
+    if run([sys.executable, str(SCRIPTS / "tracker.py"), "--workspace", str(WORKSPACE), "import-scores", SCORES, "--min", str(args.min_fit)]) != 0:
+        print("ERROR: tracker import step failed; tracker may be stale. Failing run.", file=sys.stderr)
+        return 1
 
     print("Daily job-hunt run complete.")
     print(f"  JDs on disk: {len(list(JDS.glob('*.txt'))) + len(list(JDS.glob('*.json')))}")

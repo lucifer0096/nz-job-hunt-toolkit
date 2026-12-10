@@ -448,8 +448,30 @@ def main(argv=None) -> int:
 
     results.sort(key=lambda r: r["fit_score"], reverse=True)
     if args.out:
-        Path(args.out).write_text(json.dumps(results, indent=2), encoding="utf-8")
-        print(f"\nWrote {len(results)} result(s) to {args.out}")
+        # Merge into any existing scores file (keyed by JD URL): a run that
+        # only scored a subset (e.g. CI checkout with few JD files on disk)
+        # must never shrink scores.json and lose previously scored roles.
+        out_path = Path(args.out)
+        merged = {}
+        if out_path.is_file():
+            try:
+                existing = json.loads(out_path.read_text(encoding="utf-8"))
+                for entry in existing if isinstance(existing, list) else []:
+                    if isinstance(entry, dict):
+                        key = entry.get("jd") or entry.get("url") or ""
+                        if key and key not in merged:
+                            merged[key] = entry
+            except Exception:
+                merged = {}
+        for entry in results:
+            key = entry.get("jd") or entry.get("url") or ""
+            if key:
+                merged[key] = entry
+            else:
+                merged[f"__nokey_{len(merged)}"] = entry
+        final = sorted(merged.values(), key=lambda r: r.get("fit_score", 0), reverse=True)
+        out_path.write_text(json.dumps(final, indent=2), encoding="utf-8")
+        print(f"\nWrote {len(results)} result(s) to {args.out} (merged; {len(final)} total)")
     return 0
 
 

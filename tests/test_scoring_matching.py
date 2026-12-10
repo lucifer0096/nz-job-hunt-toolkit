@@ -144,6 +144,33 @@ Report this job advert
         self.assertNotIn("report", [t.lower() for t in terms])
         self.assertTrue(__import__("common").term_in("problem solving", "problem-solving"))
 
+    def test_score_out_merges_existing_scores_never_shrinks(self):
+        # Regression (2026-12-10 CI incident): a run scoring only a subset of
+        # JD files must merge into scores.json, never overwrite it wholesale.
+        import contextlib, io, json, tempfile
+        from pathlib import Path as _P
+        score_mod = __import__("score")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = _P(tmp)
+            (root / "profile.json").write_text(json.dumps(PROFILE))
+            jd_dir = root / "jds"; jd_dir.mkdir()
+            (jd_dir / "a.json").write_text(json.dumps({
+                "url": "https://x/1", "title": "Data Analyst", "company": "Acme",
+                "text": "SQL Excel reporting dashboards Power BI Tableau. Auckland hybrid."}))
+            out = root / "scores.json"
+            out.write_text(json.dumps([
+                {"jd": "https://x/1", "fit_score": 1.0, "title": "Data Analyst"},
+                {"jd": "https://x/old", "fit_score": 77.0, "title": "Old Role"},
+            ]))
+            with contextlib.redirect_stdout(io.StringIO()):
+                rc = score_mod.main(["--profile", str(root / "profile.json"), "--jd", str(jd_dir),
+                                     "--out", str(out), "--min", "0"])
+            self.assertEqual(rc, 0)
+            merged = {e["jd"]: e for e in json.loads(out.read_text())}
+            self.assertEqual(set(merged), {"https://x/1", "https://x/old"})
+            self.assertEqual(merged["https://x/old"]["fit_score"], 77.0)
+            self.assertNotEqual(merged["https://x/1"]["fit_score"], 1.0)
+
     def test_salary_ignores_url_job_id_fragments(self):
         # Regression: SEEK job id 96365755 must not read as a $55k salary.
         text = ("URL: https://nz.seek.com/job/96365755\n"
