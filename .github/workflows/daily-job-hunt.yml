@@ -56,6 +56,9 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          # applications.xlsx is a Git LFS file; without smudging the tracker
+          # step sees a 130-byte pointer and fails with BadZipFile.
+          lfs: true
 
       - name: Set up Python
         uses: actions/setup-python@v5
