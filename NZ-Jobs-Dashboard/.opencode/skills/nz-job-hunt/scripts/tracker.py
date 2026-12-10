@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import shutil
 import sys
 from copy import copy
 from datetime import date, datetime
@@ -71,6 +72,46 @@ HEADER_FONT = Font(color="FFFFFF", bold=True)
 
 def tracker_path(workspace: str | Path) -> Path:
     return Path(workspace) / "applications.xlsx"
+
+
+# Canonical tracker locations that must always be kept in sync (user rule,
+# 2026-12-10): the WSL repo copy and the local E-drive copy the user opens in
+# Excel. Whenever a canonical copy is rebuilt/saved, it is mirrored verbatim
+# to the other canonical location(s) when present (plus sibling scores.json).
+# Non-canonical paths (temp/test workspaces) never mirror, so tests cannot
+# clobber the real trackers. Tests may patch CANONICAL_TRACKER_PATHS.
+CANONICAL_TRACKER_PATHS = [
+    Path("/home/rahul/repos/nz-job-hunt-toolkit/NZ-Jobs-Dashboard/nz-job-hunt/applications.xlsx"),
+    Path("/mnt/e/NZ-Jobs-Dashboard/nz-job-hunt/applications.xlsx"),
+    Path("E:/NZ-Jobs-Dashboard/nz-job-hunt/applications.xlsx"),
+]
+
+
+def _resolved(p: Path) -> Path:
+    try:
+        return Path(p).resolve()
+    except Exception:
+        return Path(p)
+
+
+def _sync_tracker_mirrors(saved_path) -> None:
+    """Mirror a just-saved canonical tracker (+ sibling scores.json) to the
+    other canonical location(s). No-op for non-canonical paths and when the
+    mirror destination folder is not mounted/present."""
+    saved = _resolved(Path(saved_path))
+    canonical = [_resolved(p) for p in CANONICAL_TRACKER_PATHS]
+    if saved not in canonical:
+        return
+    for dest in canonical:
+        if dest == saved or not dest.parent.is_dir():
+            continue
+        try:
+            shutil.copyfile(saved, dest)
+            src_scores = saved.parent / "scores.json"
+            if src_scores.is_file():
+                shutil.copyfile(src_scores, dest.parent / "scores.json")
+        except OSError:
+            continue
 
 
 def datekey(v):
@@ -196,6 +237,7 @@ def rebuild_workbook(wb, path) -> dict:
     wb._sheets = [wb[n] for n in order] + [x for x in wb._sheets if x.title not in order]
     wb.active = 0
     wb.save(path)
+    _sync_tracker_mirrors(path)
     counts = {g[0]: sum(1 for r in rows if str(r[STATUS_COL - 1].value or "").strip() in g[1]) for g in GROUPS}
     return counts, len(rows)
 

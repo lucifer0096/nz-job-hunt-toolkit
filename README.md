@@ -30,11 +30,13 @@ Fetches data-analytics, business-analytics, insights, reporting, BI, application
    - Filters: search + full-text JD + match + ATS + recommended + company size + location + source + work mode + type + seniority + salary + closing + posted + remote + matching; sort + pagination; CSV + `.ics` + Markdown + DOCX + PDF + calendar + email; honest missing
 5. **Reporting** - weekly + monthly digest; new matching; closing; pipeline; source + board; company + repeat + hiring velocity + size + NZ + work + salary + location; location + work + salary + seniority dashboards; title + skill + salary + location trends; keyword emergence; per-day + per-week + per-run history + diffs; downloads; honest insufficient
 6. **Automation** - digest preview + channels + dry-run + send (Slack / Teams / Discord / Telegram / email); digest; GitHub Actions + scheduled + dispatch + outputs + rendered + secrets names; n8n / Make / Zapier + payload + templates + webhook + local-first + CRM + calendar + Slack; calendar per-role + combined + follow-up + interview + response + closing + posted + inbound + `.ics`; mobile + PWA + responsive + print + lightweight; voice note honest; no secrets printed + no synthetic + no pressure
-7. **Quality + Privacy** - **59 tests**; schema validation; rendering + filters; scoring + tracker rebuild; e2e screenshot; retry + backoff + rate + stale + source health + canary + rendered/API + screenshot; PII + secrets scan + masked; committed artifacts; verify `.gitignore`; no personal CVs committed verification; local-first; data retention + export + delete confirmation; `.env.example`; secrets in env + GitHub; **RUNBOOK.md**; pre-commit; branch protection; LFS guide; no remediation without explicit confirmation
+7. **Quality + Privacy** - **75 tests**; schema validation; rendering + filters; scoring + tracker rebuild; e2e screenshot; retry + backoff + rate + stale + source health + canary + rendered/API + screenshot; PII + secrets scan + masked; committed artifacts; verify `.gitignore`; no personal CVs committed verification; local-first; data retention + export + delete confirmation; `.env.example`; secrets in env + GitHub; **RUNBOOK.md**; pre-commit; branch protection; LFS guide; no remediation without explicit confirmation
 
 ## Tracker
 
 `applications.xlsx` at `NZ-Jobs-Dashboard/nz-job-hunt/applications.xlsx`.
+
+**Always kept in sync (both copies):** the repo copy above and the local E-drive copy you open in Excel (`E:\NZ-Jobs-Dashboard\nz-job-hunt\applications.xlsx`; WSL `/mnt/e/NZ-Jobs-Dashboard/nz-job-hunt/applications.xlsx`). Every tracker rebuild automatically mirrors the saved file (plus sibling `scores.json`) to the other canonical location when present, so the two copies stay identical. If you edit the Excel file by hand, save it, then copy/trigger a rebuild so the repo copy catches up — never leave the copies diverged.
 
 **Sheets:** Summary, Applications, Filtered, Submitted, Needs User Input, Ready (Not Submitted), Skipped, Interviews & Outcomes.
 
@@ -152,7 +154,7 @@ python3 NZ-Jobs-Dashboard/.opencode/skills/nz-job-hunt/scripts/selftest.py
 python3 NZ-Jobs-Dashboard/scripts/render_check.py
 ```
 
-**59 tests run + OK.** Unit + integration + rendering + filters + scoring + tracker rebuild + discovery + CV + apply + reporting + automation + quality; test fixtures separate from personal data. Schema + PII + secret + runbook checks. Screenshot e2e.
+**75 tests run + OK.** Unit + integration + rendering + filters + scoring + tracker rebuild + discovery + CV + apply + reporting + automation + quality; test fixtures separate from personal data. Schema + PII + secret + runbook checks. Screenshot e2e.
 
 ## Deploy online (Streamlit Community Cloud)
 
