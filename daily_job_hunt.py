@@ -80,7 +80,7 @@ def main(argv=None) -> int:
     ap.add_argument("--limit", type=int, default=9999, help="max new job ads to fetch per run (unlimited if higher than available)")
     ap.add_argument("--min-fit", type=float, default=60.0, help="minimum fit score to add to the tracker")
     ap.add_argument("--skip-sync", action="store_true", help="do not re-run the SEEK sync first")
-    ap.add_argument("--weeks-back", type=int, default=3, help="scan jobs posted in previous N weeks (default: 3)")
+    ap.add_argument("--weeks-back", type=int, default=4, help="scan jobs posted in previous N weeks (default: 4)")
     args = ap.parse_args(argv)
 
     if not PROFILE.exists():
@@ -112,7 +112,7 @@ def main(argv=None) -> int:
         print("Application Link column missing; cannot fetch ads.")
         return 1
     
-    # Scan jobs posted in the previous 3 weeks
+    # Scan jobs posted in the previous N weeks (default 4)
     if "Date Posted" in df.columns:
         df["Date Posted"] = pd.to_datetime(df["Date Posted"], errors="coerce")
         weeks_back = getattr(args, "weeks_back", 4) or 4
