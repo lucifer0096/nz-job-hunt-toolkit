@@ -44,12 +44,23 @@ GROUPS = [
     ("Skipped", ["Skipped"], "757575"),
     ("Interviews & Outcomes", ["Interview", "Offer", "Rejected", "Unconfirmed"], "1565C0"),
 ]
+# Working tabs that are always present. Other group tabs (Interviews & Outcomes)
+# are only recreated when they have rows, so a tab the user removed stays removed.
+CORE_GROUP_SHEETS = {"Submitted", "Needs User Input", "Ready (Not Submitted)", "Skipped"}
 STATUS_COL = 11  # K - Status in the master sheet (1-based)
 ATS_COL = 13  # M - ATS Score in the master sheet (1-based)
 FRESHNESS_COL = 16  # P - Freshness Score in the master sheet (1-based)
 FRESHNESS_HEADER = "Freshness Score"
 PRIORITY_COL = 17  # Q - Priority Score in the master sheet (1-based)
 PRIORITY_HEADER = "Priority Score"
+# Ranking blend for Priority Score. Freshness carries the highest weight so the
+# newest postings surface first; Match is the secondary signal. Weights must sum
+# to 1.0. Change these two numbers to re-tune the ranking.
+FRESHNESS_WEIGHT = 0.60
+MATCH_WEIGHT = 0.40
+# Autofit bounds for the tracker sheets (see _autofit_center).
+COL_WIDTH_MIN = 10
+COL_WIDTH_MAX = 60
 LAST = 2000
 
 MASTER_COLUMNS = [
@@ -165,17 +176,26 @@ def freshness_score(posted_value, today=None):
 
 
 def _posted_ago_days(text):
-    """Parse SEEK 'Posted 3h ago' / 'Posted 2d ago' / 'Posted 1w ago' -> days|None."""
+    """Parse SEEK 'Posted 34m ago' / 'Posted 3h ago' / 'Posted 2d ago' /
+    'Posted 1w ago' / 'Posted just now' -> days|None.
+
+    Minutes matter: a role captured 34 minutes after posting is fresh, and
+    dropping the stamp would leave its Freshness Score blank and sink it in the
+    Priority ranking."""
     import re
 
-    m = re.search(r"Posted\s+(?:(\d+)h|(\d+)d|(\d+)w)\s*ago", text or "", re.I)
+    m = re.search(r"Posted\s+(?:(\d+)m|(\d+)h|(\d+)d|(\d+)w)\s*ago", text or "", re.I)
     if not m:
+        if re.search(r"Posted\s+just\s+now", text or "", re.I):
+            return 0.0
         return None
     if m.group(1):
-        return int(m.group(1)) / 24
+        return int(m.group(1)) / 1440
     if m.group(2):
-        return float(m.group(2))
-    return float(m.group(3)) * 7
+        return int(m.group(2)) / 24
+    if m.group(3):
+        return float(m.group(3))
+    return float(m.group(4)) * 7
 
 
 def _freshness_meta_by_url(workspace: str | Path) -> dict:
@@ -232,11 +252,44 @@ def _ensure_freshness_column(src, rows, workspace: str | Path) -> None:
         src.cell(row=r[0].row, column=FRESHNESS_COL, value=freshness_score(posted) if posted else "")
 
 
-def priority_score(match_value, freshness_value):
-    """Priority Score: 85% Match Score + 15% Freshness Score (fresher ranks higher).
+def _autofit_center(ws) -> None:
+    """Autofit column widths to their content and centre every cell.
 
-    Match alone is still shown in its own column; Priority is only the ranking
-    blend. Unknown freshness -> Priority = Match (neutral). No match -> ""."""
+    The user formats the tracker this way in Excel (select all, AutoFit Column
+    Width, Center). Reapplying it on every rebuild means a rebuild never reverts
+    their formatting. Widths are clamped so a long Notes cell cannot push a
+    column off the screen; change COL_WIDTH_MAX to allow wider columns.
+    """
+    from openpyxl.utils import get_column_letter
+
+    used_cols = ws.max_column or 1
+    used_rows = ws.max_row or 1
+    widths = {}
+    for col in range(1, used_cols + 1):
+        longest = 0
+        for row in range(1, used_rows + 1):
+            value = ws.cell(row=row, column=col).value
+            if value in (None, ""):
+                continue
+            longest = max(longest, max(len(line) for line in str(value).split("\n")))
+        if not longest:
+            continue
+        widths[col] = max(COL_WIDTH_MIN, min(longest + 2, COL_WIDTH_MAX))
+    for col, width in widths.items():
+        dim = ws.column_dimensions[get_column_letter(col)]
+        dim.width = width
+        dim.bestFit = True
+    for row in ws.iter_rows(min_row=1, max_row=used_rows, max_col=used_cols):
+        for cell in row:
+            cell.alignment = Alignment(horizontal="center", vertical="center")
+
+
+def priority_score(match_value, freshness_value):
+    """Priority Score: 60% Freshness Score + 40% Match Score.
+
+    Freshness carries the highest weight so the freshest roles rank first; Match
+    is the secondary signal. Match alone is still shown in its own column.
+    Unknown freshness -> Priority = Match (neutral). No match -> ""."""
     if match_value in (None, ""):
         return ""
     try:
@@ -249,7 +302,7 @@ def priority_score(match_value, freshness_value):
         fresh = float(freshness_value)
     except (TypeError, ValueError):
         return round(match, 1)
-    return round(0.85 * match + 0.15 * fresh, 1)
+    return round(MATCH_WEIGHT * match + FRESHNESS_WEIGHT * fresh, 1)
 
 
 def _ensure_priority_column(src, rows) -> None:
@@ -301,6 +354,14 @@ def rebuild_workbook(wb, path) -> dict:
     src.auto_filter.ref = f"A1:{get_column_letter(len(MASTER_COLUMNS))}{src.max_row}"
 
     for name, statuses, colour in GROUPS:
+        picked = [r for r in rows if str(r[STATUS_COL - 1].value or "").strip() in statuses]
+        if name == "Needs User Input":
+            picked += [r for r in rows if not known(r[STATUS_COL - 1].value)]
+        # Core working tabs are always kept; other tabs (e.g. Interviews &
+        # Outcomes) are only recreated when they have matching rows, so tabs
+        # the user removed stay removed.
+        if name not in wb.sheetnames and not picked and name not in CORE_GROUP_SHEETS:
+            continue
         if name in wb.sheetnames:
             del wb[name]
         ws = wb.create_sheet(name)
@@ -312,16 +373,13 @@ def rebuild_workbook(wb, path) -> dict:
             cell.fill = copy(scell.fill)
             cell.alignment = copy(scell.alignment)
             cell.border = copy(scell.border)
-        picked = [r for r in rows if str(r[STATUS_COL - 1].value or "").strip() in statuses]
-        if name == "Needs User Input":
-            picked += [r for r in rows if not known(r[STATUS_COL - 1].value)]
         picked.sort(key=lambda r: datekey(r[0].value), reverse=True)
         for ri, r in enumerate(picked, 2):
             for ci, c in enumerate(r, 1):
                 n = ws.cell(ri, ci, datekey(c.value) if ci == 1 else c.value)
                 if c.has_style:
-                    n.font = c.font
-                    n.alignment = c.alignment
+                    n.font = copy(c.font)
+                    n.alignment = copy(c.alignment)
                     n.number_format = c.number_format
                 tgt = c.hyperlink.target if c.hyperlink else None
                 if tgt and not any(ch.isspace() for ch in tgt):
@@ -370,16 +428,23 @@ def rebuild_workbook(wb, path) -> dict:
     def _fresh(r):
         return _num(r[FRESHNESS_COL - 1].value if FRESHNESS_COL - 1 < len(r) else None)
 
+    # Small sample size (top N roles to display)
+    MAX_FILTERED = 10
+    
+    # Filter: Match >= 60 and ATS >= 70 (keep existing thresholds)
     filtered = [r for r in rows if _fit(r) >= FIT_THRESHOLD and _ats(r) >= ATS_THRESHOLD]
-    # Rank by Priority (Match blended with Freshness — fresher ranks higher),
-    # then Match, then Freshness as tiebreaks.
-    filtered.sort(key=lambda r: (_priority(r), _fit(r), _fresh(r)), reverse=True)
+    
+    # Sort by Freshness first (newest ranks higher), then by Match Score
+    filtered.sort(key=lambda r: (_fresh(r), _fit(r)), reverse=True)
+    
+    # Limit to small sample size
+    filtered = filtered[:MAX_FILTERED]
     for ri, r in enumerate(filtered, 2):
         for ci, c in enumerate(r, 1):
             n = fs.cell(ri, ci, datekey(c.value) if ci == 1 else c.value)
             if c.has_style:
-                n.font = c.font
-                n.alignment = c.alignment
+                n.font = copy(c.font)
+                n.alignment = copy(c.alignment)
                 n.number_format = c.number_format
             tgt = c.hyperlink.target if c.hyperlink else None
             if tgt and not any(ch.isspace() for ch in tgt):
@@ -392,18 +457,25 @@ def rebuild_workbook(wb, path) -> dict:
     fs.freeze_panes = "A2"
     fs.auto_filter.ref = f"A1:{get_column_letter(len(MASTER_COLUMNS))}{max(2, len(filtered) + 1)}"
 
-    # Summary section
-    s = wb["Summary"]
-    s.sheet_properties.tabColor = "6A1B9A"
-    s.cell(11, 1, "By sheet").font = Font(bold=True)
-    for i, (name, statuses, _) in enumerate(GROUPS, start=12):
-        f = "+".join(f'COUNTIF({MASTER_SHEET}!K2:K{LAST},"{st}")' for st in statuses)
-        s.cell(i, 1, name)
-        s.cell(i, 2, "=" + f)
+    # Summary section (only if the user has kept that tab)
+    if "Summary" in wb.sheetnames:
+        s = wb["Summary"]
+        s.sheet_properties.tabColor = "6A1B9A"
+        s.cell(11, 1, "By sheet").font = Font(bold=True)
+        for i, (name, statuses, _) in enumerate(GROUPS, start=12):
+            f = "+".join(f'COUNTIF({MASTER_SHEET}!K2:K{LAST},"{st}")' for st in statuses)
+            s.cell(i, 1, name)
+            s.cell(i, 2, "=" + f)
 
-    order = ["Summary", MASTER_SHEET, FILTERED_SHEET] + [g[0] for g in GROUPS]
+    order = [MASTER_SHEET, FILTERED_SHEET]
+    if "Summary" in wb.sheetnames:
+        order.insert(0, "Summary")
+    order += [g[0] for g in GROUPS if g[0] in wb.sheetnames]
     wb._sheets = [wb[n] for n in order] + [x for x in wb._sheets if x.title not in order]
     wb.active = 0
+    # Keep the user's spreadsheet formatting: autofit widths, centred cells.
+    for ws in wb.worksheets:
+        _autofit_center(ws)
     wb.save(path)
     _sync_tracker_mirrors(path)
     counts = {g[0]: sum(1 for r in rows if str(r[STATUS_COL - 1].value or "").strip() in g[1]) for g in GROUPS}
@@ -625,13 +697,23 @@ def import_scores(workspace: str | Path, scores_path: str | Path, sheet: str = "
     if isinstance(data, dict):
         data = list(data.values())
     added = 0
+    skipped_low = 0
     try:
         date_meta = _job_dates_by_url(workspace)
     except Exception:
         date_meta = {}
     for item in data:
-        # Master list: accept all scored roles.
-        # Filtered tab applies ATS >= 70 + match/fit thresholds automatically.
+        # Master list: accept scored roles at or above min_score. The Filtered
+        # tab then applies ATS >= 70 + match thresholds automatically. Honour
+        # min_score here: the CLI/workflow passes --min 60 so low-fit ads do
+        # not clutter the tracker.
+        try:
+            fit_value = float(item.get("fit_score"))
+        except (TypeError, ValueError):
+            fit_value = None
+        if min_score and (fit_value is None or fit_value < float(min_score)):
+            skipped_low += 1
+            continue
         url = item.get("jd", "") or ""
         key = _norm_key(url)
         meta = date_meta.get(key, {}) if key else {}
@@ -648,7 +730,7 @@ def import_scores(workspace: str | Path, scores_path: str | Path, sheet: str = "
             "date_closing": item.get("date_closing", "") or meta.get("date_closing", ""),
         }):
             added += 1
-    print(f"Imported {added} new row(s) into {MASTER_SHEET}.")
+    print(f"Imported {added} new row(s) into {MASTER_SHEET}" + (f" ({skipped_low} below min {min_score})." if skipped_low else "."))
 
 
 def move_row(workspace: str | Path, url: str, to_sheet: str, status: str | None = None) -> None:

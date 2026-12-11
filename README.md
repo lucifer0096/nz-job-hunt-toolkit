@@ -44,13 +44,13 @@ Fetches data-analytics, business-analytics, insights, reporting, BI, application
 
 Date · Company · Job Title · Source · Job URL · Location · Work Mode · Match Score · Resume Used · Cover Letter · Status · Notes · ATS Score · **Date Posted** · **Date Closing** · **Freshness Score** · **Priority Score**
 
-**Priority Score** (0–100): 85% Match Score + 15% Freshness Score, so fresher roles rank higher among similar fits (unknown freshness = Priority equals Match). The Filtered sheet sorts by Priority, then Match, then Freshness. Scores can be refreshed honestly at any time with `refresh_tracker_scores.py` (recomputes Match + ATS for every unscored-stale row with the current scorer; already-Applied rows keep their submitted scores).
+**Priority Score** (0–100): 60% Freshness Score + 40% Match Score, so freshness carries the highest weight and the newest roles rank first (unknown freshness = Priority equals Match). The Filtered sheet sorts by Freshness, then Match. Scores can be refreshed honestly at any time with `refresh_tracker_scores.py` (recomputes Match + ATS for every unscored-stale row with the current scorer; already-Applied rows keep their submitted scores).
 
 **Freshness Score** (0–100, last column): how recently the role was posted — 100 if posted today, halving every 7 days (1 day ≈ 90.6, 2 days ≈ 82, 7 days = 50, 14 days = 25). Computed on every tracker rebuild from Date Posted when known, otherwise from the SEEK “Posted … ago” stamp in the captured JD relative to the date the role was added to the tracker. Blank when no posted date can be derived (never invented).
 
 Filtered + group sheets are rebuilt from master. Filtered shows only matching roles (Match >= 60 + ATS >= 70) sorted best-first. Added render-time fields include Posting Date, End Date, days, job type, department, company size + rating, match skills + missing + required + evidence, eligibility, seniority, salary + range, rewards, score band + summary + flags, recommended fit.
 
-**Matching criteria:** `Match Score >= 60`, `ATS Score >= 70`, title relevance, skills, seniority, location, salary, work-rights + clearance + eligibility, recency, company + honest gap. **No job limit** (`--limit 9999`; GitHub Actions `limit` default `9999`; legacy `min-fit` `60`; `--min-fit`, `--weeks-back`, `--skip-sync`; `min_fit` + `weeks_back` in workflow dispatch). **ATS filtering + matching implemented.**
+**Matching criteria:** `Match Score >= 60`, `ATS Score >= 70`, title relevance, skills, seniority, location, salary, work-rights + clearance + eligibility, recency, company + honest gap. **No job limit** (`--limit 9999`; GitHub Actions `limit` default `9999`; `min-fit` `60`; `--min-fit`, `--weeks-back`, `--skip-sync`; `min_fit` + `weeks_back` in workflow dispatch). **ATS filtering + matching implemented.**
 
 **Data coverage:** depends on what listings disclose + what is scraped; honestly **Not specified** / blank when unknown. No invented company, size, salary, dates, location, industry, website, rating, or results.
 

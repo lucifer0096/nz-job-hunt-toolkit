@@ -466,7 +466,11 @@ def main(argv=None) -> int:
         for entry in results:
             key = entry.get("jd") or entry.get("url") or ""
             if key:
-                merged[key] = entry
+                # Keep fields the scorer does not produce itself (for example
+                # ats_score, which a separate ATS pass adds). Without this a
+                # re-scoring run silently drops those values.
+                previous = merged.get(key) or {}
+                merged[key] = {**previous, **entry}
             else:
                 merged[f"__nokey_{len(merged)}"] = entry
         final = sorted(merged.values(), key=lambda r: r.get("fit_score", 0), reverse=True)

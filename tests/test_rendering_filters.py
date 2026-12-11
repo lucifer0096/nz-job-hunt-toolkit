@@ -25,6 +25,21 @@ class TestRendering(unittest.TestCase):
         out = app.apply_filters(df, filters); self.assertGreaterEqual(len(out), 0)
         out2 = app.apply_filters(df, {**filters, "search_text": "zzzzzzz-no-such-role"}); self.assertEqual(len(out2), 0)
 
+    def test_scores_apply_to_gold_links(self):
+        # Regression: load_job_hunt_scores used to store only the raw JD URL and
+        # "job:<id>", while apply_scores looked up the bare job id, so Match,
+        # ATS and Recommended Fit were blank across the dashboard.
+        df = app.load_data(str(app.DATA_PATH), app.DATA_PATH.stat().st_mtime)
+        scores = app.load_job_hunt_scores()
+        if not scores:
+            self.skipTest("no scores.json")
+        out = app.apply_scores(df, scores)
+        for col in ["Match Score", "ATS Score", "Recommended Fit", "Freshness Score"]:
+            self.assertIn(col, out.columns)
+        self.assertGreater(out["Match Score"].notna().sum(), 0, "no gold role matched a score")
+        self.assertGreater(out["ATS Score"].notna().sum(), 0, "no gold role matched an ATS score")
+        self.assertEqual(out["Freshness Score"].notna().sum(), len(out), "freshness should cover every row")
+
 
 class TestTrackerFilters(unittest.TestCase):
     def test_tracker_sheets(self):
@@ -33,4 +48,4 @@ class TestTrackerFilters(unittest.TestCase):
         master = app._load_sheet("Applications")
         self.assertFalse(master.empty)
         enriched = app._add_recommendation(app._enrich_tracker(master))
-        self.assertIn("Match Score", enriched.columns); self.assertIn("ATS Score", enriched.columns); self.assertIn("Company", enriched.columns); self.assertIn("Date Posted", enriched.columns); self.assertIn("Date Closing", enriched.columns); self.assertIn("Company Size Rating", enriched.columns); self.assertIn("Match Skills", enriched.columns); self.assertIn("Missing Skills", enriched.columns); self.assertIn("Salary Min", enriched.columns); self.assertIn("Seniority Level", enriched.columns)
+        self.assertIn("Match Score", enriched.columns); self.assertIn("ATS Score", enriched.columns); self.assertIn("Freshness Score", enriched.columns); self.assertIn("Priority Score", enriched.columns); self.assertIn("Company", enriched.columns); self.assertIn("Date Posted", enriched.columns); self.assertIn("Date Closing", enriched.columns); self.assertIn("Company Size Rating", enriched.columns); self.assertIn("Match Skills", enriched.columns); self.assertIn("Missing Skills", enriched.columns); self.assertIn("Salary Min", enriched.columns); self.assertIn("Seniority Level", enriched.columns)
