@@ -24,7 +24,7 @@ class TestTracker(unittest.TestCase):
             tr.add_row(ws, "Shortlist", {"company": "Beta", "role": "Business Analyst", "fit": 50, "ats": 55, "url": "x/2", "status": "Shortlisted"})
             wb = __import__("openpyxl").load_workbook(ws / "applications.xlsx")
             headers = [c.value for c in wb["Applications"][1]]
-            for req in ["Date","Company","Job Title","Source","Job URL","Location","Work Mode","Match Score","Status","Notes","ATS Score","Date Posted","Date Closing"]:
+            for req in ["Date","Company","Job Title","Source","Job URL","Location","Work Mode","Match Score","Status","Notes","ATS Score","Date Posted","Date Closing","Freshness Score","Priority Score","Eligibility","Experience Fit","Salary Band"]:
                 self.assertIn(req, headers, req)
             self.assertIn("Filtered", wb.sheetnames)
             # Filtered includes only matching row
@@ -58,6 +58,21 @@ class TestTracker(unittest.TestCase):
         self.assertEqual(tr.priority_score(90, ""), 90.0)
         self.assertEqual(tr.priority_score("", 100), "")
         self.assertEqual(tr.priority_score(None, 100), "")
+
+    def test_experience_fit_and_salary_band_flags(self):
+        # Experience Fit: 3.5 relevant years (+1.5 local = 5 only with no JD cap)
+        self.assertEqual(tr._experience_fit("Data Analyst with 3+ years experience"), "Meets (3.5y)")
+        self.assertEqual(tr._experience_fit("Requires 5 years of data analysis experience"), "Needs full 5y")
+        self.assertEqual(tr._experience_fit("2-4 years of experience preferred"), "Cap-risk (<5y)")
+        self.assertEqual(tr._experience_fit("Minimum 8 years in a similar role"), "Short (6+y)")
+        self.assertEqual(tr._experience_fit("Great team culture and training provided"), "Not stated")
+        # Salary Band vs $80k-$100k profile target
+        self.assertEqual(tr._salary_band("Salary $130,000 per annum"), "Above target")
+        self.assertEqual(tr._salary_band("Salary range: $75,000 - $80,000 per year"), "At floor")
+        self.assertEqual(tr._salary_band("Remuneration $85,000 - $95,000"), "Within target")
+        self.assertEqual(tr._salary_band("Pay $60,000 - $70,000 per annum"), "Below floor")
+        self.assertEqual(tr._salary_band("$110 per hour contract"), "Above target")
+        self.assertEqual(tr._salary_band("No salary disclosed for this role"), "Not stated")
 
     def test_priority_column_and_filtered_order_prefers_fresher(self):
         from datetime import date as _d, timedelta as _td
