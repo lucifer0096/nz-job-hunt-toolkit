@@ -108,7 +108,8 @@ jobs:
           # runs/ may not exist on a fresh checkout; never let a missing
           # pathspec abort the whole git add.
           mkdir -p NZ-Jobs-Dashboard/nz-job-hunt/runs
-          git add NZ-Jobs-Dashboard/nz-job-hunt/applications.xlsx NZ-Jobs-Dashboard/nz-job-hunt/scores.json || true
+          # applications.xlsx is local-only (untracked, gitignored): never add it.
+          git add NZ-Jobs-Dashboard/nz-job-hunt/scores.json || true
           git add NZ-Jobs-Dashboard/nz-job-hunt/jds/ NZ-Jobs-Dashboard/nz-job-hunt/runs/ || true
           if git diff --cached --quiet; then
             echo "No tracker changes to commit."

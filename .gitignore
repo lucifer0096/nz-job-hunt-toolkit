@@ -9,5 +9,9 @@ letter_versions.json
 # NZ Jobs Dashboard subdirectory (personal tracker data)
 nz-job-hunt/NZ-Jobs-Dashboard/
 
+# Application tracker Excel: local-only (repo working copy + E-drive copy),
+# never tracked in git (standing instruction, 12 Dec 2026)
+NZ-Jobs-Dashboard/nz-job-hunt/applications.xlsx
+
 # Streamlit cache
 .streamlit/
