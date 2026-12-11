@@ -57,6 +57,10 @@ PRIORITY_COL = 17  # Q - Priority Score in the master sheet (1-based)
 PRIORITY_HEADER = "Priority Score"
 ELIGIBILITY_COL = 18  # R - Eligibility gate in the master sheet (1-based)
 ELIGIBILITY_HEADER = "Eligibility"
+EXPERIENCE_COL = 19  # S - Experience Fit flag (1-based)
+EXPERIENCE_HEADER = "Experience Fit"
+SALARY_BAND_COL = 20  # T - Salary Band flag (1-based)
+SALARY_BAND_HEADER = "Salary Band"
 # Ranking blend for Priority Score. Freshness carries the highest weight so the
 # newest postings surface first; Match is the secondary signal. Weights must sum
 # to 1.0. Change these two numbers to re-tune the ranking.
@@ -86,6 +90,8 @@ MASTER_COLUMNS = [
     ("Freshness Score", 14),
     ("Priority Score", 14),
     ("Eligibility", 26),
+    ("Experience Fit", 22),
+    ("Salary Band", 18),
 ]
 
 HEADER_FILL = PatternFill("solid", fgColor="1F3864")
@@ -439,6 +445,149 @@ def _ensure_eligibility_column(src, rows, workspace) -> None:
         src.cell(row=r[0].row, column=ELIGIBILITY_COL, value=value)
 
 
+def _jd_texts_by_full_url(workspace) -> dict:
+    """Map full lowercased JD URL -> JD text from workspace/jds/*.json.
+
+    Full URL (not _norm_key): _norm_key collapses every jobs.govt.nz URL
+    to the same key, which would mix up govt JDs.
+    """
+    out: dict = {}
+    jd_dir = Path(workspace) / "jds"
+    if jd_dir.is_dir():
+        for p in jd_dir.glob("*.json"):
+            try:
+                data = json.loads(p.read_text(encoding="utf-8", errors="ignore"))
+            except Exception:
+                continue
+            key = str(data.get("url", "") or "").strip().lower().rstrip("/")
+            if key and key not in out:
+                out[key] = str(data.get("text", "") or "")
+    return out
+
+
+_WORD_YEARS = {
+    "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6,
+    "seven": 7, "eight": 8, "nine": 9, "ten": 10, "eleven": 11,
+    "twelve": 12, "fifteen": 15, "twenty": 20,
+}
+
+
+def _experience_fit(jd_text: str) -> str:
+    """Categorical years fit vs 3.5 relevant field years (+1.5 local = 5).
+
+    Rules (standing instruction, 12 Dec 2026): count the full 5 only where
+    the JD states no experience cap/range ceiling below 5; a stated range
+    topping out below 5 is Cap-risk and counts-field-years-only (3.5).
+    """
+    import re
+
+    t = re.sub(r"\s+", " ", (jd_text or "").lower())
+    t = re.sub(
+        r"\b(" + "|".join(_WORD_YEARS) + r")\b(?=\s*\+?\s*(?:-|to)?\s*(?:\d+\s*)?years?)",
+        lambda m: str(_WORD_YEARS[m.group(1)]),
+        t,
+    )
+    matches = re.findall(r"(\d{1,2})\s*\+?\s*(?:-|to)?\s*(\d{1,2})?\s*years?", t)
+    values = []
+    for low, high in matches:
+        values.append(int(low))
+        if high:
+            values.append(int(high))
+    if not values:
+        return "Not stated"
+    req = min(values)
+    ranges = [(int(a), int(b)) for a, b in re.findall(r"(\d{1,2})\s*(?:-|to|–)\s*(\d{1,2})\s*years?", t)]
+    cap = any(hi < 5 for _, hi in ranges) or bool(
+        re.search(r"(up to|maximum|max\.?)\s*(\d{1,2})\s*years?", t)
+        and int(re.search(r"(up to|maximum|max\.?)\s*(\d{1,2})\s*years?", t).group(2)) < 5
+    )
+    if cap:
+        return "Cap-risk (<5y)"
+    if req <= 3:
+        return "Meets (3.5y)"
+    if req <= 5:
+        return "Needs full 5y"
+    return "Short (6+y)"
+
+
+def _salary_band(jd_text: str, salary_min=80000, salary_max=100000) -> str:
+    """Categorical salary band vs profile target. Not blended into scores."""
+    import re
+
+    t = re.sub(r"\s+", " ", (jd_text or "").lower())
+    t = re.sub(r"https?://\S+", " ", t)
+    t = re.sub(r"(?i)(?:title|company|location|employment|url):\s*\S*(?:\s|$)", " ", t)
+    t = re.sub(r"\b[\w.+-]+@[\w-]+\.[\w.-]+\b", " ", t)
+    try:
+        smin = float(salary_min or 80000)
+        smax = float(salary_max or 100000)
+    except (TypeError, ValueError):
+        smin, smax = 80000.0, 100000.0
+
+    # Hourly rates annualised at 40h/week.
+    hourly = re.findall(r"\$\s*(\d+(?:\.\d+)?)\s*(?:per hour|/hr|an hour|per hour)", t)
+    amounts: list[float] = []
+    for rate in hourly:
+        try:
+            amounts.append(float(rate) * 2080)
+        except ValueError:
+            continue
+    if not amounts and re.search(r"\b(salary|remuneration|pay|package|per annum|p\.a\.|nzd|rate)\b", t):
+        pattern = re.compile(
+            r"(?:nzd|nz\$|\$)?\s*(\d{2,3})(?:,(\d{3}))?(k)?"
+            r"(?:\s*(?:-|to)\s*(?:nzd|nz\$|\$)?\s*(\d{2,3})(?:,(\d{3}))?(k)?)?",
+            re.I,
+        )
+
+        def _amt(num, thou, kk):
+            if thou:
+                return int(num + thou)
+            v = int(num)
+            return v * 1000 if (kk or len(num) == 2) else v
+
+        for m in pattern.finditer(t):
+            lo = _amt(m.group(1), m.group(2), m.group(3))
+            if 30000 <= lo <= 400000:
+                amounts.append(float(lo))
+                if m.group(4):
+                    amounts.append(float(_amt(m.group(4), m.group(5), m.group(6))))
+    if not amounts:
+        return "Not stated"
+    lo, hi = min(amounts), max(amounts)
+    if hi < smin:
+        return "Below floor"
+    if hi == smin:
+        return "At floor"
+    if lo >= smax:
+        return "Above target"
+    return "Within target"
+
+
+def _ensure_experience_salary_columns(src, rows, workspace) -> None:
+    """Fill Experience Fit (S) and Salary Band (T) flags from JD texts."""
+    workspace = Path(workspace)
+    salary_min, salary_max = 80000, 100000
+    profile_path = workspace / "profile.json"
+    if profile_path.is_file():
+        try:
+            prof = json.loads(profile_path.read_text(encoding="utf-8", errors="ignore"))
+            salary_min = prof.get("salary_min", salary_min)
+            salary_max = prof.get("salary_max", salary_max)
+        except Exception:
+            pass
+    texts = _jd_texts_by_full_url(workspace)
+    for r in rows:
+        url = str(r[4].value or "") if len(r) > 4 else ""
+        text = texts.get(url.strip().lower().rstrip("/"), "") if url else ""
+        if text:
+            exp_value = _experience_fit(text)
+            sal_value = _salary_band(text, salary_min, salary_max)
+        else:
+            exp_value, sal_value = "Not stated", "Not stated"
+        src.cell(row=r[0].row, column=EXPERIENCE_COL, value=exp_value)
+        src.cell(row=r[0].row, column=SALARY_BAND_COL, value=sal_value)
+
+
 def _color_code_master_rows(ws) -> None:
     """Colour-code Applications data rows by Match Score (entire row fill).
 
@@ -475,19 +624,25 @@ def rebuild_workbook(wb, path) -> dict:
         if _prev.has_style:
             _cell.font = copy(_prev.font); _cell.fill = copy(_prev.fill); _cell.alignment = copy(_prev.alignment); _cell.border = copy(_prev.border)
         src.column_dimensions[get_column_letter(_ci)].width = 14
-    if ELIGIBILITY_HEADER not in [c.value for c in src[1]]:
-        _ci = src.max_column + 1
-        _cell = src.cell(1, _ci, ELIGIBILITY_HEADER)
-        _prev = src.cell(1, _ci - 1)
-        if _prev.has_style:
-            _cell.font = copy(_prev.font); _cell.fill = copy(_prev.fill); _cell.alignment = copy(_prev.alignment); _cell.border = copy(_prev.border)
-        src.column_dimensions[get_column_letter(_ci)].width = 26
+    for _hdr_name, _hdr_width in (
+        (ELIGIBILITY_HEADER, 26),
+        (EXPERIENCE_HEADER, 22),
+        (SALARY_BAND_HEADER, 18),
+    ):
+        if _hdr_name not in [c.value for c in src[1]]:
+            _ci = src.max_column + 1
+            _cell = src.cell(1, _ci, _hdr_name)
+            _prev = src.cell(1, _ci - 1)
+            if _prev.has_style:
+                _cell.font = copy(_prev.font); _cell.fill = copy(_prev.fill); _cell.alignment = copy(_prev.alignment); _cell.border = copy(_prev.border)
+            src.column_dimensions[get_column_letter(_ci)].width = _hdr_width
     header = [c for c in src[1]]
     widths = {k: v.width for k, v in src.column_dimensions.items()}
     rows = [r for r in src.iter_rows(min_row=2) if any(c.value not in (None, "") for c in r)]
     _ensure_freshness_column(src, rows, Path(path).parent)
     _ensure_priority_column(src, rows)
     _ensure_eligibility_column(src, rows, Path(path).parent)
+    _ensure_experience_salary_columns(src, rows, Path(path).parent)
     _color_code_master_rows(src)
 
     src.freeze_panes = "A2"

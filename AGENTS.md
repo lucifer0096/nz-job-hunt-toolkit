@@ -114,6 +114,12 @@ write it into this file in the same turn, then record a sync-log entry.
   (Pass / Check: … / Blocked: …) computed from JD text on every rebuild.
   It is a hard gate, not blended into Match/Priority — citizen/PR-only
   and Top-Secret-clearance roles show Blocked even if their scores are high.
+- Experience Fit + Salary Band flags (12 Dec 2026): categorical tracker
+  columns computed from JD text on every rebuild, not blended into scores.
+  Experience Fit = `Meets (3.5y)` / `Needs full 5y` (no JD cap/range
+  ceiling below 5) / `Cap-risk (<5y)` / `Short (6+y)` / `Not stated`.
+  Salary Band vs profile target = `Below floor` / `At floor` /
+  `Within target` / `Above target` / `Not stated`.
 - Preserve Rahul's manual edits to either copy (for example names he types
   beside links). Rebuilds merge; they do not overwrite manual edits.
 - After any edit: copy `applications.xlsx` and `scores.json` to both
