@@ -1036,9 +1036,9 @@ def render_explorer(df: pd.DataFrame):
         "ATS Score",
         "Recommended Fit",
         "Freshness Score",
-        "Work Setup",
-        "Remote",
+        "Priority Score",
         "Date Posted",
+        "Date Closing",
         "Job Status",
         "Application Link",
     ]
