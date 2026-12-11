@@ -11,7 +11,11 @@ from datetime import datetime
 BUCKET_PREFIX = "buckets/Invicto69/Jobs-Dataset-bucket"
 CHANGES_DIR = f"{BUCKET_PREFIX}/data/minimal/changes"
 
-PROJECT_DIR = Path("NZ-Jobs-Dashboard")
+# Anchor to this script's location (NZ-Jobs-Dashboard/scripts/) so outputs
+# land in the project data/ dir regardless of the caller's cwd. (Previously
+# relative "NZ-Jobs-Dashboard" broke when daily_job_hunt.py ran this script
+# with cwd=nz-job-hunt/, writing to a nested nz-job-hunt/NZ-Jobs-Dashboard/.)
+PROJECT_DIR = Path(__file__).resolve().parent.parent
 BASE_DIR = PROJECT_DIR / "data"
 
 SEEK_BASE_URL = "https://www.seek.co.nz/api/jobsearch/v5/search"
