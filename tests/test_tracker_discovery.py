@@ -10,6 +10,7 @@ sys.path.insert(0, str(REPO / "NZ-Jobs-Dashboard/.opencode/skills/nz-job-hunt/sc
 
 import tracker as tr  # noqa
 import discovery as d  # noqa
+import fetch_jd as fj  # noqa
 import pandas as pd  # noqa
 
 PROFILE = {"skills": ["SQL","Python","Excel","Power BI"], "seniority": "senior", "target_titles": ["Data Analyst"], "years_experience":5, "salary_min":80000, "salary_max":100000, "location":"Auckland", "work_rights":"citizen", "summary":"x", "experience":[], "projects":[]}
@@ -49,6 +50,18 @@ class TestTracker(unittest.TestCase):
             self.assertEqual(submitted[0][10], "Applied")
             not_fit = [r for r in wb["Not Fit"].iter_rows(min_row=2, values_only=True) if any(r)]
             self.assertEqual([r for r in not_fit if r[4] == "https://nz.seek.com/job/96365755"], [])
+
+    def test_fetch_jd_read_urls_accepts_repeated_url_flags(self):
+        # daily_job_hunt passes every new link; repeated --url flags must
+        # not collapse to only the last URL (argparse append+nargs flatten).
+        from types import SimpleNamespace
+
+        args = SimpleNamespace(url=[["https://x/1", "https://x/2"], ["https://x/3"]], urls_file=None, from_csv=None, limit=0)
+        self.assertEqual(fj.read_urls(args), ["https://x/1", "https://x/2", "https://x/3"])
+        args_single = SimpleNamespace(url=[["https://x/1"]], urls_file=None, from_csv=None, limit=0)
+        self.assertEqual(fj.read_urls(args_single), ["https://x/1"])
+        args_flat = SimpleNamespace(url=["https://x/1"], urls_file=None, from_csv=None, limit=0)
+        self.assertEqual(fj.read_urls(args_flat), ["https://x/1"])
 
     def test_priority_score_blends_match_and_freshness(self):
         # Freshness carries the highest weight (60%) with Match secondary (40%).

@@ -280,7 +280,13 @@ def save_record(record: dict, out_dir: Path) -> tuple[Path, Path]:
 
 
 def read_urls(args) -> list[str]:
-    urls: list[str] = list(args.url or [])
+    # --url uses nargs="*" + action="append": accept both the documented
+    # single-flag form (--url a b c) and repeated flags (--url a --url b).
+    urls: list[str] = [
+        u
+        for group in (args.url or [])
+        for u in (group if isinstance(group, (list, tuple)) else [group])
+    ]
     if args.urls_file:
         for line in Path(args.urls_file).read_text(encoding="utf-8").splitlines():
             line = line.strip()
@@ -316,7 +322,7 @@ def read_urls(args) -> list[str]:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Fetch NZ job descriptions from apply URLs.")
-    ap.add_argument("--url", nargs="*", help="one or more job URLs")
+    ap.add_argument("--url", nargs="*", action="append", help="one or more job URLs (repeatable)")
     ap.add_argument("--urls-file", help="text file with one URL per line")
     ap.add_argument("--from-csv", help="CSV or parquet with a URL column")
     ap.add_argument("--url-col", default="Application Link", help="URL column name")

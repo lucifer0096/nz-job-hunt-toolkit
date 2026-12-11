@@ -144,9 +144,7 @@ def main(argv=None) -> int:
 
     if new_links:
         JDS.mkdir(parents=True, exist_ok=True)
-        cmd = [sys.executable, str(SCRIPTS / "fetch_jd.py"), "--out-dir", JDS]
-        for link in new_links:
-            cmd += ["--url", link]
+        cmd = [sys.executable, str(SCRIPTS / "fetch_jd.py"), "--out-dir", JDS, "--url", *new_links]
         run(cmd)
     else:
         print("No new job ads to fetch.")
