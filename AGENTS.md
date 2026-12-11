@@ -65,7 +65,9 @@ write it into this file in the same turn, then record a sync-log entry.
   Keep this in mind going forward for anything drafted for Rahul: no
   AI-sounding jargon or buzzwords (e.g. leverage, utilize, delve,
   passionate, dynamic, robust, spearhead, synergy, cutting-edge) — use
-  plain words a person would actually say.
+  plain words a person would actually say. Before saving, proofread:
+  NZ spelling (not US) and grammar checked, and em dashes used only
+  when necessary — prefer commas, colons or full stops.
 - ATS optimisation (standing instruction, 12 Dec 2026): for every tailored
   CV, check ATS keyword coverage against the JD and improve it by truthfully
   rewording existing verified content to match JD keywords/phrasing where
