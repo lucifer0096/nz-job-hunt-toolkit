@@ -115,7 +115,7 @@ def main(argv=None) -> int:
     # Scan jobs posted in the previous 3 weeks
     if "Date Posted" in df.columns:
         df["Date Posted"] = pd.to_datetime(df["Date Posted"], errors="coerce")
-        weeks_back = getattr(args, "weeks_back", 3) or 3
+        weeks_back = getattr(args, "weeks_back", 4) or 4
         cutoff_date = pd.Timestamp.now() - pd.Timedelta(weeks=weeks_back)
         df = df[df["Date Posted"].isna() | (df["Date Posted"] >= cutoff_date)]
         print(f"Filtered to jobs posted in last {weeks_back} weeks: {len(df)} remaining")

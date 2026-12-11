@@ -31,6 +31,11 @@ class TestTracker(unittest.TestCase):
             filtered_rows = list(wb["Filtered"].iter_rows(min_row=2, values_only=True))
             self.assertEqual(len(filtered_rows), 1)
             self.assertEqual(filtered_rows[0][1], "Acme")
+            # Not Fit holds the below-threshold complement (Beta: 50/55)
+            self.assertIn("Not Fit", wb.sheetnames)
+            self.assertNotIn("Needs User Input", wb.sheetnames)
+            not_fit_rows = [r for r in wb["Not Fit"].iter_rows(min_row=2, values_only=True) if any(r)]
+            self.assertEqual([r[1] for r in not_fit_rows], ["Beta"])
 
     def test_applied_status_lands_in_submitted_sheet(self):
         # "Applied" (app status wording) must rebuild into the Submitted group sheet.
@@ -42,8 +47,8 @@ class TestTracker(unittest.TestCase):
             self.assertEqual(len(submitted), 1)
             self.assertEqual(submitted[0][1], "Basketball New Zealand")
             self.assertEqual(submitted[0][10], "Applied")
-            needs = [r for r in wb["Needs User Input"].iter_rows(min_row=2, values_only=True) if any(r)]
-            self.assertEqual([r for r in needs if r[4] == "https://nz.seek.com/job/96365755"], [])
+            not_fit = [r for r in wb["Not Fit"].iter_rows(min_row=2, values_only=True) if any(r)]
+            self.assertEqual([r for r in not_fit if r[4] == "https://nz.seek.com/job/96365755"], [])
 
     def test_priority_score_blends_match_and_freshness(self):
         # Freshness carries the highest weight (60%) with Match secondary (40%).
