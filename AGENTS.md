@@ -101,11 +101,14 @@ write it into this file in the same turn, then record a sync-log entry.
   Ready (Not Submitted). Never delete a sheet,
   tab, file, or folder without Rahul's explicit confirmation in that message.
 - Filtered sheet: every role at or above threshold (Match ≥ 60 and
-  ATS ≥ 70), no top-N cap (standing instruction, 12 Dec 2026).
+  ATS ≥ 70), no top-N cap (standing instruction, 12 Dec 2026) — except
+  citizen/PR-only roles (Eligibility Blocked), which go to Not Fit
+  however high they score.
 - Not Fit sheet (12 Dec 2026, replaces the old Needs User Input tab):
-  every master role below threshold (Match < 60 or ATS < 70), worst
-  Match first. The Skipped tab was removed 12 Dec 2026 at Rahul's
-  instruction (no separate tab; there is no status-based skip list).
+  every master role below threshold (Match < 60 or ATS < 70) plus every
+  citizen/PR-only blocked role, worst Match first. The Skipped tab was
+  removed 12 Dec 2026 at Rahul's instruction (no separate tab; there is
+  no status-based skip list).
 - Colour coding (12 Dec 2026): Applications master rows carry an entire-row
   light fill by Match Score, red (low, ~40) through yellow (~70) to green
   (100), re-applied on every rebuild in `tracker.py`
