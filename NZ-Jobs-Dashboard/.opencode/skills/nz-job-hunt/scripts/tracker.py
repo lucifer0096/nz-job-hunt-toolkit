@@ -5,7 +5,7 @@ URL, Location, Work Mode, Match Score, Resume Used, Cover Letter, Status, Notes,
 ATS Score (column M).
 
 Per-status group sheets are generated from the master: Submitted,
-Ready (Not Submitted), Skipped, Interviews & Outcomes, plus a Filtered sheet
+Ready (Not Submitted), Interviews & Outcomes, plus a Filtered sheet
 (every Match >= 60 and ATS >= 70 role), a Not Fit sheet (the below-threshold
 complement, worst first) and a Summary sheet. This mirrors the
 aussie-job-hunt source workflow (group_tracker.py).
@@ -43,12 +43,11 @@ ATS_THRESHOLD = 70.0
 GROUPS = [
     ("Submitted", ["Submitted", "Applied"], "2E7D32"),
     ("Ready (Not Submitted)", ["Ready (not submitted)"], "F9A825"),
-    ("Skipped", ["Skipped"], "757575"),
     ("Interviews & Outcomes", ["Interview", "Offer", "Rejected", "Unconfirmed"], "1565C0"),
 ]
 # Working tabs that are always present. Other group tabs (Interviews & Outcomes)
 # are only recreated when they have rows, so a tab the user removed stays removed.
-CORE_GROUP_SHEETS = {"Submitted", "Ready (Not Submitted)", "Skipped"}
+CORE_GROUP_SHEETS = {"Submitted", "Ready (Not Submitted)"}
 STATUS_COL = 11  # K - Status in the master sheet (1-based)
 MATCH_COL = 8  # H - Match Score in the master sheet (1-based)
 ATS_COL = 13  # M - ATS Score in the master sheet (1-based)
@@ -600,6 +599,8 @@ def rebuild_workbook(wb, path) -> dict:
     # Sorted worst Match first so the very lowest scores sit at the top.
     if "Needs User Input" in wb.sheetnames:
         del wb["Needs User Input"]
+    if "Skipped" in wb.sheetnames:
+        del wb["Skipped"]
     if NOT_FIT_SHEET in wb.sheetnames:
         del wb[NOT_FIT_SHEET]
     nfs = wb.create_sheet(NOT_FIT_SHEET)

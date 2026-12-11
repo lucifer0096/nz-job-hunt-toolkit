@@ -98,13 +98,14 @@ write it into this file in the same turn, then record a sync-log entry.
 - Run the tracker rebuild script after every tracker change, every time.
 - Formatting: autofit columns to width, centre-aligned, exactly as Rahul
   last arranged it. Sheets: Applications, Filtered, Not Fit, Submitted,
-  Ready (Not Submitted), Skipped. Never delete a sheet,
+  Ready (Not Submitted). Never delete a sheet,
   tab, file, or folder without Rahul's explicit confirmation in that message.
 - Filtered sheet: every role at or above threshold (Match ≥ 60 and
   ATS ≥ 70), no top-N cap (standing instruction, 12 Dec 2026).
 - Not Fit sheet (12 Dec 2026, replaces the old Needs User Input tab):
   every master role below threshold (Match < 60 or ATS < 70), worst
-  Match first. Skipped remains the separate status-based tab.
+  Match first. The Skipped tab was removed 12 Dec 2026 at Rahul's
+  instruction (no separate tab; there is no status-based skip list).
 - Colour coding (12 Dec 2026): Applications master rows carry an entire-row
   light fill by Match Score, red (low, ~40) through yellow (~70) to green
   (100), re-applied on every rebuild in `tracker.py`
