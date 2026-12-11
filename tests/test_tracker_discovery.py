@@ -46,9 +46,10 @@ class TestTracker(unittest.TestCase):
             self.assertEqual([r for r in needs if r[4] == "https://nz.seek.com/job/96365755"], [])
 
     def test_priority_score_blends_match_and_freshness(self):
-        self.assertEqual(tr.priority_score(90, 100), 91.5)
-        self.assertEqual(tr.priority_score(80, 100), 83.0)
-        self.assertEqual(tr.priority_score(100, 0), 85.0)
+        # Freshness carries the highest weight (60%) with Match secondary (40%).
+        self.assertEqual(tr.priority_score(90, 100), 96.0)
+        self.assertEqual(tr.priority_score(80, 100), 92.0)
+        self.assertEqual(tr.priority_score(100, 0), 40.0)
         self.assertEqual(tr.priority_score(90, ""), 90.0)
         self.assertEqual(tr.priority_score("", 100), "")
         self.assertEqual(tr.priority_score(None, 100), "")
@@ -64,8 +65,8 @@ class TestTracker(unittest.TestCase):
             self.assertIn("Priority Score", headers)
             pcol = headers.index("Priority Score") + 1
             vals = {r[1]: r[pcol - 1] for r in wb["Applications"].iter_rows(min_row=2, values_only=True) if any(r)}
-            self.assertEqual(vals.get("FreshCo"), 91.5)
-            self.assertEqual(vals.get("StaleCo"), 84.5)
+            self.assertEqual(vals.get("FreshCo"), 96.0)
+            self.assertEqual(vals.get("StaleCo"), 53.0)
             filtered = [r for r in wb["Filtered"].iter_rows(min_row=2, values_only=True) if any(r)]
             self.assertEqual([r[1] for r in filtered], ["FreshCo", "StaleCo"])
 
@@ -82,7 +83,27 @@ class TestTracker(unittest.TestCase):
         self.assertEqual(tr._posted_ago_days("Posted 3h ago"), 0.125)
         self.assertEqual(tr._posted_ago_days("Posted 2d ago"), 2.0)
         self.assertEqual(tr._posted_ago_days("Posted 1w ago"), 7.0)
+        self.assertAlmostEqual(tr._posted_ago_days("Posted 34m ago"), 34 / 1440)
+        self.assertEqual(tr._posted_ago_days("Posted just now"), 0.0)
         self.assertIsNone(tr._posted_ago_days("no stamp here"))
+
+    def test_sheets_autofit_centered_after_rebuild(self):
+        # User rule: every tracker sheet keeps autofit column widths and
+        # centre-aligned cells after a rebuild.
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp); tr.init_workbook(ws, force=True)
+            tr.add_row(ws, "Shortlist", {"company": "FormatCo", "role": "Senior Data Analyst",
+                                         "fit": 80, "ats": 80, "url": "x/fmt", "status": "Shortlisted"})
+            wb = __import__("openpyxl").load_workbook(ws / "applications.xlsx")
+            for name in wb.sheetnames:
+                sheet = wb[name]
+                for row in sheet.iter_rows(min_row=1, max_row=min(sheet.max_row, 5),
+                                           max_col=min(sheet.max_column, 17)):
+                    for cell in row:
+                        self.assertEqual(cell.alignment.horizontal, "center", f"{name}!{cell.coordinate}")
+                        self.assertEqual(cell.alignment.vertical, "center", f"{name}!{cell.coordinate}")
+                self.assertIsNotNone(sheet.column_dimensions["B"].width, f"{name} column B width")
+                self.assertGreaterEqual(sheet.column_dimensions["B"].width, tr.COL_WIDTH_MIN)
 
     def test_freshness_column_populated_in_rebuild(self):
         from datetime import date as _d
@@ -143,6 +164,23 @@ class TestTracker(unittest.TestCase):
             wb = __import__("openpyxl").load_workbook(ws / "applications.xlsx")
             self.assertGreaterEqual(wb["Applications"].max_row, 3)
             self.assertIn("Filtered", wb.sheetnames)
+
+    def test_import_scores_honours_min_fit(self):
+        # The workflow passes --min 60, so low-fit ads must not be added.
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp); tr.init_workbook(ws, force=True)
+            scores = [
+                {"title": "Strong Role", "company": "Acme", "fit_score": 85, "ats_score": 80, "jd": "x/1"},
+                {"title": "Weak Role", "company": "X", "fit_score": 45, "ats_score": 50, "jd": "x/2"},
+                {"title": "No Score Role", "company": "Y", "jd": "x/3"},
+            ]
+            sp = ws / "scores.json"; sp.write_text(json.dumps(scores))
+            tr.import_scores(ws, sp, min_score=60)
+            wb = __import__("openpyxl").load_workbook(ws / "applications.xlsx")
+            titles = [r[2] for r in wb["Applications"].iter_rows(min_row=2, values_only=True) if any(r)]
+            self.assertIn("Strong Role", titles)
+            self.assertNotIn("Weak Role", titles)
+            self.assertNotIn("No Score Role", titles)
 
 
 class TestDiscovery(unittest.TestCase):

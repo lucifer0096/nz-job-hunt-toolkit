@@ -569,6 +569,10 @@ def load_job_hunt_scores() -> dict:
         lookup[jd_key] = item
         jid = _job_key(jd_key)
         if jid:
+            # Store every key shape used elsewhere: the bare job id (what
+            # apply_scores looks up from an "Application Link"), the prefixed
+            # form used by _jd_info_by_url, and the raw URL.
+            lookup[jid] = item
             lookup["job:" + jid] = item
     return lookup
 
@@ -592,10 +596,25 @@ def recommend_action(band: str, fit_score, ats_score) -> str:
     return "Skip"
 
 
+def freshness_score(posted_value) -> float | None:
+    """Freshness Score 0-100: 100 if posted today, halving every 7 days.
+
+    Mirrors tracker.py so the dashboard and the tracker rank freshness the same
+    way. Unknown posted date -> None (never invented)."""
+    posted = pd.to_datetime(posted_value, errors="coerce")
+    if pd.isna(posted):
+        return None
+    days = (pd.Timestamp.today().normalize() - posted.normalize()).days
+    if days < 0:
+        days = 0
+    return round(100 * (0.5 ** (days / 7)), 1)
+
+
 def apply_scores(df: pd.DataFrame, scores: dict) -> pd.DataFrame:
-    if df.empty or not scores:
+    if df.empty and not scores:
         return df
     scored = df.copy()
+    match_values: list = []
     ats_values: list = []
     rec_values: list = []
     for _, row in scored.iterrows():
@@ -605,10 +624,15 @@ def apply_scores(df: pd.DataFrame, scores: dict) -> pd.DataFrame:
             entry = scores.get(link) or {}
         ats = entry.get("ats_score")
         fit = entry.get("fit_score")
-        ats_values.append(int(round(float(ats))) if ats is not None else None)
+        match_values.append(int(round(float(fit))) if fit not in (None, "") else None)
+        ats_values.append(int(round(float(ats))) if ats not in (None, "") else None)
         rec_values.append(recommend_action(str(entry.get("band") or ""), fit, ats) if entry else None)
+    scored["Match Score"] = match_values
     scored["ATS Score"] = ats_values
     scored["Recommended Fit"] = rec_values
+    posted_col = "Date Posted" if "Date Posted" in scored.columns else None
+    if posted_col:
+        scored["Freshness Score"] = scored[posted_col].apply(freshness_score)
     return scored
 
 
@@ -836,6 +860,11 @@ def freshness_strip(df: pd.DataFrame, file_updated_text: str):
         """,
         unsafe_allow_html=True,
     )
+    # Freshness warning banner
+    if days_old > 3:
+        st.warning(f"⚠️ Data last updated {days_old} day(s) ago. Run daily job hunt to refresh.")
+    elif days_old > 0:
+        st.info(f"✅ Data last updated {days_old} day(s) ago.")
 
 
 def top_n_with_other(df: pd.DataFrame, column: str, top_n: int = 10) -> pd.DataFrame:
@@ -1003,12 +1032,14 @@ def render_explorer(df: pd.DataFrame):
     display_cols = [
         "Company",
         "Job Title",
+        "Match Score",
+        "ATS Score",
+        "Recommended Fit",
+        "Freshness Score",
         "Work Setup",
         "Remote",
         "Date Posted",
         "Job Status",
-        "ATS Score",
-        "Recommended Fit",
         "Application Link",
     ]
     available_cols = [c for c in display_cols if c in df.columns]
@@ -1031,6 +1062,9 @@ def render_explorer(df: pd.DataFrame):
                 "Date Closed",
                 format="YYYY-MM-DD",
             ),
+            "Match Score": st.column_config.NumberColumn("Match", format="%d"),
+            "ATS Score": st.column_config.NumberColumn("ATS", format="%d"),
+            "Freshness Score": st.column_config.NumberColumn("Freshness", format="%.1f"),
         },
     )
 
@@ -1295,6 +1329,17 @@ def _enrich_tracker(df: pd.DataFrame) -> pd.DataFrame:
     if df.empty:
         return df
     out = df.copy()
+    # Excel returns all-blank columns as float64. Assigning text into a float
+    # column raises pandas LossySetitemError, which is what happens once a
+    # tracker row has an empty Location/Source/etc. Keep numeric columns
+    # numeric and make every other column object before filling values.
+    numeric_cols = {"Match Score", "ATS Score", "Freshness Score", "Priority Score",
+                    "Salary Min", "Salary Max", "Days Since Posted", "Days Until Close"}
+    for c in out.columns:
+        if c in numeric_cols:
+            continue
+        if out[c].dtype != object:
+            out[c] = out[c].astype(object)
     gold = _gold_meta_by_url()
     jds = _jd_info_by_url()
     scores = _scores_by_url()
@@ -3533,6 +3578,7 @@ def render_tracker():
 
     full_display = [
         "Company", "Job Title", "Status", "Match Score", "ATS Score", "Recommended Fit",
+        "Freshness Score", "Priority Score",
         "Date Posted", "Date Closing", "Date", "Days Since Posted", "Days Until Close",
         "Location", "Work Mode", "Job Type", "Source", "Department",
         "Company Size", "Company Size Rating", "Job URL", "Notes",
@@ -3543,10 +3589,58 @@ def render_tracker():
         "Date Posted", "Date Closing", "Location", "Work Mode", "Job URL",
     ]
 
+    # ---- Role Comparison Tool ----
+    st.markdown("### Compare roles")
+    st.caption("Pick 2–3 roles to compare Match, ATS, Freshness and Priority side by side.")
+    if master is not None and not master.empty and "Match Score" in master.columns:
+        comp_pool = master.copy()
+        comp_pool["_match"] = comp_pool["Match Score"].apply(_num)
+        comp_pool["_ats"] = comp_pool["ATS Score"].apply(_num) if "ATS Score" in comp_pool.columns else 0.0
+        comp_pool = comp_pool[(comp_pool["_match"] >= 60) & (comp_pool["_ats"] >= 70)]
+        comp_pool["_label"] = (
+            comp_pool["Company"].fillna("").astype(str) + " — " + comp_pool["Job Title"].fillna("").astype(str)
+        )
+        comp_pool = comp_pool.drop_duplicates("_label")
+        if comp_pool.empty:
+            st.info("No roles with Match >= 60 and ATS >= 70 to compare yet.")
+        else:
+            selected = st.multiselect(
+                "Select 2–3 roles to compare:",
+                options=comp_pool["_label"].tolist(),
+                key="role_comparison_select",
+                max_selections=3,
+            )
+            if len(selected) >= 2:
+                rows = []
+                for label in selected:
+                    row = comp_pool[comp_pool["_label"] == label].iloc[0]
+                    rows.append({
+                        "Role": label,
+                        "Match": _num(row.get("Match Score", 0)),
+                        "ATS": _num(row.get("ATS Score", 0)),
+                        "Freshness": _num(row.get("Freshness Score", 0)),
+                        "Priority": _num(row.get("Priority Score", 0)),
+                        "Status": row.get("Status", ""),
+                        "Location": row.get("Location", ""),
+                        "Work Mode": row.get("Work Mode", ""),
+                    })
+                cmp_df = pd.DataFrame(rows)
+                st.dataframe(cmp_df, hide_index=True, width="stretch")
+                best = max(rows, key=lambda r: r["Priority"])
+                st.success(f"🏆 Highest priority: {best['Role']} (Priority {best['Priority']:.1f})")
+            elif selected:
+                st.info("Select one more role to compare.")
+
+    # ---- Batch status update ----
+    with st.expander("📝 Batch update status + notes", expanded=False):
+        _batch_status_update()
+
     column_config = {
         "Job URL": st.column_config.LinkColumn("Open role", display_text="Apply"),
         "Match Score": st.column_config.ProgressColumn("Match Score", min_value=0, max_value=100, format="%.0f"),
         "ATS Score": st.column_config.ProgressColumn("ATS Score", min_value=0, max_value=100, format="%.0f"),
+        "Freshness Score": st.column_config.ProgressColumn("Freshness", min_value=0, max_value=100, format="%.1f"),
+        "Priority Score": st.column_config.ProgressColumn("Priority", min_value=0, max_value=100, format="%.1f"),
     }
 
     # ---- Saved views / presets ----
@@ -4028,7 +4122,13 @@ def main():
 
     render_header()
 
-    tab_overview, tab_discovery, tab_market, tab_tracker, tab_reporting, tab_automation, tab_quality = st.tabs(["Overview", "Discovery", "Job Market", "Tracker", "Reporting", "Automation", "Quality + Privacy"])
+    # Tracker, Reporting, Automation and Quality + Privacy are personal/local
+    # and stay on the user's machine; they are not shown on the public deployment.
+    # Always hide these tabs so the UI only shows shared data.
+    tab_labels = ["Overview", "Discovery", "Job Market"]
+    tabs = st.tabs(tab_labels)
+
+    tab_overview, tab_discovery, tab_market = tabs[0], tabs[1], tabs[2]
 
     with tab_overview:
         render_overview(filtered_df, file_updated_text)
@@ -4039,24 +4139,69 @@ def main():
     with tab_market:
         render_explorer(filtered_df)
 
-    with tab_tracker:
-        render_tracker()
-
-    with tab_reporting:
-        tracker_df = _load_sheet("Applications") if JOB_HUNT_TRACKER_PATH.exists() else pd.DataFrame()
-        render_reporting(_add_recommendation(_enrich_tracker(tracker_df)) if not tracker_df.empty else tracker_df)
-
-    with tab_automation:
-        tracker_df_auto = _load_sheet("Applications") if JOB_HUNT_TRACKER_PATH.exists() else pd.DataFrame()
-        render_automation(_add_recommendation(_enrich_tracker(tracker_df_auto)) if not tracker_df_auto.empty else tracker_df_auto)
-
-    with tab_quality:
-        render_quality()
-
     render_footer()
 
 
 
 
+
+
+def _batch_status_update() -> None:
+    """Allow bulk updating of tracker status and notes."""
+    from openpyxl import load_workbook
+    import importlib.util
+    import sys
+
+    st.markdown("### 📝 Bulk Status Update")
+    st.caption("Select roles and update status + notes at once")
+
+    if not JOB_HUNT_TRACKER_PATH.exists():
+        st.info("No tracker file found.")
+        return
+
+    master_raw = _load_sheet("Applications")
+    if master_raw.empty:
+        st.info("No tracker entries yet.")
+        return
+
+    # Get rows with Job URLs
+    urls = master_raw["Job URL"].dropna().tolist()
+    if not urls:
+        st.info("No roles with Job URLs found.")
+        return
+
+    # Multi-select
+    selected = st.multiselect(
+        "Select roles to update:",
+        options=urls,
+        format_func=lambda x: f"{master_raw[master_raw['Job URL'] == x]['Company'].iloc[0]} - {master_raw[master_raw['Job URL'] == x]['Job Title'].iloc[0]}"
+        if not master_raw[master_raw['Job URL'] == x].empty else x,
+    )
+
+    if selected:
+        new_status = st.selectbox(
+            "New status:",
+            ["Shortlisted", "Ready (not submitted)", "Applied"],
+        )
+
+        notes = st.text_area("Notes (optional):", height=100)
+
+        if st.button("Update Selected", type="primary"):
+            updated = 0
+            for url in selected:
+                success = _update_tracker_row(url, status=new_status, notes=notes if notes else None)
+                if success:
+                    updated += 1
+            
+            if updated > 0:
+                st.success(f"✅ Updated {updated} role(s) to '{new_status}'")
+            st.rerun()
+    else:
+        st.info("Select roles above to enable updates")
+
+# Add the function call at the end of render_tracker, before the KPI cards section
+# Or add it as a sidebar option
+
+# Actually, let me add a sidebar button for batch update
 if __name__ == "__main__":
     main()

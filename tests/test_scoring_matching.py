@@ -159,7 +159,7 @@ Report this job advert
                 "text": "SQL Excel reporting dashboards Power BI Tableau. Auckland hybrid."}))
             out = root / "scores.json"
             out.write_text(json.dumps([
-                {"jd": "https://x/1", "fit_score": 1.0, "title": "Data Analyst"},
+                {"jd": "https://x/1", "fit_score": 1.0, "title": "Data Analyst", "ats_score": 88.0},
                 {"jd": "https://x/old", "fit_score": 77.0, "title": "Old Role"},
             ]))
             with contextlib.redirect_stdout(io.StringIO()):
@@ -170,6 +170,8 @@ Report this job advert
             self.assertEqual(set(merged), {"https://x/1", "https://x/old"})
             self.assertEqual(merged["https://x/old"]["fit_score"], 77.0)
             self.assertNotEqual(merged["https://x/1"]["fit_score"], 1.0)
+            # A re-score must not drop ATS values added by the separate ATS pass.
+            self.assertEqual(merged["https://x/1"]["ats_score"], 88.0)
 
     def test_salary_ignores_url_job_id_fragments(self):
         # Regression: SEEK job id 96365755 must not read as a $55k salary.
