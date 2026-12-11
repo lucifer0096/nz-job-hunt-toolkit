@@ -62,6 +62,10 @@ write it into this file in the same turn, then record a sync-log entry.
   from verified evidence. Avoid template structures, tool/technique
   inventories, JD phrase-echoing and polished parallel lists. Read-aloud
   test: if it sounds like a generated template, rewrite before saving.
+  Keep this in mind going forward for anything drafted for Rahul: no
+  AI-sounding jargon or buzzwords (e.g. leverage, utilize, delve,
+  passionate, dynamic, robust, spearhead, synergy, cutting-edge) — use
+  plain words a person would actually say.
 - ATS optimisation (standing instruction, 12 Dec 2026): for every tailored
   CV, check ATS keyword coverage against the JD and improve it by truthfully
   rewording existing verified content to match JD keywords/phrasing where
