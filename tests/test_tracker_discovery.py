@@ -63,6 +63,32 @@ class TestTracker(unittest.TestCase):
         args_flat = SimpleNamespace(url=["https://x/1"], urls_file=None, from_csv=None, limit=0)
         self.assertEqual(fj.read_urls(args_flat), ["https://x/1"])
 
+    def test_citizen_blocked_role_goes_to_not_fit_not_filtered(self):
+        # Citizen/PR-only ads are not applyable on an open work visa however
+        # high the scores: they belong in Not Fit, never Filtered (12 Dec 2026).
+        self.assertEqual(
+            tr._eligibility_gate(
+                "Applicants must be New Zealand citizens or New Zealand permanent residents to apply.",
+                "open_work_visa",
+            ),
+            "Blocked: citizen/PR only",
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp)
+            (ws / "jds").mkdir(parents=True)
+            (ws / "jds" / "citizen.json").write_text(json.dumps({
+                "url": "https://example.com/job/999",
+                "text": "Applicants must be New Zealand citizens or New Zealand permanent residents to apply. Data Analyst SQL required.",
+            }))
+            (ws / "profile.json").write_text(json.dumps({"work_rights": "open_work_visa", "never_claim": ""}))
+            tr.init_workbook(ws, force=True)
+            tr.add_row(ws, "Shortlist", {"company": "CitizenCo", "role": "Data Analyst", "fit": 95, "ats": 95, "url": "https://example.com/job/999", "status": "Shortlisted"})
+            wb = __import__("openpyxl").load_workbook(ws / "applications.xlsx")
+            filtered_companies = [r[1] for r in wb["Filtered"].iter_rows(min_row=2, values_only=True) if any(r)]
+            not_fit_companies = [r[1] for r in wb["Not Fit"].iter_rows(min_row=2, values_only=True) if any(r)]
+            self.assertNotIn("CitizenCo", filtered_companies)
+            self.assertIn("CitizenCo", not_fit_companies)
+
     def test_priority_score_blends_match_and_freshness(self):
         # Freshness carries the highest weight (60%) with Match secondary (40%).
         self.assertEqual(tr.priority_score(90, 100), 96.0)

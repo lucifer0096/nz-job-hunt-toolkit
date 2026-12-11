@@ -722,10 +722,19 @@ def rebuild_workbook(wb, path) -> dict:
     def _fresh(r):
         return _num(r[FRESHNESS_COL - 1].value if FRESHNESS_COL - 1 < len(r) else None)
 
-    # Filter: every role at or above threshold — Match >= 60 and ATS >= 70.
-    # No top-N cap (standing rule, 12 Dec 2026): the Filtered sheet lists
-    # all qualifying roles, sorted Freshness then Match.
-    filtered = [r for r in rows if _fit(r) >= FIT_THRESHOLD and _ats(r) >= ATS_THRESHOLD]
+    def _citizen_blocked(r):
+        # Eligibility gate (filled above from JD text): citizen/PR-only ads
+        # are not applyable on an open work visa, whatever their scores.
+        if ELIGIBILITY_COL - 1 < len(r):
+            v = str(r[ELIGIBILITY_COL - 1].value or "")
+            return v.startswith("Blocked: citizen/PR only") or v.startswith("Blocked: NZ citizen only")
+        return False
+
+    # Filter: every role at or above threshold — Match >= 60 and ATS >= 70 —
+    # except citizen/PR-only roles, which go to Not Fit instead (12 Dec 2026).
+    # No top-N cap: the Filtered sheet lists all qualifying roles,
+    # sorted Freshness then Match.
+    filtered = [r for r in rows if _fit(r) >= FIT_THRESHOLD and _ats(r) >= ATS_THRESHOLD and not _citizen_blocked(r)]
 
     # Sort by Freshness first (newest ranks higher), then by Match Score
     filtered.sort(key=lambda r: (_fresh(r), _fit(r)), reverse=True)
@@ -749,8 +758,9 @@ def rebuild_workbook(wb, path) -> dict:
     fs.auto_filter.ref = f"A1:{get_column_letter(len(MASTER_COLUMNS))}{max(2, len(filtered) + 1)}"
 
     # ---------- Not Fit sheet (below-threshold roles from the master) ----------
-    # Complement of Filtered: every master row with Match < 60 or ATS < 70
-    # (standing rule, 12 Dec 2026; replaces the old Needs User Input tab).
+    # Complement of Filtered: every master row with Match < 60 or ATS < 70,
+    # plus citizen/PR-only rows however high they score (12 Dec 2026;
+    # replaces the old Needs User Input tab).
     # Sorted worst Match first so the very lowest scores sit at the top.
     if "Needs User Input" in wb.sheetnames:
         del wb["Needs User Input"]
@@ -767,7 +777,11 @@ def rebuild_workbook(wb, path) -> dict:
         cell.fill = copy(scell.fill)
         cell.alignment = copy(scell.alignment)
         cell.border = copy(scell.border)
-    not_fit = [r for r in rows if not (_fit(r) >= FIT_THRESHOLD and _ats(r) >= ATS_THRESHOLD)]
+    not_fit = [
+        r
+        for r in rows
+        if _citizen_blocked(r) or not (_fit(r) >= FIT_THRESHOLD and _ats(r) >= ATS_THRESHOLD)
+    ]
     not_fit.sort(key=lambda r: (_fit(r), _ats(r)))
     for ri, r in enumerate(not_fit, 2):
         for ci, c in enumerate(r, 1):
