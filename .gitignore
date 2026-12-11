@@ -1,6 +1,6 @@
 # Generated JD files
-/jds/*.json
-/jds/*.txt
+/nz-job-hunt/jds/*.json
+/nz-job-hunt/jds/*.txt
 
 # Version and cache files
 cv_versions.json
