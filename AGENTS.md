@@ -30,6 +30,10 @@ write it into this file in the same turn, then record a sync-log entry.
 - Experience basis (standing instruction, 12 Dec 2026): relevant field
   experience is 3.5 years (PowerSchool, Jul 2019–Jan 2023) plus ~1.5 years
   local NZ experience **not** in the field (AUT teaching/dissertation).
+  The PowerSchool role was **SaaS implementation consulting** (Application
+  Specialist / Implementation Consultant, 50+ institutions) — describe it
+  as SaaS consulting experience where relevant; Rahul has no Deals/M&A
+  consulting experience.
   `profile.json` therefore uses `seniority: intermediate` and
   `years_experience: 3.5`. Count the full 5 years only where the JD has no
   experience cap/range ceiling below 5 and the rest of the fit is strong
