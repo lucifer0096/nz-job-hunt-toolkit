@@ -80,11 +80,12 @@ write it into this file in the same turn, then record a sync-log entry.
   is tracker + scores updated for his review (Match/ATS/Freshness/Priority,
   Filtered/Ready views); updating the Master CVs with truthful keyword
   rewording is allowed.
-- Header location (standing instruction, 12 Dec 2026): put the **role's**
-  location at the top of the CV and cover letter, formatted
-  "`<City>, New Zealand`" (e.g. `Wellington, New Zealand` for Wellington
-  roles, `Auckland, New Zealand` for Auckland roles) — not Rahul's current
-  home location.
+- Header location (standing instruction, 12 Dec 2026): check the JD's
+  stated location for each role and put **that** at the top of the CV and
+  cover letter, formatted "`<Place>, New Zealand`" (e.g.
+  `Wellington, New Zealand` for Wellington roles, `Auckland, New Zealand`
+  for Auckland roles, and the JD's city for Hamilton/Tauranga/etc.) — not
+  Rahul's current home location, and never default to Wellington.
 - Output: DOCX only (Rahul converts to PDF himself when needed).
 - Destination: `E:\CV and Cover letter\<Company>\` (Linux:
   `/mnt/e/CV and Cover letter/<Company>/`), one folder per company, files
