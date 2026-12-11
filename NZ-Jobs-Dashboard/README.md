@@ -20,7 +20,7 @@ python3 daily_job_hunt.py --limit 9999 --min-fit 60 --weeks-back 3
 
 Scans jobs posted in previous **3 weeks**; matching `Match >= 60` + `ATS >= 70`; no job limit (`9999`); sources SEEK + Trade Me + LinkedIn + NZ Government + apply-link + fallback; score against `nz-job-hunt/profile.json` + private `Master CVs/`; update `nz-job-hunt/applications.xlsx`, `nz-job-hunt/scores.json`, `nz-job-hunt/jds/`, `nz-job-hunt/runs/`.
 
-**Tracker sheets:** Summary, Applications (master), Filtered (matching), Not Fit (below-threshold), Submitted, Ready (Not Submitted), Skipped, Interviews & Outcomes.
+**Tracker sheets:** Summary, Applications (master), Filtered (matching), Not Fit (below-threshold), Submitted, Ready (Not Submitted), Interviews & Outcomes.
 
 **Key columns:** Date · Company · Job Title · Source · Job URL · Location · Work Mode · Match Score · Resume Used · Cover Letter · Status · Notes · ATS Score · Date Posted · Date Closing. Others rendered.
 
