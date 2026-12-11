@@ -56,6 +56,12 @@ write it into this file in the same turn, then record a sync-log entry.
   evidence. JD-specific opening — no generic openings. Company paragraph from
   the JD. State genuine gaps honestly; never invent experience, metrics, or
   claims. Evidence lines are full verified lines, not invented summaries.
+- Voice (standing instruction, 12 Dec 2026): cover letters must sound human
+  and genuine, not AI-written. Use contractions, varied sentence length and
+  plain spoken phrasing; ground it in one or two specific concrete moments
+  from verified evidence. Avoid template structures, tool/technique
+  inventories, JD phrase-echoing and polished parallel lists. Read-aloud
+  test: if it sounds like a generated template, rewrite before saving.
 - ATS optimisation (standing instruction, 12 Dec 2026): for every tailored
   CV, check ATS keyword coverage against the JD and improve it by truthfully
   rewording existing verified content to match JD keywords/phrasing where
