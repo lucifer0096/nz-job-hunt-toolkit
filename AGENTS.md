@@ -92,6 +92,9 @@ write it into this file in the same turn, then record a sync-log entry.
   `origin/main` if the daily workflow has pushed meanwhile). The GitHub
   remote is **public**: personal-data files are synced repo↔E-drive only
   and must not be newly committed/pushed; code is what syncs to git.
+  `applications.xlsx` specifically is untracked + gitignored (removed
+  from git 12 Dec 2026) — it lives only in the repo working copy and the
+  E-drive copy, and the daily workflow must not re-add it.
 - Run the tracker rebuild script after every tracker change, every time.
 - Formatting: autofit columns to width, centre-aligned, exactly as Rahul
   last arranged it. Sheets: Applications, Filtered, Not Fit, Submitted,
