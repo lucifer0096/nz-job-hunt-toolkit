@@ -27,8 +27,8 @@ on:
         default: "false"
         required: false
       weeks_back:
-        description: "Scan jobs posted in previous N weeks (default: 3)"
-        default: "3"
+        description: "Scan jobs posted in previous N weeks (default: 4)"
+        default: "4"
         required: false
 
 # Never let two daily hunts race each other's pushes to main.
@@ -83,7 +83,7 @@ jobs:
           python3 daily_job_hunt.py \
             --limit "${{ github.event.inputs.limit || '9999' }}" \
             --min-fit "${{ github.event.inputs.min_fit || '60' }}" \
-            --weeks-back "${{ github.event.inputs.weeks_back || '3' }}"
+            --weeks-back "${{ github.event.inputs.weeks_back || '4' }}"
           # failure not blocked here? failure alerts run on workflow failure
 
       - name: Save run snapshot

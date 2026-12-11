@@ -4,9 +4,11 @@ Master log: "Applications" sheet. Columns: Date, Company, Job Title, Source, Job
 URL, Location, Work Mode, Match Score, Resume Used, Cover Letter, Status, Notes,
 ATS Score (column M).
 
-Per-status group sheets are generated from the master: Submitted, Needs User
-Input, Ready (Not Submitted), Skipped, Interviews & Outcomes, plus a Summary
-sheet. This mirrors the aussie-job-hunt source workflow (group_tracker.py).
+Per-status group sheets are generated from the master: Submitted,
+Ready (Not Submitted), Skipped, Interviews & Outcomes, plus a Filtered sheet
+(every Match >= 60 and ATS >= 70 role), a Not Fit sheet (the below-threshold
+complement, worst first) and a Summary sheet. This mirrors the
+aussie-job-hunt source workflow (group_tracker.py).
 
     python tracker.py init
     python tracker.py import-scores ../scores.json
@@ -35,24 +37,27 @@ except ImportError as exc:  # pragma: no cover
 
 MASTER_SHEET = "Applications"
 FILTERED_SHEET = "Filtered"
+NOT_FIT_SHEET = "Not Fit"
 FIT_THRESHOLD = 60.0
 ATS_THRESHOLD = 70.0
 GROUPS = [
     ("Submitted", ["Submitted", "Applied"], "2E7D32"),
-    ("Needs User Input", ["Needs user input"], "E65100"),
     ("Ready (Not Submitted)", ["Ready (not submitted)"], "F9A825"),
     ("Skipped", ["Skipped"], "757575"),
     ("Interviews & Outcomes", ["Interview", "Offer", "Rejected", "Unconfirmed"], "1565C0"),
 ]
 # Working tabs that are always present. Other group tabs (Interviews & Outcomes)
 # are only recreated when they have rows, so a tab the user removed stays removed.
-CORE_GROUP_SHEETS = {"Submitted", "Needs User Input", "Ready (Not Submitted)", "Skipped"}
+CORE_GROUP_SHEETS = {"Submitted", "Ready (Not Submitted)", "Skipped"}
 STATUS_COL = 11  # K - Status in the master sheet (1-based)
+MATCH_COL = 8  # H - Match Score in the master sheet (1-based)
 ATS_COL = 13  # M - ATS Score in the master sheet (1-based)
 FRESHNESS_COL = 16  # P - Freshness Score in the master sheet (1-based)
 FRESHNESS_HEADER = "Freshness Score"
 PRIORITY_COL = 17  # Q - Priority Score in the master sheet (1-based)
 PRIORITY_HEADER = "Priority Score"
+ELIGIBILITY_COL = 18  # R - Eligibility gate in the master sheet (1-based)
+ELIGIBILITY_HEADER = "Eligibility"
 # Ranking blend for Priority Score. Freshness carries the highest weight so the
 # newest postings surface first; Match is the secondary signal. Weights must sum
 # to 1.0. Change these two numbers to re-tune the ranking.
@@ -81,6 +86,7 @@ MASTER_COLUMNS = [
     ("Date Closing", 12),
     ("Freshness Score", 14),
     ("Priority Score", 14),
+    ("Eligibility", 26),
 ]
 
 HEADER_FILL = PatternFill("solid", fgColor="1F3864")
@@ -324,6 +330,132 @@ def _ensure_priority_column(src, rows) -> None:
         src.cell(row=r[0].row, column=PRIORITY_COL, value=priority_score(match, fresh))
 
 
+def _score_fill(score):
+    """Light row fill for a Match Score: red (low) -> yellow (~70) -> green (high).
+
+    Mapped over 40..100 so the tracker range (roughly 40-100) uses the full
+    gradient. Light fills keep the default black/centre text readable.
+    Returns None for a missing/non-numeric score (row left unfilled).
+    """
+    try:
+        value = float(score)
+    except (TypeError, ValueError):
+        return None
+    t = (value - 40.0) / 60.0
+    t = max(0.0, min(1.0, t))
+    red_c = (245, 110, 110)
+    mid_c = (255, 235, 160)
+    grn_c = (140, 220, 140)
+    if t < 0.5:
+        a, b, u = red_c, mid_c, t * 2
+    else:
+        a, b, u = mid_c, grn_c, (t - 0.5) * 2
+    rgb = tuple(round(a[i] + (b[i] - a[i]) * u) for i in range(3))
+    return PatternFill("solid", fgColor="".join(f"{c:02X}" for c in rgb))
+
+
+def _eligibility_gate(jd_text: str, work_rights: str = "unknown", never_claim: str = "") -> str:
+    """Hard eligibility gate from JD text: Pass / Check: ... / Blocked: ...
+
+    Deliberately NOT blended into Match/Priority: a citizen-only or
+    Top-Secret-clearance ad must not average away into a high score.
+    An open work visa is neither NZ citizenship nor permanent residency,
+    so "citizens or permanent residents" wording blocks it.
+    """
+    import re
+
+    t = re.sub(r"\s+", " ", (jd_text or "").lower())
+    rights = (work_rights or "unknown").strip().lower()
+    is_citizen = rights == "citizen"
+    is_res_or_cit = rights in ("citizen", "resident")
+
+    # --- Blocked ---
+    if re.search(r"(must be|must hold|only|applicants must)[^.]{0,80}(citizens?|permanent residents?)", t) and re.search(
+        r"citizens?\s+or\s+(?:new zealand\s+)?permanent\s+residents?", t
+    ) and not is_res_or_cit:
+        return "Blocked: citizen/PR only"
+    if re.search(r"(must hold|must have|must be)[^.]{0,60}(residency or citizenship|citizenship or residency|permanent residency)", t) and not is_res_or_cit:
+        return "Blocked: citizen/PR only"
+    if re.search(r"must be (?:a )?(?:nz|new zealand) citizen", t) and not is_citizen:
+        return "Blocked: NZ citizen only"
+    if re.search(r"must be (?:a )?(?:nz|new zealand) (?:permanent )?resident", t) and not is_res_or_cit:
+        return "Blocked: NZ resident only"
+    if re.search(r"top secret clearance|clearance[^.]{0,60}top secret", t) and not is_citizen:
+        return "Blocked: Top Secret clearance"
+    if re.search(r"no (visa )?sponsorship|unable to sponsor|cannot sponsor|sponsorship is not available", t) and rights in (
+        "needs_sponsorship",
+        "student_visa",
+        "unknown",
+        "",
+    ):
+        return "Blocked: no sponsorship"
+
+    # --- Check (needs human confirmation; not an automatic blocker) ---
+    if re.search(r"security clearance|secret clearance|confidential clearance|nv1|nv2|nv-1|nv-2", t):
+        return "Check: security clearance"
+    never_l = (never_claim or "").lower()
+    if "driver licence" in never_l and re.search(
+        r"(current|full|clean)?\s*(nz\s*)?driver'?s licence", t
+    ) and re.search(r"licence", t):
+        # A licence is mentioned and the profile never-claims it: flag, don't block.
+        if re.search(r"(must hold|current|full|clean|required|ability to meet)", t):
+            return "Check: driver licence required"
+    if re.search(r"police vetting|police check|safety check|character check", t):
+        return "Check: police vetting/check"
+    if re.search(r"nz citizen|new zealand citizen|nz resident|permanent resident", t):
+        return "Check: citizenship/residency wording"
+    return "Pass"
+
+
+def _ensure_eligibility_column(src, rows, workspace) -> None:
+    """Fill the Eligibility gate column (R) on the master sheet from JD texts."""
+    workspace = Path(workspace)
+    work_rights, never_claim = "unknown", ""
+    profile_path = workspace / "profile.json"
+    if profile_path.is_file():
+        try:
+            prof = json.loads(profile_path.read_text(encoding="utf-8", errors="ignore"))
+            work_rights = str(prof.get("work_rights", "unknown") or "unknown")
+            never_claim = str(prof.get("never_claim", "") or "")
+        except Exception:
+            pass
+    texts: dict = {}
+    jd_dir = workspace / "jds"
+    if jd_dir.is_dir():
+        for p in jd_dir.glob("*.json"):
+            try:
+                data = json.loads(p.read_text(encoding="utf-8", errors="ignore"))
+            except Exception:
+                continue
+            # Full-URL key: _norm_key collapses every jobs.govt.nz URL to the
+            # same key, which would mix up govt JDs.
+            key = str(data.get("url", "") or "").strip().lower().rstrip("/")
+            if key and key not in texts:
+                texts[key] = str(data.get("text", "") or "")
+    for r in rows:
+        url = str(r[4].value or "") if len(r) > 4 else ""
+        key = url.strip().lower().rstrip("/")
+        text = texts.get(key, "") if key else ""
+        value = _eligibility_gate(text, work_rights, never_claim) if text else "Check: no JD text"
+        src.cell(row=r[0].row, column=ELIGIBILITY_COL, value=value)
+
+
+def _color_code_master_rows(ws) -> None:
+    """Colour-code Applications data rows by Match Score (entire row fill).
+
+    Applied on every rebuild (standing rule, 12 Dec 2026) so colours always
+    reflect the current Match Scores. Header row is left untouched.
+    """
+    headers = [c.value for c in ws[1]]
+    match_col = headers.index("Match Score") + 1 if "Match Score" in headers else MATCH_COL
+    ncols = len(headers) or ws.max_column
+    for r in range(2, ws.max_row + 1):
+        fill = _score_fill(ws.cell(row=r, column=match_col).value)
+        for c in range(1, ncols + 1):
+            cell = ws.cell(row=r, column=c)
+            cell.fill = fill if fill is not None else PatternFill(fill_type=None)
+
+
 def rebuild_workbook(wb, path) -> dict:
     """Rebuild the per-status group sheets from the master Applications sheet."""
     src = wb[MASTER_SHEET]
@@ -344,19 +476,26 @@ def rebuild_workbook(wb, path) -> dict:
         if _prev.has_style:
             _cell.font = copy(_prev.font); _cell.fill = copy(_prev.fill); _cell.alignment = copy(_prev.alignment); _cell.border = copy(_prev.border)
         src.column_dimensions[get_column_letter(_ci)].width = 14
+    if ELIGIBILITY_HEADER not in [c.value for c in src[1]]:
+        _ci = src.max_column + 1
+        _cell = src.cell(1, _ci, ELIGIBILITY_HEADER)
+        _prev = src.cell(1, _ci - 1)
+        if _prev.has_style:
+            _cell.font = copy(_prev.font); _cell.fill = copy(_prev.fill); _cell.alignment = copy(_prev.alignment); _cell.border = copy(_prev.border)
+        src.column_dimensions[get_column_letter(_ci)].width = 26
     header = [c for c in src[1]]
     widths = {k: v.width for k, v in src.column_dimensions.items()}
     rows = [r for r in src.iter_rows(min_row=2) if any(c.value not in (None, "") for c in r)]
     _ensure_freshness_column(src, rows, Path(path).parent)
     _ensure_priority_column(src, rows)
+    _ensure_eligibility_column(src, rows, Path(path).parent)
+    _color_code_master_rows(src)
 
     src.freeze_panes = "A2"
     src.auto_filter.ref = f"A1:{get_column_letter(len(MASTER_COLUMNS))}{src.max_row}"
 
     for name, statuses, colour in GROUPS:
         picked = [r for r in rows if str(r[STATUS_COL - 1].value or "").strip() in statuses]
-        if name == "Needs User Input":
-            picked += [r for r in rows if not known(r[STATUS_COL - 1].value)]
         # Core working tabs are always kept; other tabs (e.g. Interviews &
         # Outcomes) are only recreated when they have matching rows, so tabs
         # the user removed stay removed.
@@ -379,6 +518,7 @@ def rebuild_workbook(wb, path) -> dict:
                 n = ws.cell(ri, ci, datekey(c.value) if ci == 1 else c.value)
                 if c.has_style:
                     n.font = copy(c.font)
+                    n.fill = copy(c.fill)
                     n.alignment = copy(c.alignment)
                     n.number_format = c.number_format
                 tgt = c.hyperlink.target if c.hyperlink else None
@@ -428,22 +568,19 @@ def rebuild_workbook(wb, path) -> dict:
     def _fresh(r):
         return _num(r[FRESHNESS_COL - 1].value if FRESHNESS_COL - 1 < len(r) else None)
 
-    # Small sample size (top N roles to display)
-    MAX_FILTERED = 10
-    
-    # Filter: Match >= 60 and ATS >= 70 (keep existing thresholds)
+    # Filter: every role at or above threshold — Match >= 60 and ATS >= 70.
+    # No top-N cap (standing rule, 12 Dec 2026): the Filtered sheet lists
+    # all qualifying roles, sorted Freshness then Match.
     filtered = [r for r in rows if _fit(r) >= FIT_THRESHOLD and _ats(r) >= ATS_THRESHOLD]
-    
+
     # Sort by Freshness first (newest ranks higher), then by Match Score
     filtered.sort(key=lambda r: (_fresh(r), _fit(r)), reverse=True)
-    
-    # Limit to small sample size
-    filtered = filtered[:MAX_FILTERED]
     for ri, r in enumerate(filtered, 2):
         for ci, c in enumerate(r, 1):
             n = fs.cell(ri, ci, datekey(c.value) if ci == 1 else c.value)
             if c.has_style:
                 n.font = copy(c.font)
+                n.fill = copy(c.fill)
                 n.alignment = copy(c.alignment)
                 n.number_format = c.number_format
             tgt = c.hyperlink.target if c.hyperlink else None
@@ -457,6 +594,44 @@ def rebuild_workbook(wb, path) -> dict:
     fs.freeze_panes = "A2"
     fs.auto_filter.ref = f"A1:{get_column_letter(len(MASTER_COLUMNS))}{max(2, len(filtered) + 1)}"
 
+    # ---------- Not Fit sheet (below-threshold roles from the master) ----------
+    # Complement of Filtered: every master row with Match < 60 or ATS < 70
+    # (standing rule, 12 Dec 2026; replaces the old Needs User Input tab).
+    # Sorted worst Match first so the very lowest scores sit at the top.
+    if "Needs User Input" in wb.sheetnames:
+        del wb["Needs User Input"]
+    if NOT_FIT_SHEET in wb.sheetnames:
+        del wb[NOT_FIT_SHEET]
+    nfs = wb.create_sheet(NOT_FIT_SHEET)
+    nfs.sheet_properties.tabColor = "B71C1C"
+    for i, h in enumerate(header, 1):
+        cell = nfs.cell(1, i, h.value)
+        scell = src.cell(1, i, h.value)
+        cell.font = copy(scell.font)
+        cell.fill = copy(scell.fill)
+        cell.alignment = copy(scell.alignment)
+        cell.border = copy(scell.border)
+    not_fit = [r for r in rows if not (_fit(r) >= FIT_THRESHOLD and _ats(r) >= ATS_THRESHOLD)]
+    not_fit.sort(key=lambda r: (_fit(r), _ats(r)))
+    for ri, r in enumerate(not_fit, 2):
+        for ci, c in enumerate(r, 1):
+            n = nfs.cell(ri, ci, datekey(c.value) if ci == 1 else c.value)
+            if c.has_style:
+                n.font = copy(c.font)
+                n.fill = copy(c.fill)
+                n.alignment = copy(c.alignment)
+                n.number_format = c.number_format
+            tgt = c.hyperlink.target if c.hyperlink else None
+            if tgt and not any(ch.isspace() for ch in tgt):
+                n.hyperlink = tgt
+            elif ci == 5 and isinstance(c.value, str) and str(c.value).startswith("http") and not any(ch.isspace() for ch in str(c.value).strip()):
+                n.hyperlink = c.value
+                n.font = Font(color="0563C1", underline="single")
+    for k, w in widths.items():
+        nfs.column_dimensions[k].width = w
+    nfs.freeze_panes = "A2"
+    nfs.auto_filter.ref = f"A1:{get_column_letter(len(MASTER_COLUMNS))}{max(2, len(not_fit) + 1)}"
+
     # Summary section (only if the user has kept that tab)
     if "Summary" in wb.sheetnames:
         s = wb["Summary"]
@@ -467,7 +642,7 @@ def rebuild_workbook(wb, path) -> dict:
             s.cell(i, 1, name)
             s.cell(i, 2, "=" + f)
 
-    order = [MASTER_SHEET, FILTERED_SHEET]
+    order = [MASTER_SHEET, FILTERED_SHEET, NOT_FIT_SHEET]
     if "Summary" in wb.sheetnames:
         order.insert(0, "Summary")
     order += [g[0] for g in GROUPS if g[0] in wb.sheetnames]

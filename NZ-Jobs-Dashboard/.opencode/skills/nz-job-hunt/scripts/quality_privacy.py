@@ -217,7 +217,7 @@ TRACKER_REQUIRED_COLUMNS = [
     "Date Posted", "Date Closing",
 ]
 
-TRACKER_GROUP_SHEETS = ["Submitted", "Needs User Input", "Ready (Not Submitted)", "Skipped", "Interviews & Outcomes"]
+TRACKER_GROUP_SHEETS = ["Submitted", "Not Fit", "Ready (Not Submitted)", "Skipped", "Interviews & Outcomes"]
 
 SCORE_REQUIRED_KEYS = [
     "jd", "title", "company", "fit_score", "band", "components", "matched_skills",

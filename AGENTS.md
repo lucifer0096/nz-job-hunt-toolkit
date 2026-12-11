@@ -27,6 +27,14 @@ write it into this file in the same turn, then record a sync-log entry.
   local. Never commit personal data, never push it, and never submit an
   application — Rahul submits every application personally.
 - EY: already applied — never suggest re-applying.
+- Experience basis (standing instruction, 12 Dec 2026): relevant field
+  experience is 3.5 years (PowerSchool, Jul 2019–Jan 2023) plus ~1.5 years
+  local NZ experience **not** in the field (AUT teaching/dissertation).
+  `profile.json` therefore uses `seniority: intermediate` and
+  `years_experience: 3.5`. Count the full 5 years only where the JD has no
+  experience cap/range ceiling below 5 and the rest of the fit is strong
+  enough not to drop the role over years alone; never present the local
+  non-field years as field years.
 
 ## CV and cover letter format (locked 11 Dec 2026, restored 12 Dec 2026)
 
@@ -44,6 +52,18 @@ write it into this file in the same turn, then record a sync-log entry.
   evidence. JD-specific opening — no generic openings. Company paragraph from
   the JD. State genuine gaps honestly; never invent experience, metrics, or
   claims. Evidence lines are full verified lines, not invented summaries.
+- ATS optimisation (standing instruction, 12 Dec 2026): for every tailored
+  CV, check ATS keyword coverage against the JD and improve it by truthfully
+  rewording existing verified content to match JD keywords/phrasing where
+  the evidence genuinely supports it; then regenerate/report the updated ATS
+  score. Never exaggerate, invent claims, or keyword-stuff unproven terms;
+  genuine gaps (e.g. no aged-care domain experience) stay honest gaps.
+  Report old → new ATS with the component breakdown.
+- No tailored CVs or cover letters unless Rahul explicitly asks for them in
+  that message (standing instruction, 12 Dec 2026). Default end-to-end work
+  is tracker + scores updated for his review (Match/ATS/Freshness/Priority,
+  Filtered/Ready views); updating the Master CVs with truthful keyword
+  rewording is allowed.
 - Output: DOCX only (Rahul converts to PDF himself when needed).
 - Destination: `E:\CV and Cover letter\<Company>\` (Linux:
   `/mnt/e/CV and Cover letter/<Company>/`), one folder per company, files
@@ -63,11 +83,33 @@ write it into this file in the same turn, then record a sync-log entry.
     `/mnt/e/NZ-Jobs-Dashboard/nz-job-hunt/applications.xlsx` and `scores.json`
   This pair is the exception to the "do not work in /mnt/e copies" rule in
   the shared rulebook — syncing these files is required.
+- Git ↔ Windows sync (standing instruction, 12 Dec 2026): after every
+  change — (1) rebuild the tracker, (2) mirror `applications.xlsx`,
+  `scores.json`, `profile.json` and any edited Master CVs to their
+  E-drive copies and verify matching hashes, (3) copy changed code
+  (`app/`, `scripts/`, skill scripts) to the E-drive project copy,
+  (4) `git fetch` first, commit code changes and push (rebase onto
+  `origin/main` if the daily workflow has pushed meanwhile). The GitHub
+  remote is **public**: personal-data files are synced repo↔E-drive only
+  and must not be newly committed/pushed; code is what syncs to git.
 - Run the tracker rebuild script after every tracker change, every time.
 - Formatting: autofit columns to width, centre-aligned, exactly as Rahul
-  last arranged it. Sheets: Applications, Filtered, Submitted,
-  Needs User Input, Ready (Not Submitted), Skipped. Never delete a sheet,
+  last arranged it. Sheets: Applications, Filtered, Not Fit, Submitted,
+  Ready (Not Submitted), Skipped. Never delete a sheet,
   tab, file, or folder without Rahul's explicit confirmation in that message.
+- Filtered sheet: every role at or above threshold (Match ≥ 60 and
+  ATS ≥ 70), no top-N cap (standing instruction, 12 Dec 2026).
+- Not Fit sheet (12 Dec 2026, replaces the old Needs User Input tab):
+  every master role below threshold (Match < 60 or ATS < 70), worst
+  Match first. Skipped remains the separate status-based tab.
+- Colour coding (12 Dec 2026): Applications master rows carry an entire-row
+  light fill by Match Score, red (low, ~40) through yellow (~70) to green
+  (100), re-applied on every rebuild in `tracker.py`
+  (`_color_code_master_rows`).
+- Eligibility gate (12 Dec 2026): final tracker column `Eligibility`
+  (Pass / Check: … / Blocked: …) computed from JD text on every rebuild.
+  It is a hard gate, not blended into Match/Priority — citizen/PR-only
+  and Top-Secret-clearance roles show Blocked even if their scores are high.
 - Preserve Rahul's manual edits to either copy (for example names he types
   beside links). Rebuilds merge; they do not overwrite manual edits.
 - After any edit: copy `applications.xlsx` and `scores.json` to both
