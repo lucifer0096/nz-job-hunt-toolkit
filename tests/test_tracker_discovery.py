@@ -89,6 +89,23 @@ class TestTracker(unittest.TestCase):
             self.assertNotIn("CitizenCo", filtered_companies)
             self.assertIn("CitizenCo", not_fit_companies)
 
+    def test_parked_role_goes_to_not_fit_not_filtered(self):
+        # A role Rahul rules out (status Skipped) must land in Not Fit even
+        # though its scores clear the thresholds, and must leave Filtered.
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp)
+            tr.init_workbook(ws, force=True)
+            tr.add_row(ws, "Shortlist", {"company": "Powerco", "role": "SAP Application Support Specialist", "fit": 87, "ats": 90, "url": "https://nz.seek.com/job/96343563", "status": "Skipped"})
+            tr.add_row(ws, "Shortlist", {"company": "Acme", "role": "Data Analyst", "fit": 87, "ats": 90, "url": "https://nz.seek.com/job/1", "status": "Shortlisted"})
+            wb = __import__("openpyxl").load_workbook(ws / "applications.xlsx")
+            filtered_companies = [r[1] for r in wb["Filtered"].iter_rows(min_row=2, values_only=True) if any(r)]
+            not_fit_companies = [r[1] for r in wb["Not Fit"].iter_rows(min_row=2, values_only=True) if any(r)]
+            ready_companies = [r[1] for r in wb["Ready (Not Submitted)"].iter_rows(min_row=2, values_only=True) if any(r)]
+            self.assertNotIn("Powerco", filtered_companies)
+            self.assertIn("Powerco", not_fit_companies)
+            self.assertNotIn("Powerco", ready_companies)
+            self.assertIn("Acme", filtered_companies)
+
     def test_priority_score_blends_match_and_freshness(self):
         # Freshness carries the highest weight (60%) with Match secondary (40%).
         self.assertEqual(tr.priority_score(90, 100), 96.0)

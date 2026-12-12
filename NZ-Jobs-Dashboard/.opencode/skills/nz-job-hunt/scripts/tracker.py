@@ -40,6 +40,10 @@ FILTERED_SHEET = "Filtered"
 NOT_FIT_SHEET = "Not Fit"
 FIT_THRESHOLD = 60.0
 ATS_THRESHOLD = 70.0
+# Statuses that park a role in Not Fit regardless of its scores. Used when
+# Rahul rules a role out (e.g. a support role that is not the kind of work he
+# wants) without deleting the row or distorting its Match/ATS scores.
+PARKED_STATUSES = {"Skipped", "Not fit", "Not Fit"}
 GROUPS = [
     ("Submitted", ["Submitted", "Applied"], "2E7D32"),
     ("Ready (Not Submitted)", ["Ready (not submitted)"], "F9A825"),
@@ -731,10 +735,13 @@ def rebuild_workbook(wb, path) -> dict:
         return False
 
     # Filter: every role at or above threshold — Match >= 60 and ATS >= 70 —
-    # except citizen/PR-only roles, which go to Not Fit instead (12 Dec 2026).
-    # No top-N cap: the Filtered sheet lists all qualifying roles,
-    # sorted Freshness then Match.
-    filtered = [r for r in rows if _fit(r) >= FIT_THRESHOLD and _ats(r) >= ATS_THRESHOLD and not _citizen_blocked(r)]
+    # except citizen/PR-only roles and roles Rahul has parked (status Skipped),
+    # which go to Not Fit instead (12 Dec 2026).
+    def _parked(r):
+        return str(r[STATUS_COL - 1].value or "").strip() in PARKED_STATUSES
+
+    filtered = [r for r in rows if _fit(r) >= FIT_THRESHOLD and _ats(r) >= ATS_THRESHOLD and not _citizen_blocked(r) and not _parked(r)]
+
 
     # Sort by Freshness first (newest ranks higher), then by Match Score
     filtered.sort(key=lambda r: (_fresh(r), _fit(r)), reverse=True)
@@ -759,8 +766,9 @@ def rebuild_workbook(wb, path) -> dict:
 
     # ---------- Not Fit sheet (below-threshold roles from the master) ----------
     # Complement of Filtered: every master row with Match < 60 or ATS < 70,
-    # plus citizen/PR-only rows however high they score (12 Dec 2026;
-    # replaces the old Needs User Input tab).
+    # plus citizen/PR-only rows however high they score and rows Rahul has
+    # parked with a PARKED_STATUSES status (12 Dec 2026; replaces the old
+    # Needs User Input tab).
     # Sorted worst Match first so the very lowest scores sit at the top.
     if "Needs User Input" in wb.sheetnames:
         del wb["Needs User Input"]
@@ -780,7 +788,9 @@ def rebuild_workbook(wb, path) -> dict:
     not_fit = [
         r
         for r in rows
-        if _citizen_blocked(r) or not (_fit(r) >= FIT_THRESHOLD and _ats(r) >= ATS_THRESHOLD)
+        if _parked(r)
+        or _citizen_blocked(r)
+        or not (_fit(r) >= FIT_THRESHOLD and _ats(r) >= ATS_THRESHOLD)
     ]
     not_fit.sort(key=lambda r: (_fit(r), _ats(r)))
     for ri, r in enumerate(not_fit, 2):
