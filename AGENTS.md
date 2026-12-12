@@ -75,6 +75,15 @@ write it into this file in the same turn, then record a sync-log entry.
   score. Never exaggerate, invent claims, or keyword-stuff unproven terms;
   genuine gaps (e.g. no aged-care domain experience) stay honest gaps.
   Report old → new ATS with the component breakdown.
+- Portfolio project swaps (standing instruction, 12 Dec 2026): Rahul has
+  given permission to switch the projects shown in a tailored CV for ones
+  that align more closely with the JD. All of his projects live in public
+  GitHub repos under `github.com/lucifer0096` (`data-portfolio`,
+  `Messy-dataset`, `FPL-Analytics`, `NBA-Analytics`, `IPL-Analytics`,
+  `Formfill-AI`, `CodeBase_EcoPrompt`, and the data-cleaning repos). Read a
+  project's README before describing it and keep every claim and figure to
+  what the repo actually shows; never invent metrics. Master CVs stay as
+  they are unless Rahul asks.
 - No tailored CVs or cover letters unless Rahul explicitly asks for them in
   that message (standing instruction, 12 Dec 2026). Default end-to-end work
   is tracker + scores updated for his review (Match/ATS/Freshness/Priority,
