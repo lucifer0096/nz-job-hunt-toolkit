@@ -727,11 +727,13 @@ def rebuild_workbook(wb, path) -> dict:
         return _num(r[FRESHNESS_COL - 1].value if FRESHNESS_COL - 1 < len(r) else None)
 
     def _citizen_blocked(r):
-        # Eligibility gate (filled above from JD text): citizen/PR-only ads
-        # are not applyable on an open work visa, whatever their scores.
+        # Eligibility gate (filled above from JD text). Any "Blocked" verdict
+        # is a hard gate: citizen/PR-only ads and Top Secret clearance roles
+        # are not applyable on an open work visa, whatever their scores, so
+        # they belong on Not Fit rather than Filtered (12 Dec 2026).
         if ELIGIBILITY_COL - 1 < len(r):
             v = str(r[ELIGIBILITY_COL - 1].value or "")
-            return v.startswith("Blocked: citizen/PR only") or v.startswith("Blocked: NZ citizen only")
+            return v.startswith("Blocked")
         return False
 
     # Filter: every role at or above threshold — Match >= 60 and ATS >= 70 —
