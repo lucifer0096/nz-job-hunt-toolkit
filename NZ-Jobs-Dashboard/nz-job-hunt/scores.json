@@ -36926,6 +36926,170 @@
     }
   },
   {
+    "jd": "https://nz.linkedin.com/jobs/view/senior-data-and-insights-analyst-at-te-omanga-hospice-4499178283",
+    "title": "Senior Data and Insights Analyst",
+    "company": "Te Omanga Hospice",
+    "fit_score": 63.0,
+    "band": "possible",
+    "components": {
+      "skills": 16.0,
+      "title": 9.0,
+      "seniority": 15.0,
+      "location": 15.0,
+      "salary": 5.0,
+      "rights": 3.0
+    },
+    "matched_skills": [
+      "Power BI",
+      "Excel"
+    ],
+    "missing_skills": [
+      "communication",
+      "problem solving",
+      "palliative"
+    ],
+    "required_missing": [
+      "communication",
+      "problem solving",
+      "palliative"
+    ],
+    "eligibility": {
+      "status": "unknown",
+      "reasons": []
+    },
+    "salary": {
+      "jd_low": null,
+      "jd_high": null,
+      "target": 80000
+    },
+    "seniority": {
+      "ad": "senior",
+      "you": "senior"
+    },
+    "flags": [
+      "3 required skill(s) missing"
+    ],
+    "summary": "63.0/100 (possible). Strong on: Power BI, Excel. Gaps: communication, problem solving, palliative.",
+    "sections": {
+      "required": {
+        "demanded": [
+          "Power BI",
+          "Excel",
+          "communication",
+          "problem solving",
+          "palliative"
+        ],
+        "matched": [
+          "Power BI",
+          "Excel"
+        ],
+        "missing": [
+          "communication",
+          "problem solving",
+          "palliative"
+        ]
+      },
+      "preferred": {
+        "demanded": [],
+        "matched": [],
+        "missing": []
+      },
+      "nice_to_have": {
+        "demanded": [],
+        "matched": [],
+        "missing": []
+      },
+      "required_missing": [
+        "communication",
+        "problem solving",
+        "palliative"
+      ],
+      "preferred_missing": [],
+      "nice_to_have_missing": []
+    },
+    "evidence": [
+      {
+        "skill": "Power BI",
+        "source": "profile.json",
+        "snippet": "Power BI",
+        "matched": true
+      },
+      {
+        "skill": "Excel",
+        "source": "profile.json",
+        "snippet": "Excel",
+        "matched": true
+      }
+    ],
+    "eligibility_details": {
+      "nz_citizen_required": false,
+      "nz_resident_required": false,
+      "citizen_or_resident_required": false,
+      "work_rights_required": false,
+      "sponsorship_unavailable": false,
+      "security_clearance_required": false,
+      "police_check_required": false,
+      "clearance_markers": [],
+      "licences_required": [],
+      "your_work_rights": "open_work_visa",
+      "explicit_gaps": []
+    },
+    "seniority_detail": {
+      "ad_level": "senior",
+      "you_level": "senior",
+      "ad_years_required": null,
+      "your_years": 5,
+      "years_meet": null,
+      "match_ratio": 0.5
+    },
+    "salary_detail": {
+      "jd_low": null,
+      "jd_high": null,
+      "high_confidence": false
+    },
+    "total_rewards": {
+      "total_rewards": [
+        "professional development"
+      ],
+      "has_extra_rewards": true
+    },
+    "title_synonyms": [
+      "data analyst",
+      "data analytics",
+      "analytics analyst",
+      "reporting analyst",
+      "insights analyst",
+      "BI analyst",
+      "business intelligence analyst",
+      "data reporting analyst"
+    ],
+    "title_family": "data analytics",
+    "semantic": {
+      "available": false,
+      "similarity": null,
+      "note": "Local Ollama not reachable; keyword matching only. Start Ollama + pull embedding model to enable."
+    },
+    "rubric": {
+      "version": "1.0",
+      "weights": {
+        "skills": 40,
+        "title": 15,
+        "seniority": 15,
+        "location": 15,
+        "salary": 10,
+        "rights": 5
+      },
+      "default_weights": {
+        "skills": 40,
+        "title": 15,
+        "seniority": 15,
+        "location": 15,
+        "salary": 10,
+        "rights": 5
+      }
+    }
+  },
+  {
     "jd": "https://nz.seek.com/job/96158541",
     "title": "Supply Chain Analyst",
     "company": "",
@@ -43478,6 +43642,268 @@
     "ats_score": 56.7
   },
   {
+    "jd": "https://nz.linkedin.com/jobs/view/reporting-and-data-analyst-at-intellihub-group-4491353735",
+    "title": "Reporting and Data Analyst",
+    "company": "Intellihub Group",
+    "fit_score": 59.9,
+    "band": "skip",
+    "components": {
+      "skills": 11.4,
+      "title": 15.0,
+      "seniority": 10.5,
+      "location": 15.0,
+      "salary": 5.0,
+      "rights": 3.0
+    },
+    "matched_skills": [
+      "SQL",
+      "Python",
+      "R",
+      "Power BI",
+      "Statistics",
+      "reporting"
+    ],
+    "missing_skills": [
+      "communication",
+      "collaboration",
+      "problem solving",
+      "presentation",
+      "databricks",
+      "azure",
+      "aws",
+      "dax",
+      "power query",
+      "visualisation",
+      "ssis",
+      "microsoft power bi",
+      "reports",
+      "operational reporting",
+      "business reporting"
+    ],
+    "required_missing": [
+      "communication",
+      "problem solving",
+      "presentation",
+      "databricks",
+      "azure",
+      "aws",
+      "dax",
+      "power query",
+      "visualisation",
+      "ssis",
+      "microsoft power bi",
+      "reports",
+      "operational reporting",
+      "business reporting"
+    ],
+    "eligibility": {
+      "status": "unknown",
+      "reasons": []
+    },
+    "salary": {
+      "jd_low": null,
+      "jd_high": null,
+      "target": 80000
+    },
+    "seniority": {
+      "ad": "intermediate",
+      "you": "senior"
+    },
+    "flags": [
+      "14 required skill(s) missing"
+    ],
+    "summary": "59.9/100 (skip). Strong on: SQL, Python, R, Power BI, Statistics, reporting. Gaps: communication, collaboration, problem solving, presentation, databricks, azure.",
+    "sections": {
+      "required": {
+        "demanded": [
+          "SQL",
+          "Python",
+          "R",
+          "Power BI",
+          "Statistics",
+          "communication",
+          "problem solving",
+          "presentation",
+          "databricks",
+          "azure",
+          "aws",
+          "dax",
+          "power query",
+          "visualisation",
+          "reporting",
+          "ssis",
+          "microsoft power bi",
+          "reports",
+          "operational reporting",
+          "business reporting"
+        ],
+        "matched": [
+          "SQL",
+          "Python",
+          "R",
+          "Power BI",
+          "Statistics",
+          "reporting"
+        ],
+        "missing": [
+          "communication",
+          "problem solving",
+          "presentation",
+          "databricks",
+          "azure",
+          "aws",
+          "dax",
+          "power query",
+          "visualisation",
+          "ssis",
+          "microsoft power bi",
+          "reports",
+          "operational reporting",
+          "business reporting"
+        ]
+      },
+      "preferred": {
+        "demanded": [
+          "collaboration"
+        ],
+        "matched": [],
+        "missing": [
+          "collaboration"
+        ]
+      },
+      "nice_to_have": {
+        "demanded": [],
+        "matched": [],
+        "missing": []
+      },
+      "required_missing": [
+        "communication",
+        "problem solving",
+        "presentation",
+        "databricks",
+        "azure",
+        "aws",
+        "dax",
+        "power query",
+        "visualisation",
+        "ssis",
+        "microsoft power bi",
+        "reports",
+        "operational reporting",
+        "business reporting"
+      ],
+      "preferred_missing": [
+        "collaboration"
+      ],
+      "nice_to_have_missing": []
+    },
+    "evidence": [
+      {
+        "skill": "SQL",
+        "source": "profile.json",
+        "snippet": "SQL",
+        "matched": true
+      },
+      {
+        "skill": "Python",
+        "source": "profile.json",
+        "snippet": "Python",
+        "matched": true
+      },
+      {
+        "skill": "R",
+        "source": "profile.json",
+        "snippet": "R",
+        "matched": true
+      },
+      {
+        "skill": "Power BI",
+        "source": "profile.json",
+        "snippet": "Power BI",
+        "matched": true
+      },
+      {
+        "skill": "Statistics",
+        "source": "profile.json",
+        "snippet": "Statistics",
+        "matched": true
+      },
+      {
+        "skill": "reporting",
+        "source": "profile.json",
+        "snippet": "Data analyst and BI specialist with five years of experience turning complex operational data into actionable insights. Strong in SQL, Python and Power BI, with Tableau and Excel a",
+        "matched": true
+      }
+    ],
+    "eligibility_details": {
+      "nz_citizen_required": false,
+      "nz_resident_required": false,
+      "citizen_or_resident_required": false,
+      "work_rights_required": false,
+      "sponsorship_unavailable": false,
+      "security_clearance_required": false,
+      "police_check_required": false,
+      "clearance_markers": [],
+      "licences_required": [],
+      "your_work_rights": "open_work_visa",
+      "explicit_gaps": []
+    },
+    "seniority_detail": {
+      "ad_level": "intermediate",
+      "you_level": "senior",
+      "ad_years_required": 2,
+      "your_years": 5,
+      "years_meet": true,
+      "match_ratio": 1.0
+    },
+    "salary_detail": {
+      "jd_low": null,
+      "jd_high": null,
+      "high_confidence": false
+    },
+    "total_rewards": {
+      "total_rewards": [
+        "hybrid"
+      ],
+      "has_extra_rewards": true
+    },
+    "title_synonyms": [
+      "data analyst",
+      "data analytics",
+      "analytics analyst",
+      "reporting analyst",
+      "insights analyst",
+      "BI analyst",
+      "business intelligence analyst",
+      "data reporting analyst"
+    ],
+    "title_family": "data analytics",
+    "semantic": {
+      "available": false,
+      "similarity": null,
+      "note": "Local Ollama not reachable; keyword matching only. Start Ollama + pull embedding model to enable."
+    },
+    "rubric": {
+      "version": "1.0",
+      "weights": {
+        "skills": 40,
+        "title": 15,
+        "seniority": 15,
+        "location": 15,
+        "salary": 10,
+        "rights": 5
+      },
+      "default_weights": {
+        "skills": 40,
+        "title": 15,
+        "seniority": 15,
+        "location": 15,
+        "salary": 10,
+        "rights": 5
+      }
+    }
+  },
+  {
     "jd": "https://nz.seek.com/job/95964153",
     "title": "Senior Cyber Security Analyst",
     "company": "",
@@ -46221,6 +46647,143 @@
         "rights": 5
       }
     }
+  },
+  {
+    "jd": "https://nz.linkedin.com/jobs/view/senior-pricing-analyst-at-suncorp-group-4495768935",
+    "title": "Senior Pricing Analyst",
+    "company": "Suncorp Group",
+    "fit_score": 58.0,
+    "band": "skip",
+    "components": {
+      "skills": 20.0,
+      "title": 0.0,
+      "seniority": 15.0,
+      "location": 15.0,
+      "salary": 5.0,
+      "rights": 3.0
+    },
+    "matched_skills": [
+      "reporting"
+    ],
+    "missing_skills": [
+      "leadership"
+    ],
+    "required_missing": [
+      "leadership"
+    ],
+    "eligibility": {
+      "status": "unknown",
+      "reasons": []
+    },
+    "salary": {
+      "jd_low": null,
+      "jd_high": null,
+      "target": 80000
+    },
+    "seniority": {
+      "ad": "senior",
+      "you": "senior"
+    },
+    "flags": [
+      "1 required skill(s) missing"
+    ],
+    "summary": "58.0/100 (skip). Strong on: reporting. Gaps: leadership.",
+    "sections": {
+      "required": {
+        "demanded": [
+          "leadership",
+          "reporting"
+        ],
+        "matched": [
+          "reporting"
+        ],
+        "missing": [
+          "leadership"
+        ]
+      },
+      "preferred": {
+        "demanded": [],
+        "matched": [],
+        "missing": []
+      },
+      "nice_to_have": {
+        "demanded": [],
+        "matched": [],
+        "missing": []
+      },
+      "required_missing": [
+        "leadership"
+      ],
+      "preferred_missing": [],
+      "nice_to_have_missing": []
+    },
+    "evidence": [
+      {
+        "skill": "reporting",
+        "source": "profile.json",
+        "snippet": "Data analyst and BI specialist with five years of experience turning complex operational data into actionable insights. Strong in SQL, Python and Power BI, with Tableau and Excel a",
+        "matched": true
+      }
+    ],
+    "eligibility_details": {
+      "nz_citizen_required": false,
+      "nz_resident_required": false,
+      "citizen_or_resident_required": false,
+      "work_rights_required": false,
+      "sponsorship_unavailable": false,
+      "security_clearance_required": false,
+      "police_check_required": false,
+      "clearance_markers": [],
+      "licences_required": [],
+      "your_work_rights": "open_work_visa",
+      "explicit_gaps": []
+    },
+    "seniority_detail": {
+      "ad_level": "senior",
+      "you_level": "senior",
+      "ad_years_required": 2,
+      "your_years": 5,
+      "years_meet": true,
+      "match_ratio": 1.0
+    },
+    "salary_detail": {
+      "jd_low": null,
+      "jd_high": null,
+      "high_confidence": false
+    },
+    "total_rewards": {
+      "total_rewards": [],
+      "has_extra_rewards": false
+    },
+    "title_synonyms": [
+      "pricing analyst"
+    ],
+    "title_family": "other",
+    "semantic": {
+      "available": false,
+      "similarity": null,
+      "note": "Local Ollama not reachable; keyword matching only. Start Ollama + pull embedding model to enable."
+    },
+    "rubric": {
+      "version": "1.0",
+      "weights": {
+        "skills": 40,
+        "title": 15,
+        "seniority": 15,
+        "location": 15,
+        "salary": 10,
+        "rights": 5
+      },
+      "default_weights": {
+        "skills": 40,
+        "title": 15,
+        "seniority": 15,
+        "location": 15,
+        "salary": 10,
+        "rights": 5
+      }
+    },
+    "ats_score": 50.0
   },
   {
     "jd": "https://nz.seek.com/job/96154622",
@@ -59401,193 +59964,6 @@
     "ats_score": 35.0
   },
   {
-    "jd": "https://nz.linkedin.com/jobs/view/service-centre-analyst-at-tvnz-4498334565",
-    "title": "Service Centre Analyst",
-    "company": "TVNZ",
-    "fit_score": 49.7,
-    "band": "skip",
-    "components": {
-      "skills": 26.7,
-      "title": 0.0,
-      "seniority": 10.5,
-      "location": 4.5,
-      "salary": 5.0,
-      "rights": 3.0
-    },
-    "matched_skills": [
-      "Jira",
-      "communication",
-      "problem solving",
-      "written communication",
-      "verbal communication",
-      "reporting"
-    ],
-    "missing_skills": [
-      "time management",
-      "customer service",
-      "sharepoint"
-    ],
-    "required_missing": [],
-    "eligibility": {
-      "status": "unknown",
-      "reasons": []
-    },
-    "salary": {
-      "jd_low": null,
-      "jd_high": null,
-      "target": 80000
-    },
-    "seniority": {
-      "ad": "intermediate",
-      "you": "senior"
-    },
-    "flags": [
-      "location/work-mode mismatch"
-    ],
-    "summary": "49.7/100 (skip). Strong on: Jira, communication, problem solving, written communication, verbal communication, reporting. Gaps: time management, customer service, sharepoint.",
-    "sections": {
-      "required": {
-        "demanded": [
-          "reporting"
-        ],
-        "matched": [
-          "reporting"
-        ],
-        "missing": []
-      },
-      "preferred": {
-        "demanded": [
-          "Jira",
-          "communication",
-          "problem solving",
-          "time management",
-          "written communication",
-          "verbal communication",
-          "customer service"
-        ],
-        "matched": [
-          "Jira",
-          "communication",
-          "problem solving",
-          "written communication",
-          "verbal communication"
-        ],
-        "missing": [
-          "time management",
-          "customer service"
-        ]
-      },
-      "nice_to_have": {
-        "demanded": [],
-        "matched": [],
-        "missing": []
-      },
-      "required_missing": [],
-      "preferred_missing": [
-        "time management",
-        "customer service"
-      ],
-      "nice_to_have_missing": []
-    },
-    "evidence": [
-      {
-        "skill": "Jira",
-        "source": "profile.json",
-        "snippet": "Jira",
-        "matched": true
-      },
-      {
-        "skill": "communication",
-        "source": "profile.json",
-        "snippet": "Delivery coordination, stakeholder communication, issue resolution and project documentation.",
-        "matched": true
-      },
-      {
-        "skill": "problem solving",
-        "source": "profile.json",
-        "snippet": "Strong written and verbal communication, problem-solving and client-facing consulting skills.",
-        "matched": true
-      },
-      {
-        "skill": "written communication",
-        "source": "profile.json",
-        "snippet": "Strong written and verbal communication, problem-solving and client-facing consulting skills.",
-        "matched": true
-      },
-      {
-        "skill": "verbal communication",
-        "source": "profile.json",
-        "snippet": "Strong written and verbal communication, problem-solving and client-facing consulting skills.",
-        "matched": true
-      },
-      {
-        "skill": "reporting",
-        "source": "profile.json",
-        "snippet": "Data analyst and BI specialist with five years of experience turning complex operational data into actionable insights. Strong in SQL, Python and Power BI, with Tableau and Excel a",
-        "matched": true
-      }
-    ],
-    "eligibility_details": {
-      "nz_citizen_required": false,
-      "nz_resident_required": false,
-      "citizen_or_resident_required": false,
-      "work_rights_required": false,
-      "sponsorship_unavailable": false,
-      "security_clearance_required": false,
-      "police_check_required": false,
-      "clearance_markers": [],
-      "licences_required": [],
-      "your_work_rights": "open_work_visa",
-      "explicit_gaps": []
-    },
-    "seniority_detail": {
-      "ad_level": "intermediate",
-      "you_level": "senior",
-      "ad_years_required": 2,
-      "your_years": 5,
-      "years_meet": true,
-      "match_ratio": 1.0
-    },
-    "salary_detail": {
-      "jd_low": null,
-      "jd_high": null,
-      "high_confidence": false
-    },
-    "total_rewards": {
-      "total_rewards": [],
-      "has_extra_rewards": false
-    },
-    "title_synonyms": [
-      "service centre analyst"
-    ],
-    "title_family": "other",
-    "semantic": {
-      "available": false,
-      "similarity": null,
-      "note": "Local Ollama not reachable; keyword matching only. Start Ollama + pull embedding model to enable."
-    },
-    "rubric": {
-      "version": "1.0",
-      "weights": {
-        "skills": 40,
-        "title": 15,
-        "seniority": 15,
-        "location": 15,
-        "salary": 10,
-        "rights": 5
-      },
-      "default_weights": {
-        "skills": 40,
-        "title": 15,
-        "seniority": 15,
-        "location": 15,
-        "salary": 10,
-        "rights": 5
-      }
-    },
-    "ats_score": 62.7
-  },
-  {
     "jd": "https://nz.linkedin.com/jobs/view/procurement-systems-improvement-analyst-fixed-term-at-summerset-retirement-villages-4501329067",
     "title": "Procurement Systems &amp; Improvement Analyst (Fixed Term)",
     "company": "Summerset Retirement Villages",
@@ -62340,144 +62716,6 @@
       }
     },
     "ats_score": 55.0
-  },
-  {
-    "jd": "https://nz.linkedin.com/jobs/view/senior-pricing-analyst-at-suncorp-group-4495768935",
-    "title": "Senior Pricing Analyst",
-    "company": "Suncorp Group",
-    "fit_score": 47.5,
-    "band": "skip",
-    "components": {
-      "skills": 20.0,
-      "title": 0.0,
-      "seniority": 15.0,
-      "location": 4.5,
-      "salary": 5.0,
-      "rights": 3.0
-    },
-    "matched_skills": [
-      "reporting"
-    ],
-    "missing_skills": [
-      "leadership"
-    ],
-    "required_missing": [
-      "leadership"
-    ],
-    "eligibility": {
-      "status": "unknown",
-      "reasons": []
-    },
-    "salary": {
-      "jd_low": null,
-      "jd_high": null,
-      "target": 80000
-    },
-    "seniority": {
-      "ad": "senior",
-      "you": "senior"
-    },
-    "flags": [
-      "1 required skill(s) missing",
-      "location/work-mode mismatch"
-    ],
-    "summary": "47.5/100 (skip). Strong on: reporting. Gaps: leadership.",
-    "sections": {
-      "required": {
-        "demanded": [
-          "leadership",
-          "reporting"
-        ],
-        "matched": [
-          "reporting"
-        ],
-        "missing": [
-          "leadership"
-        ]
-      },
-      "preferred": {
-        "demanded": [],
-        "matched": [],
-        "missing": []
-      },
-      "nice_to_have": {
-        "demanded": [],
-        "matched": [],
-        "missing": []
-      },
-      "required_missing": [
-        "leadership"
-      ],
-      "preferred_missing": [],
-      "nice_to_have_missing": []
-    },
-    "evidence": [
-      {
-        "skill": "reporting",
-        "source": "profile.json",
-        "snippet": "Data analyst and BI specialist with five years of experience turning complex operational data into actionable insights. Strong in SQL, Python and Power BI, with Tableau and Excel a",
-        "matched": true
-      }
-    ],
-    "eligibility_details": {
-      "nz_citizen_required": false,
-      "nz_resident_required": false,
-      "citizen_or_resident_required": false,
-      "work_rights_required": false,
-      "sponsorship_unavailable": false,
-      "security_clearance_required": false,
-      "police_check_required": false,
-      "clearance_markers": [],
-      "licences_required": [],
-      "your_work_rights": "open_work_visa",
-      "explicit_gaps": []
-    },
-    "seniority_detail": {
-      "ad_level": "senior",
-      "you_level": "senior",
-      "ad_years_required": 2,
-      "your_years": 5,
-      "years_meet": true,
-      "match_ratio": 1.0
-    },
-    "salary_detail": {
-      "jd_low": null,
-      "jd_high": null,
-      "high_confidence": false
-    },
-    "total_rewards": {
-      "total_rewards": [],
-      "has_extra_rewards": false
-    },
-    "title_synonyms": [
-      "pricing analyst"
-    ],
-    "title_family": "other",
-    "semantic": {
-      "available": false,
-      "similarity": null,
-      "note": "Local Ollama not reachable; keyword matching only. Start Ollama + pull embedding model to enable."
-    },
-    "rubric": {
-      "version": "1.0",
-      "weights": {
-        "skills": 40,
-        "title": 15,
-        "seniority": 15,
-        "location": 15,
-        "salary": 10,
-        "rights": 5
-      },
-      "default_weights": {
-        "skills": 40,
-        "title": 15,
-        "seniority": 15,
-        "location": 15,
-        "salary": 10,
-        "rights": 5
-      }
-    },
-    "ats_score": 50.0
   },
   {
     "jd": "https://nz.seek.com/job/96010640",
@@ -70603,6 +70841,171 @@
     }
   },
   {
+    "jd": "https://nz.linkedin.com/jobs/view/service-centre-analyst-at-tvnz-4498334565",
+    "title": "Service Centre Analyst",
+    "company": "TVNZ",
+    "fit_score": 42.4,
+    "band": "skip",
+    "components": {
+      "skills": 8.9,
+      "title": 0.0,
+      "seniority": 10.5,
+      "location": 15.0,
+      "salary": 5.0,
+      "rights": 3.0
+    },
+    "matched_skills": [
+      "Jira",
+      "reporting"
+    ],
+    "missing_skills": [
+      "communication",
+      "problem solving",
+      "time management",
+      "written communication",
+      "verbal communication",
+      "customer service",
+      "sharepoint"
+    ],
+    "required_missing": [],
+    "eligibility": {
+      "status": "unknown",
+      "reasons": []
+    },
+    "salary": {
+      "jd_low": null,
+      "jd_high": null,
+      "target": 80000
+    },
+    "seniority": {
+      "ad": "intermediate",
+      "you": "senior"
+    },
+    "flags": [],
+    "summary": "42.4/100 (skip). Strong on: Jira, reporting. Gaps: communication, problem solving, time management, written communication, verbal communication, customer service.",
+    "sections": {
+      "required": {
+        "demanded": [
+          "reporting"
+        ],
+        "matched": [
+          "reporting"
+        ],
+        "missing": []
+      },
+      "preferred": {
+        "demanded": [
+          "Jira",
+          "communication",
+          "problem solving",
+          "time management",
+          "written communication",
+          "verbal communication",
+          "customer service"
+        ],
+        "matched": [
+          "Jira"
+        ],
+        "missing": [
+          "communication",
+          "problem solving",
+          "time management",
+          "written communication",
+          "verbal communication",
+          "customer service"
+        ]
+      },
+      "nice_to_have": {
+        "demanded": [],
+        "matched": [],
+        "missing": []
+      },
+      "required_missing": [],
+      "preferred_missing": [
+        "communication",
+        "problem solving",
+        "time management",
+        "written communication",
+        "verbal communication",
+        "customer service"
+      ],
+      "nice_to_have_missing": []
+    },
+    "evidence": [
+      {
+        "skill": "Jira",
+        "source": "profile.json",
+        "snippet": "Jira",
+        "matched": true
+      },
+      {
+        "skill": "reporting",
+        "source": "profile.json",
+        "snippet": "Data analyst and BI specialist with five years of experience turning complex operational data into actionable insights. Strong in SQL, Python and Power BI, with Tableau and Excel a",
+        "matched": true
+      }
+    ],
+    "eligibility_details": {
+      "nz_citizen_required": false,
+      "nz_resident_required": false,
+      "citizen_or_resident_required": false,
+      "work_rights_required": false,
+      "sponsorship_unavailable": false,
+      "security_clearance_required": false,
+      "police_check_required": false,
+      "clearance_markers": [],
+      "licences_required": [],
+      "your_work_rights": "open_work_visa",
+      "explicit_gaps": []
+    },
+    "seniority_detail": {
+      "ad_level": "intermediate",
+      "you_level": "senior",
+      "ad_years_required": 2,
+      "your_years": 5,
+      "years_meet": true,
+      "match_ratio": 1.0
+    },
+    "salary_detail": {
+      "jd_low": null,
+      "jd_high": null,
+      "high_confidence": false
+    },
+    "total_rewards": {
+      "total_rewards": [],
+      "has_extra_rewards": false
+    },
+    "title_synonyms": [
+      "service centre analyst"
+    ],
+    "title_family": "other",
+    "semantic": {
+      "available": false,
+      "similarity": null,
+      "note": "Local Ollama not reachable; keyword matching only. Start Ollama + pull embedding model to enable."
+    },
+    "rubric": {
+      "version": "1.0",
+      "weights": {
+        "skills": 40,
+        "title": 15,
+        "seniority": 15,
+        "location": 15,
+        "salary": 10,
+        "rights": 5
+      },
+      "default_weights": {
+        "skills": 40,
+        "title": 15,
+        "seniority": 15,
+        "location": 15,
+        "salary": 10,
+        "rights": 5
+      }
+    },
+    "ats_score": 62.7
+  },
+  {
     "jd": "https://nz.linkedin.com/jobs/view/adobe-implementation-specialist-at-craft-cxm-4499792801",
     "title": "Adobe Implementation Specialist",
     "company": "",
@@ -72042,6 +72445,236 @@
       }
     },
     "ats_score": 49.8
+  },
+  {
+    "jd": "https://nz.linkedin.com/jobs/view/renewable-energy-analyst-graduate-at-renewable-careers-4501333618",
+    "title": "Renewable Energy Analyst (Graduate)",
+    "company": "Renewable Careers",
+    "fit_score": 40.0,
+    "band": "skip",
+    "components": {
+      "skills": 12.5,
+      "title": 0.0,
+      "seniority": 1.5,
+      "location": 15.0,
+      "salary": 6.0,
+      "rights": 5.0
+    },
+    "matched_skills": [
+      "SQL",
+      "Python",
+      "Excel",
+      "reporting",
+      "dashboards"
+    ],
+    "missing_skills": [
+      "communication",
+      "attention to detail",
+      "ownership",
+      "initiative",
+      "leadership",
+      "written communication",
+      "verbal communication",
+      "visualisation",
+      "data analysis",
+      "spreadsheets",
+      "reports"
+    ],
+    "required_missing": [
+      "communication",
+      "attention to detail",
+      "ownership",
+      "initiative",
+      "leadership",
+      "written communication",
+      "verbal communication",
+      "visualisation",
+      "data analysis",
+      "spreadsheets",
+      "reports"
+    ],
+    "eligibility": {
+      "status": "pass",
+      "reasons": [
+        "Ad asks for NZ citizen/resident or existing right to work"
+      ]
+    },
+    "salary": {
+      "jd_low": 65000,
+      "jd_high": 100000,
+      "target": 80000
+    },
+    "seniority": {
+      "ad": "graduate",
+      "you": "senior"
+    },
+    "flags": [
+      "11 required skill(s) missing",
+      "seniority mismatch (ad: graduate, you: senior)"
+    ],
+    "summary": "40.0/100 (skip). Strong on: SQL, Python, Excel, reporting, dashboards. Gaps: communication, attention to detail, ownership, initiative, leadership, written communication.",
+    "sections": {
+      "required": {
+        "demanded": [
+          "SQL",
+          "Python",
+          "Excel",
+          "communication",
+          "attention to detail",
+          "ownership",
+          "initiative",
+          "leadership",
+          "written communication",
+          "verbal communication",
+          "visualisation",
+          "data analysis",
+          "spreadsheets",
+          "dashboards",
+          "reports",
+          "reporting"
+        ],
+        "matched": [
+          "SQL",
+          "Python",
+          "Excel",
+          "dashboards",
+          "reporting"
+        ],
+        "missing": [
+          "communication",
+          "attention to detail",
+          "ownership",
+          "initiative",
+          "leadership",
+          "written communication",
+          "verbal communication",
+          "visualisation",
+          "data analysis",
+          "spreadsheets",
+          "reports"
+        ]
+      },
+      "preferred": {
+        "demanded": [],
+        "matched": [],
+        "missing": []
+      },
+      "nice_to_have": {
+        "demanded": [],
+        "matched": [],
+        "missing": []
+      },
+      "required_missing": [
+        "communication",
+        "attention to detail",
+        "ownership",
+        "initiative",
+        "leadership",
+        "written communication",
+        "verbal communication",
+        "visualisation",
+        "data analysis",
+        "spreadsheets",
+        "reports"
+      ],
+      "preferred_missing": [],
+      "nice_to_have_missing": []
+    },
+    "evidence": [
+      {
+        "skill": "SQL",
+        "source": "profile.json",
+        "snippet": "SQL",
+        "matched": true
+      },
+      {
+        "skill": "Python",
+        "source": "profile.json",
+        "snippet": "Python",
+        "matched": true
+      },
+      {
+        "skill": "Excel",
+        "source": "profile.json",
+        "snippet": "Excel",
+        "matched": true
+      },
+      {
+        "skill": "reporting",
+        "source": "profile.json",
+        "snippet": "Data analyst and BI specialist with five years of experience turning complex operational data into actionable insights. Strong in SQL, Python and Power BI, with Tableau and Excel a",
+        "matched": true
+      },
+      {
+        "skill": "dashboards",
+        "source": "profile.json",
+        "snippet": "Built interactive Streamlit dashboards to visualize key performance indicators, enabling stakeholders to explore trends without technical expertise.",
+        "matched": true
+      }
+    ],
+    "eligibility_details": {
+      "nz_citizen_required": false,
+      "nz_resident_required": false,
+      "citizen_or_resident_required": false,
+      "work_rights_required": true,
+      "sponsorship_unavailable": false,
+      "security_clearance_required": false,
+      "police_check_required": false,
+      "clearance_markers": [
+        "work_visa"
+      ],
+      "licences_required": [],
+      "your_work_rights": "open_work_visa",
+      "explicit_gaps": []
+    },
+    "seniority_detail": {
+      "ad_level": "graduate",
+      "you_level": "senior",
+      "ad_years_required": null,
+      "your_years": 5,
+      "years_meet": null,
+      "match_ratio": 0.5
+    },
+    "salary_detail": {
+      "jd_low": 65000,
+      "jd_high": 100000,
+      "high_confidence": true
+    },
+    "total_rewards": {
+      "total_rewards": [
+        "professional development",
+        "hybrid"
+      ],
+      "has_extra_rewards": true
+    },
+    "title_synonyms": [
+      "renewable energy analyst (graduate)"
+    ],
+    "title_family": "other",
+    "semantic": {
+      "available": false,
+      "similarity": null,
+      "note": "Local Ollama not reachable; keyword matching only. Start Ollama + pull embedding model to enable."
+    },
+    "rubric": {
+      "version": "1.0",
+      "weights": {
+        "skills": 40,
+        "title": 15,
+        "seniority": 15,
+        "location": 15,
+        "salary": 10,
+        "rights": 5
+      },
+      "default_weights": {
+        "skills": 40,
+        "title": 15,
+        "seniority": 15,
+        "location": 15,
+        "salary": 10,
+        "rights": 5
+      }
+    }
   },
   {
     "jd": "https://nz.linkedin.com/jobs/view/data-science-intern-graduate-nz-at-partly-4432909201",
