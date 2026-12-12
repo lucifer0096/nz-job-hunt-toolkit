@@ -2554,192 +2554,6 @@
     "ats_score": 68.2
   },
   {
-    "jd": "https://nz.linkedin.com/jobs/view/senior-business-analyst-at-ministry-of-business-innovation-and-employment-4500488810",
-    "title": "Senior Business Analyst",
-    "company": "Ministry of Business, Innovation and Employment",
-    "fit_score": 88.0,
-    "band": "strong",
-    "components": {
-      "skills": 32.0,
-      "title": 15.0,
-      "seniority": 15.0,
-      "location": 15.0,
-      "salary": 6.0,
-      "rights": 5.0
-    },
-    "matched_skills": [
-      "R",
-      "communication",
-      "reporting",
-      "reports"
-    ],
-    "missing_skills": [
-      "leadership"
-    ],
-    "required_missing": [
-      "leadership"
-    ],
-    "eligibility": {
-      "status": "pass",
-      "reasons": [
-        "Ad asks for NZ citizen/resident or existing right to work"
-      ]
-    },
-    "salary": {
-      "jd_low": 40000,
-      "jd_high": 121196,
-      "target": 80000
-    },
-    "seniority": {
-      "ad": "senior",
-      "you": "senior"
-    },
-    "flags": [
-      "1 required skill(s) missing"
-    ],
-    "summary": "88.0/100 (strong). Strong on: R, communication, reporting, reports. Gaps: leadership.",
-    "sections": {
-      "required": {
-        "demanded": [
-          "communication",
-          "leadership",
-          "reporting"
-        ],
-        "matched": [
-          "communication",
-          "reporting"
-        ],
-        "missing": [
-          "leadership"
-        ]
-      },
-      "preferred": {
-        "demanded": [
-          "R",
-          "reporting",
-          "reports"
-        ],
-        "matched": [
-          "R",
-          "reporting",
-          "reports"
-        ],
-        "missing": []
-      },
-      "nice_to_have": {
-        "demanded": [],
-        "matched": [],
-        "missing": []
-      },
-      "required_missing": [
-        "leadership"
-      ],
-      "preferred_missing": [],
-      "nice_to_have_missing": []
-    },
-    "evidence": [
-      {
-        "skill": "R",
-        "source": "profile.json",
-        "snippet": "R",
-        "matched": true
-      },
-      {
-        "skill": "communication",
-        "source": "profile.json",
-        "snippet": "Delivery coordination, stakeholder communication, issue resolution and project documentation.",
-        "matched": true
-      },
-      {
-        "skill": "reporting",
-        "source": "profile.json",
-        "snippet": "Data analyst and BI specialist with five years of experience turning complex operational data into actionable insights. Strong in SQL, Python and Power BI, with Tableau and Excel a",
-        "matched": true
-      },
-      {
-        "skill": "reports",
-        "source": "profile.json",
-        "snippet": "Development of interactive dashboards, KPI reports, and performance scorecards using Power BI and Tableau.",
-        "matched": true
-      }
-    ],
-    "eligibility_details": {
-      "nz_citizen_required": true,
-      "nz_resident_required": true,
-      "citizen_or_resident_required": false,
-      "work_rights_required": false,
-      "sponsorship_unavailable": false,
-      "security_clearance_required": false,
-      "police_check_required": false,
-      "clearance_markers": [
-        "nz_citizen",
-        "nz_resident"
-      ],
-      "licences_required": [],
-      "your_work_rights": "open_work_visa",
-      "explicit_gaps": [
-        "NZ citizen required",
-        "NZ resident required"
-      ]
-    },
-    "seniority_detail": {
-      "ad_level": "senior",
-      "you_level": "senior",
-      "ad_years_required": 5,
-      "your_years": 5,
-      "years_meet": true,
-      "match_ratio": 1.0
-    },
-    "salary_detail": {
-      "jd_low": 40000,
-      "jd_high": 121196,
-      "high_confidence": true
-    },
-    "total_rewards": {
-      "total_rewards": [
-        "wellness",
-        "flexible working"
-      ],
-      "has_extra_rewards": true
-    },
-    "title_synonyms": [
-      "business analyst",
-      "business systems analyst",
-      "systems analyst",
-      "functional analyst",
-      "process analyst",
-      "product analyst",
-      "solution analyst",
-      "requirements analyst"
-    ],
-    "title_family": "business analysis",
-    "semantic": {
-      "available": false,
-      "similarity": null,
-      "note": "Local Ollama not reachable; keyword matching only. Start Ollama + pull embedding model to enable."
-    },
-    "rubric": {
-      "version": "1.0",
-      "weights": {
-        "skills": 40,
-        "title": 15,
-        "seniority": 15,
-        "location": 15,
-        "salary": 10,
-        "rights": 5
-      },
-      "default_weights": {
-        "skills": 40,
-        "title": 15,
-        "seniority": 15,
-        "location": 15,
-        "salary": 10,
-        "rights": 5
-      }
-    },
-    "ats_score": 70.0
-  },
-  {
     "jd": "https://nz.seek.com/job/96405035",
     "title": "Senior Business Analyst",
     "company": "",
@@ -6900,163 +6714,6 @@
     "ats_score": 88.9
   },
   {
-    "jd": "https://nz.linkedin.com/jobs/view/senior-business-analyst-12-month-fixed-term-at-talent-4493866504",
-    "title": "Senior Business Analyst - 12-month Fixed Term",
-    "company": "Talent",
-    "fit_score": 81.7,
-    "band": "strong",
-    "components": {
-      "skills": 26.7,
-      "title": 15.0,
-      "seniority": 15.0,
-      "location": 15.0,
-      "salary": 5.0,
-      "rights": 5.0
-    },
-    "matched_skills": [
-      "Agile",
-      "stakeholder engagement"
-    ],
-    "missing_skills": [
-      "scrum"
-    ],
-    "required_missing": [
-      "scrum"
-    ],
-    "eligibility": {
-      "status": "pass",
-      "reasons": []
-    },
-    "salary": {
-      "jd_low": null,
-      "jd_high": null,
-      "target": 80000
-    },
-    "seniority": {
-      "ad": "senior",
-      "you": "senior"
-    },
-    "flags": [
-      "1 required skill(s) missing"
-    ],
-    "summary": "81.7/100 (strong). Strong on: Agile, stakeholder engagement. Gaps: scrum.",
-    "sections": {
-      "required": {
-        "demanded": [
-          "Agile",
-          "stakeholder engagement",
-          "scrum"
-        ],
-        "matched": [
-          "Agile",
-          "stakeholder engagement"
-        ],
-        "missing": [
-          "scrum"
-        ]
-      },
-      "preferred": {
-        "demanded": [],
-        "matched": [],
-        "missing": []
-      },
-      "nice_to_have": {
-        "demanded": [],
-        "matched": [],
-        "missing": []
-      },
-      "required_missing": [
-        "scrum"
-      ],
-      "preferred_missing": [],
-      "nice_to_have_missing": []
-    },
-    "evidence": [
-      {
-        "skill": "Agile",
-        "source": "profile.json",
-        "snippet": "Agile",
-        "matched": true
-      },
-      {
-        "skill": "stakeholder engagement",
-        "source": "profile.json",
-        "snippet": "Stakeholder engagement to understand business needs, data requirements and reporting expectations.",
-        "matched": true
-      }
-    ],
-    "eligibility_details": {
-      "nz_citizen_required": false,
-      "nz_resident_required": false,
-      "citizen_or_resident_required": false,
-      "work_rights_required": true,
-      "sponsorship_unavailable": false,
-      "security_clearance_required": false,
-      "police_check_required": false,
-      "clearance_markers": [
-        "work_visa"
-      ],
-      "licences_required": [],
-      "your_work_rights": "open_work_visa",
-      "explicit_gaps": []
-    },
-    "seniority_detail": {
-      "ad_level": "senior",
-      "you_level": "senior",
-      "ad_years_required": 5,
-      "your_years": 5,
-      "years_meet": true,
-      "match_ratio": 1.0
-    },
-    "salary_detail": {
-      "jd_low": null,
-      "jd_high": null,
-      "high_confidence": false
-    },
-    "total_rewards": {
-      "total_rewards": [
-        "hybrid"
-      ],
-      "has_extra_rewards": true
-    },
-    "title_synonyms": [
-      "business analyst",
-      "business systems analyst",
-      "systems analyst",
-      "functional analyst",
-      "process analyst",
-      "product analyst",
-      "solution analyst",
-      "requirements analyst"
-    ],
-    "title_family": "business analysis",
-    "semantic": {
-      "available": false,
-      "similarity": null,
-      "note": "Local Ollama not reachable; keyword matching only. Start Ollama + pull embedding model to enable."
-    },
-    "rubric": {
-      "version": "1.0",
-      "weights": {
-        "skills": 40,
-        "title": 15,
-        "seniority": 15,
-        "location": 15,
-        "salary": 10,
-        "rights": 5
-      },
-      "default_weights": {
-        "skills": 40,
-        "title": 15,
-        "seniority": 15,
-        "location": 15,
-        "salary": 10,
-        "rights": 5
-      }
-    },
-    "ats_score": 50.0
-  },
-  {
     "jd": "https://nz.seek.com/job/95955441",
     "title": "Senior Business Analyst",
     "company": "",
@@ -10325,183 +9982,6 @@
         "flexible working"
       ],
       "has_extra_rewards": true
-    },
-    "title_synonyms": [
-      "business analyst",
-      "business systems analyst",
-      "systems analyst",
-      "functional analyst",
-      "process analyst",
-      "product analyst",
-      "solution analyst",
-      "requirements analyst"
-    ],
-    "title_family": "business analysis",
-    "semantic": {
-      "available": false,
-      "similarity": null,
-      "note": "Local Ollama not reachable; keyword matching only. Start Ollama + pull embedding model to enable."
-    },
-    "rubric": {
-      "version": "1.0",
-      "weights": {
-        "skills": 40,
-        "title": 15,
-        "seniority": 15,
-        "location": 15,
-        "salary": 10,
-        "rights": 5
-      },
-      "default_weights": {
-        "skills": 40,
-        "title": 15,
-        "seniority": 15,
-        "location": 15,
-        "salary": 10,
-        "rights": 5
-      }
-    },
-    "ats_score": 45.0
-  },
-  {
-    "jd": "https://nz.linkedin.com/jobs/view/senior-technical-business-analyst-at-watercare-services-limited-4491772399",
-    "title": "Senior Technical Business Analyst",
-    "company": "Watercare Services Limited",
-    "fit_score": 79.7,
-    "band": "strong",
-    "components": {
-      "skills": 26.7,
-      "title": 15.0,
-      "seniority": 15.0,
-      "location": 15.0,
-      "salary": 5.0,
-      "rights": 3.0
-    },
-    "matched_skills": [
-      "Jira",
-      "Agile",
-      "communication",
-      "testing"
-    ],
-    "missing_skills": [
-      "stakeholder management",
-      "api"
-    ],
-    "required_missing": [
-      "stakeholder management",
-      "api"
-    ],
-    "eligibility": {
-      "status": "unknown",
-      "reasons": []
-    },
-    "salary": {
-      "jd_low": null,
-      "jd_high": null,
-      "target": 80000
-    },
-    "seniority": {
-      "ad": "senior",
-      "you": "senior"
-    },
-    "flags": [
-      "2 required skill(s) missing",
-      "ad asks ~10 years; you list 5"
-    ],
-    "summary": "79.7/100 (strong). Strong on: Jira, Agile, communication, testing. Gaps: stakeholder management, api.",
-    "sections": {
-      "required": {
-        "demanded": [
-          "Jira",
-          "Agile",
-          "communication",
-          "stakeholder management",
-          "api",
-          "testing"
-        ],
-        "matched": [
-          "Jira",
-          "Agile",
-          "communication",
-          "testing"
-        ],
-        "missing": [
-          "stakeholder management",
-          "api"
-        ]
-      },
-      "preferred": {
-        "demanded": [],
-        "matched": [],
-        "missing": []
-      },
-      "nice_to_have": {
-        "demanded": [],
-        "matched": [],
-        "missing": []
-      },
-      "required_missing": [
-        "stakeholder management",
-        "api"
-      ],
-      "preferred_missing": [],
-      "nice_to_have_missing": []
-    },
-    "evidence": [
-      {
-        "skill": "Jira",
-        "source": "profile.json",
-        "snippet": "Jira",
-        "matched": true
-      },
-      {
-        "skill": "Agile",
-        "source": "profile.json",
-        "snippet": "Agile",
-        "matched": true
-      },
-      {
-        "skill": "communication",
-        "source": "profile.json",
-        "snippet": "Delivery coordination, stakeholder communication, issue resolution and project documentation.",
-        "matched": true
-      },
-      {
-        "skill": "testing",
-        "source": "profile.json",
-        "snippet": "Statistical analysis, regression modelling and hypothesis testing.",
-        "matched": true
-      }
-    ],
-    "eligibility_details": {
-      "nz_citizen_required": false,
-      "nz_resident_required": false,
-      "citizen_or_resident_required": false,
-      "work_rights_required": false,
-      "sponsorship_unavailable": false,
-      "security_clearance_required": false,
-      "police_check_required": false,
-      "clearance_markers": [],
-      "licences_required": [],
-      "your_work_rights": "open_work_visa",
-      "explicit_gaps": []
-    },
-    "seniority_detail": {
-      "ad_level": "senior",
-      "you_level": "senior",
-      "ad_years_required": 10,
-      "your_years": 5,
-      "years_meet": false,
-      "match_ratio": 0.6
-    },
-    "salary_detail": {
-      "jd_low": null,
-      "jd_high": null,
-      "high_confidence": false
-    },
-    "total_rewards": {
-      "total_rewards": [],
-      "has_extra_rewards": false
     },
     "title_synonyms": [
       "business analyst",
@@ -18282,6 +17762,128 @@
     "ats_score": 55.0
   },
   {
+    "jd": "https://nz.linkedin.com/jobs/view/technical-business-analyst-at-ac3-4498663738",
+    "title": "Technical Business Analyst",
+    "company": "AC3",
+    "fit_score": 73.5,
+    "band": "possible",
+    "components": {
+      "skills": 20.0,
+      "title": 15.0,
+      "seniority": 10.5,
+      "location": 15.0,
+      "salary": 10.0,
+      "rights": 3.0
+    },
+    "matched_skills": [],
+    "missing_skills": [],
+    "required_missing": [],
+    "eligibility": {
+      "status": "unknown",
+      "reasons": []
+    },
+    "salary": {
+      "jd_low": 135000,
+      "jd_high": 145000,
+      "target": 80000
+    },
+    "seniority": {
+      "ad": "intermediate",
+      "you": "senior"
+    },
+    "flags": [],
+    "summary": "73.5/100 (possible).",
+    "sections": {
+      "required": {
+        "demanded": [],
+        "matched": [],
+        "missing": []
+      },
+      "preferred": {
+        "demanded": [],
+        "matched": [],
+        "missing": []
+      },
+      "nice_to_have": {
+        "demanded": [],
+        "matched": [],
+        "missing": []
+      },
+      "required_missing": [],
+      "preferred_missing": [],
+      "nice_to_have_missing": []
+    },
+    "evidence": [],
+    "eligibility_details": {
+      "nz_citizen_required": false,
+      "nz_resident_required": false,
+      "citizen_or_resident_required": false,
+      "work_rights_required": false,
+      "sponsorship_unavailable": false,
+      "security_clearance_required": false,
+      "police_check_required": false,
+      "clearance_markers": [],
+      "licences_required": [],
+      "your_work_rights": "open_work_visa",
+      "explicit_gaps": []
+    },
+    "seniority_detail": {
+      "ad_level": "intermediate",
+      "you_level": "senior",
+      "ad_years_required": 5,
+      "your_years": 5,
+      "years_meet": true,
+      "match_ratio": 1.0
+    },
+    "salary_detail": {
+      "jd_low": 135000,
+      "jd_high": 145000,
+      "high_confidence": true
+    },
+    "total_rewards": {
+      "total_rewards": [
+        "hybrid"
+      ],
+      "has_extra_rewards": true
+    },
+    "title_synonyms": [
+      "business analyst",
+      "business systems analyst",
+      "systems analyst",
+      "functional analyst",
+      "process analyst",
+      "product analyst",
+      "solution analyst",
+      "requirements analyst"
+    ],
+    "title_family": "business analysis",
+    "semantic": {
+      "available": false,
+      "similarity": null,
+      "note": "Local Ollama not reachable; keyword matching only. Start Ollama + pull embedding model to enable."
+    },
+    "rubric": {
+      "version": "1.0",
+      "weights": {
+        "skills": 40,
+        "title": 15,
+        "seniority": 15,
+        "location": 15,
+        "salary": 10,
+        "rights": 5
+      },
+      "default_weights": {
+        "skills": 40,
+        "title": 15,
+        "seniority": 15,
+        "location": 15,
+        "salary": 10,
+        "rights": 5
+      }
+    },
+    "ats_score": 40.0
+  },
+  {
     "jd": "https://nz.seek.com/job/96390256",
     "title": "Senior Client Services Analyst",
     "company": "",
@@ -20010,79 +19612,79 @@
     "ats_score": 71.0
   },
   {
-    "jd": "https://nz.linkedin.com/jobs/view/data-analyst-remote-at-crossing-hurdles-4495162691",
-    "title": "Data Analyst | Remote",
-    "company": "",
-    "fit_score": 72.1,
+    "jd": "https://nz.linkedin.com/jobs/view/senior-business-analyst-at-ministry-of-business-innovation-and-employment-4500488810",
+    "title": "Senior Business Analyst",
+    "company": "Ministry of Business, Innovation and Employment",
+    "fit_score": 72.0,
     "band": "possible",
     "components": {
-      "skills": 28.6,
+      "skills": 16.0,
       "title": 15.0,
-      "seniority": 10.5,
+      "seniority": 15.0,
       "location": 15.0,
-      "salary": 0.0,
-      "rights": 3.0
+      "salary": 6.0,
+      "rights": 5.0
     },
     "matched_skills": [
-      "Python",
-      "Pandas",
-      "NumPy",
-      "reporting",
-      "data analysis"
+      "R",
+      "reporting"
     ],
     "missing_skills": [
-      "spark",
-      "research"
+      "communication",
+      "leadership",
+      "reports"
     ],
     "required_missing": [
-      "spark",
-      "research"
+      "communication",
+      "leadership"
     ],
     "eligibility": {
-      "status": "unknown",
-      "reasons": []
+      "status": "pass",
+      "reasons": [
+        "Ad asks for NZ citizen/resident or existing right to work"
+      ]
     },
     "salary": {
-      "jd_low": 41000,
-      "jd_high": 120,
+      "jd_low": 40000,
+      "jd_high": 121196,
       "target": 80000
     },
     "seniority": {
-      "ad": "intermediate",
+      "ad": "senior",
       "you": "senior"
     },
     "flags": [
-      "2 required skill(s) missing",
-      "advertised salary below your target"
+      "2 required skill(s) missing"
     ],
-    "summary": "72.1/100 (possible). Strong on: Python, Pandas, NumPy, reporting, data analysis. Gaps: spark, research.",
+    "summary": "72.0/100 (possible). Strong on: R, reporting. Gaps: communication, leadership, reports.",
     "sections": {
       "required": {
         "demanded": [
-          "Python",
-          "Pandas",
-          "NumPy",
-          "spark",
-          "research",
-          "reporting",
-          "data analysis"
+          "communication",
+          "leadership",
+          "reporting"
         ],
         "matched": [
-          "Python",
-          "Pandas",
-          "NumPy",
-          "reporting",
-          "data analysis"
+          "reporting"
         ],
         "missing": [
-          "spark",
-          "research"
+          "communication",
+          "leadership"
         ]
       },
       "preferred": {
-        "demanded": [],
-        "matched": [],
-        "missing": []
+        "demanded": [
+          "R",
+          "reporting",
+          "reports"
+        ],
+        "matched": [
+          "R",
+          "reporting"
+        ],
+        "missing": [
+          "reports"
+        ]
       },
       "nice_to_have": {
         "demanded": [],
@@ -20090,29 +19692,19 @@
         "missing": []
       },
       "required_missing": [
-        "spark",
-        "research"
+        "communication",
+        "leadership"
       ],
-      "preferred_missing": [],
+      "preferred_missing": [
+        "reports"
+      ],
       "nice_to_have_missing": []
     },
     "evidence": [
       {
-        "skill": "Python",
+        "skill": "R",
         "source": "profile.json",
-        "snippet": "Python",
-        "matched": true
-      },
-      {
-        "skill": "Pandas",
-        "source": "profile.json",
-        "snippet": "Pandas",
-        "matched": true
-      },
-      {
-        "skill": "NumPy",
-        "source": "profile.json",
-        "snippet": "NumPy",
+        "snippet": "R",
         "matched": true
       },
       {
@@ -20120,57 +19712,58 @@
         "source": "profile.json",
         "snippet": "Data analyst and BI specialist with five years of experience turning complex operational data into actionable insights. Strong in SQL, Python and Power BI, with Tableau and Excel a",
         "matched": true
-      },
-      {
-        "skill": "data analysis",
-        "source": "profile.json",
-        "snippet": "Exploratory data analysis (EDA), statistical analysis and interpretation of complex datasets.",
-        "matched": true
       }
     ],
     "eligibility_details": {
-      "nz_citizen_required": false,
-      "nz_resident_required": false,
+      "nz_citizen_required": true,
+      "nz_resident_required": true,
       "citizen_or_resident_required": false,
       "work_rights_required": false,
       "sponsorship_unavailable": false,
       "security_clearance_required": false,
       "police_check_required": false,
-      "clearance_markers": [],
+      "clearance_markers": [
+        "nz_citizen",
+        "nz_resident"
+      ],
       "licences_required": [],
       "your_work_rights": "open_work_visa",
-      "explicit_gaps": []
+      "explicit_gaps": [
+        "NZ citizen required",
+        "NZ resident required"
+      ]
     },
     "seniority_detail": {
-      "ad_level": "intermediate",
+      "ad_level": "senior",
       "you_level": "senior",
-      "ad_years_required": null,
+      "ad_years_required": 5,
       "your_years": 5,
-      "years_meet": null,
-      "match_ratio": 0.5
+      "years_meet": true,
+      "match_ratio": 1.0
     },
     "salary_detail": {
-      "jd_low": 41000,
-      "jd_high": 120,
+      "jd_low": 40000,
+      "jd_high": 121196,
       "high_confidence": true
     },
     "total_rewards": {
       "total_rewards": [
-        "remote"
+        "wellness",
+        "flexible working"
       ],
       "has_extra_rewards": true
     },
     "title_synonyms": [
-      "data analyst",
-      "data analytics",
-      "analytics analyst",
-      "reporting analyst",
-      "insights analyst",
-      "BI analyst",
-      "business intelligence analyst",
-      "data reporting analyst"
+      "business analyst",
+      "business systems analyst",
+      "systems analyst",
+      "functional analyst",
+      "process analyst",
+      "product analyst",
+      "solution analyst",
+      "requirements analyst"
     ],
-    "title_family": "data analytics",
+    "title_family": "business analysis",
     "semantic": {
       "available": false,
       "similarity": null,
@@ -20195,7 +19788,7 @@
         "rights": 5
       }
     },
-    "ats_score": 72.9
+    "ats_score": 70.0
   },
   {
     "jd": "https://jobs.govt.nz/jobtools/jncustomsearch.viewFullSingle?in_organid=16563&in_jnCounter=226743344",
@@ -25436,6 +25029,159 @@
     }
   },
   {
+    "jd": "https://nz.linkedin.com/jobs/view/senior-business-analyst-12-month-fixed-term-at-talent-4493866504",
+    "title": "Senior Business Analyst - 12-month Fixed Term",
+    "company": "Talent",
+    "fit_score": 68.3,
+    "band": "possible",
+    "components": {
+      "skills": 13.3,
+      "title": 15.0,
+      "seniority": 15.0,
+      "location": 15.0,
+      "salary": 5.0,
+      "rights": 5.0
+    },
+    "matched_skills": [
+      "Agile"
+    ],
+    "missing_skills": [
+      "stakeholder engagement",
+      "scrum"
+    ],
+    "required_missing": [
+      "stakeholder engagement",
+      "scrum"
+    ],
+    "eligibility": {
+      "status": "pass",
+      "reasons": []
+    },
+    "salary": {
+      "jd_low": null,
+      "jd_high": null,
+      "target": 80000
+    },
+    "seniority": {
+      "ad": "senior",
+      "you": "senior"
+    },
+    "flags": [
+      "2 required skill(s) missing"
+    ],
+    "summary": "68.3/100 (possible). Strong on: Agile. Gaps: stakeholder engagement, scrum.",
+    "sections": {
+      "required": {
+        "demanded": [
+          "Agile",
+          "stakeholder engagement",
+          "scrum"
+        ],
+        "matched": [
+          "Agile"
+        ],
+        "missing": [
+          "stakeholder engagement",
+          "scrum"
+        ]
+      },
+      "preferred": {
+        "demanded": [],
+        "matched": [],
+        "missing": []
+      },
+      "nice_to_have": {
+        "demanded": [],
+        "matched": [],
+        "missing": []
+      },
+      "required_missing": [
+        "stakeholder engagement",
+        "scrum"
+      ],
+      "preferred_missing": [],
+      "nice_to_have_missing": []
+    },
+    "evidence": [
+      {
+        "skill": "Agile",
+        "source": "profile.json",
+        "snippet": "Agile",
+        "matched": true
+      }
+    ],
+    "eligibility_details": {
+      "nz_citizen_required": false,
+      "nz_resident_required": false,
+      "citizen_or_resident_required": false,
+      "work_rights_required": true,
+      "sponsorship_unavailable": false,
+      "security_clearance_required": false,
+      "police_check_required": false,
+      "clearance_markers": [
+        "work_visa"
+      ],
+      "licences_required": [],
+      "your_work_rights": "open_work_visa",
+      "explicit_gaps": []
+    },
+    "seniority_detail": {
+      "ad_level": "senior",
+      "you_level": "senior",
+      "ad_years_required": 5,
+      "your_years": 5,
+      "years_meet": true,
+      "match_ratio": 1.0
+    },
+    "salary_detail": {
+      "jd_low": null,
+      "jd_high": null,
+      "high_confidence": false
+    },
+    "total_rewards": {
+      "total_rewards": [
+        "hybrid"
+      ],
+      "has_extra_rewards": true
+    },
+    "title_synonyms": [
+      "business analyst",
+      "business systems analyst",
+      "systems analyst",
+      "functional analyst",
+      "process analyst",
+      "product analyst",
+      "solution analyst",
+      "requirements analyst"
+    ],
+    "title_family": "business analysis",
+    "semantic": {
+      "available": false,
+      "similarity": null,
+      "note": "Local Ollama not reachable; keyword matching only. Start Ollama + pull embedding model to enable."
+    },
+    "rubric": {
+      "version": "1.0",
+      "weights": {
+        "skills": 40,
+        "title": 15,
+        "seniority": 15,
+        "location": 15,
+        "salary": 10,
+        "rights": 5
+      },
+      "default_weights": {
+        "skills": 40,
+        "title": 15,
+        "seniority": 15,
+        "location": 15,
+        "salary": 10,
+        "rights": 5
+      }
+    },
+    "ats_score": 50.0
+  },
+  {
     "jd": "https://nz.seek.com/job/95929776",
     "title": "Data Warehouse & BI Specialist",
     "company": "",
@@ -29060,6 +28806,193 @@
     "ats_score": 64.2
   },
   {
+    "jd": "https://nz.linkedin.com/jobs/view/senior-consultant-%E2%80%93-data-analytics-ai-audit-assurance-at-deloitte-4500607737",
+    "title": "Senior Consultant \u2013 Data Analytics &amp; AI (Audit &amp; Assurance)",
+    "company": "Deloitte",
+    "fit_score": 66.6,
+    "band": "possible",
+    "components": {
+      "skills": 28.6,
+      "title": 0.0,
+      "seniority": 15.0,
+      "location": 15.0,
+      "salary": 5.0,
+      "rights": 3.0
+    },
+    "matched_skills": [
+      "SQL",
+      "Python",
+      "Tableau",
+      "dashboards",
+      "data accuracy"
+    ],
+    "missing_skills": [
+      "reliable",
+      "visualisation"
+    ],
+    "required_missing": [
+      "reliable",
+      "visualisation"
+    ],
+    "eligibility": {
+      "status": "unknown",
+      "reasons": []
+    },
+    "salary": {
+      "jd_low": null,
+      "jd_high": null,
+      "target": 80000
+    },
+    "seniority": {
+      "ad": "senior",
+      "you": "senior"
+    },
+    "flags": [
+      "2 required skill(s) missing"
+    ],
+    "summary": "66.6/100 (possible). Strong on: SQL, Python, Tableau, dashboards, data accuracy. Gaps: reliable, visualisation.",
+    "sections": {
+      "required": {
+        "demanded": [
+          "SQL",
+          "Python",
+          "Tableau",
+          "reliable",
+          "visualisation",
+          "dashboards",
+          "data accuracy"
+        ],
+        "matched": [
+          "SQL",
+          "Python",
+          "Tableau",
+          "dashboards",
+          "data accuracy"
+        ],
+        "missing": [
+          "reliable",
+          "visualisation"
+        ]
+      },
+      "preferred": {
+        "demanded": [],
+        "matched": [],
+        "missing": []
+      },
+      "nice_to_have": {
+        "demanded": [],
+        "matched": [],
+        "missing": []
+      },
+      "required_missing": [
+        "reliable",
+        "visualisation"
+      ],
+      "preferred_missing": [],
+      "nice_to_have_missing": []
+    },
+    "evidence": [
+      {
+        "skill": "SQL",
+        "source": "profile.json",
+        "snippet": "SQL",
+        "matched": true
+      },
+      {
+        "skill": "Python",
+        "source": "profile.json",
+        "snippet": "Python",
+        "matched": true
+      },
+      {
+        "skill": "Tableau",
+        "source": "profile.json",
+        "snippet": "Tableau",
+        "matched": true
+      },
+      {
+        "skill": "dashboards",
+        "source": "profile.json",
+        "snippet": "Built interactive Streamlit dashboards to visualize key performance indicators, enabling stakeholders to explore trends without technical expertise.",
+        "matched": true
+      },
+      {
+        "skill": "data accuracy",
+        "source": "profile.json",
+        "snippet": "Configured and maintained SQL Server databases, ensuring data integrity and security compliance for client-site operations.",
+        "matched": true
+      }
+    ],
+    "eligibility_details": {
+      "nz_citizen_required": false,
+      "nz_resident_required": false,
+      "citizen_or_resident_required": false,
+      "work_rights_required": false,
+      "sponsorship_unavailable": false,
+      "security_clearance_required": false,
+      "police_check_required": false,
+      "clearance_markers": [],
+      "licences_required": [],
+      "your_work_rights": "open_work_visa",
+      "explicit_gaps": []
+    },
+    "seniority_detail": {
+      "ad_level": "senior",
+      "you_level": "senior",
+      "ad_years_required": 3,
+      "your_years": 5,
+      "years_meet": true,
+      "match_ratio": 1.0
+    },
+    "salary_detail": {
+      "jd_low": null,
+      "jd_high": null,
+      "high_confidence": false
+    },
+    "total_rewards": {
+      "total_rewards": [
+        "wellness",
+        "health insurance"
+      ],
+      "has_extra_rewards": true
+    },
+    "title_synonyms": [
+      "data analyst",
+      "data analytics",
+      "analytics analyst",
+      "reporting analyst",
+      "insights analyst",
+      "BI analyst",
+      "business intelligence analyst",
+      "data reporting analyst"
+    ],
+    "title_family": "other",
+    "semantic": {
+      "available": false,
+      "similarity": null,
+      "note": "Local Ollama not reachable; keyword matching only. Start Ollama + pull embedding model to enable."
+    },
+    "rubric": {
+      "version": "1.0",
+      "weights": {
+        "skills": 40,
+        "title": 15,
+        "seniority": 15,
+        "location": 15,
+        "salary": 10,
+        "rights": 5
+      },
+      "default_weights": {
+        "skills": 40,
+        "title": 15,
+        "seniority": 15,
+        "location": 15,
+        "salary": 10,
+        "rights": 5
+      }
+    }
+  },
+  {
     "jd": "https://nz.seek.com/job/96369169",
     "title": "EPMO Portfolio Analyst",
     "company": "",
@@ -29945,6 +29878,359 @@
     "ats_score": 76.0
   },
   {
+    "jd": "https://nz.linkedin.com/jobs/view/data-analyst-remote-at-crossing-hurdles-4495162691",
+    "title": "Data Analyst | Remote",
+    "company": "",
+    "fit_score": 66.4,
+    "band": "possible",
+    "components": {
+      "skills": 22.9,
+      "title": 15.0,
+      "seniority": 10.5,
+      "location": 15.0,
+      "salary": 0.0,
+      "rights": 3.0
+    },
+    "matched_skills": [
+      "Python",
+      "Pandas",
+      "NumPy",
+      "reporting"
+    ],
+    "missing_skills": [
+      "spark",
+      "research",
+      "data analysis"
+    ],
+    "required_missing": [
+      "spark",
+      "research",
+      "data analysis"
+    ],
+    "eligibility": {
+      "status": "unknown",
+      "reasons": []
+    },
+    "salary": {
+      "jd_low": 60000,
+      "jd_high": 120,
+      "target": 80000
+    },
+    "seniority": {
+      "ad": "intermediate",
+      "you": "senior"
+    },
+    "flags": [
+      "3 required skill(s) missing",
+      "advertised salary below your target"
+    ],
+    "summary": "66.4/100 (possible). Strong on: Python, Pandas, NumPy, reporting. Gaps: spark, research, data analysis.",
+    "sections": {
+      "required": {
+        "demanded": [
+          "Python",
+          "Pandas",
+          "NumPy",
+          "spark",
+          "research",
+          "reporting",
+          "data analysis"
+        ],
+        "matched": [
+          "Python",
+          "Pandas",
+          "NumPy",
+          "reporting"
+        ],
+        "missing": [
+          "spark",
+          "research",
+          "data analysis"
+        ]
+      },
+      "preferred": {
+        "demanded": [],
+        "matched": [],
+        "missing": []
+      },
+      "nice_to_have": {
+        "demanded": [],
+        "matched": [],
+        "missing": []
+      },
+      "required_missing": [
+        "spark",
+        "research",
+        "data analysis"
+      ],
+      "preferred_missing": [],
+      "nice_to_have_missing": []
+    },
+    "evidence": [
+      {
+        "skill": "Python",
+        "source": "profile.json",
+        "snippet": "Python",
+        "matched": true
+      },
+      {
+        "skill": "Pandas",
+        "source": "profile.json",
+        "snippet": "Pandas",
+        "matched": true
+      },
+      {
+        "skill": "NumPy",
+        "source": "profile.json",
+        "snippet": "NumPy",
+        "matched": true
+      },
+      {
+        "skill": "reporting",
+        "source": "profile.json",
+        "snippet": "Data analyst and BI specialist with five years of experience turning complex operational data into actionable insights. Strong in SQL, Python and Power BI, with Tableau and Excel a",
+        "matched": true
+      }
+    ],
+    "eligibility_details": {
+      "nz_citizen_required": false,
+      "nz_resident_required": false,
+      "citizen_or_resident_required": false,
+      "work_rights_required": false,
+      "sponsorship_unavailable": false,
+      "security_clearance_required": false,
+      "police_check_required": false,
+      "clearance_markers": [],
+      "licences_required": [],
+      "your_work_rights": "open_work_visa",
+      "explicit_gaps": []
+    },
+    "seniority_detail": {
+      "ad_level": "intermediate",
+      "you_level": "senior",
+      "ad_years_required": null,
+      "your_years": 5,
+      "years_meet": null,
+      "match_ratio": 0.5
+    },
+    "salary_detail": {
+      "jd_low": 60000,
+      "jd_high": 120,
+      "high_confidence": true
+    },
+    "total_rewards": {
+      "total_rewards": [
+        "remote"
+      ],
+      "has_extra_rewards": true
+    },
+    "title_synonyms": [
+      "data analyst",
+      "data analytics",
+      "analytics analyst",
+      "reporting analyst",
+      "insights analyst",
+      "BI analyst",
+      "business intelligence analyst",
+      "data reporting analyst"
+    ],
+    "title_family": "data analytics",
+    "semantic": {
+      "available": false,
+      "similarity": null,
+      "note": "Local Ollama not reachable; keyword matching only. Start Ollama + pull embedding model to enable."
+    },
+    "rubric": {
+      "version": "1.0",
+      "weights": {
+        "skills": 40,
+        "title": 15,
+        "seniority": 15,
+        "location": 15,
+        "salary": 10,
+        "rights": 5
+      },
+      "default_weights": {
+        "skills": 40,
+        "title": 15,
+        "seniority": 15,
+        "location": 15,
+        "salary": 10,
+        "rights": 5
+      }
+    },
+    "ats_score": 72.9
+  },
+  {
+    "jd": "https://nz.linkedin.com/jobs/view/senior-technical-business-analyst-at-watercare-services-limited-4491772399",
+    "title": "Senior Technical Business Analyst",
+    "company": "Watercare Services Limited",
+    "fit_score": 66.3,
+    "band": "possible",
+    "components": {
+      "skills": 13.3,
+      "title": 15.0,
+      "seniority": 15.0,
+      "location": 15.0,
+      "salary": 5.0,
+      "rights": 3.0
+    },
+    "matched_skills": [
+      "Jira",
+      "Agile"
+    ],
+    "missing_skills": [
+      "communication",
+      "stakeholder management",
+      "api",
+      "testing"
+    ],
+    "required_missing": [
+      "communication",
+      "stakeholder management",
+      "api",
+      "testing"
+    ],
+    "eligibility": {
+      "status": "unknown",
+      "reasons": []
+    },
+    "salary": {
+      "jd_low": null,
+      "jd_high": null,
+      "target": 80000
+    },
+    "seniority": {
+      "ad": "senior",
+      "you": "senior"
+    },
+    "flags": [
+      "4 required skill(s) missing",
+      "ad asks ~10 years; you list 5"
+    ],
+    "summary": "66.3/100 (possible). Strong on: Jira, Agile. Gaps: communication, stakeholder management, api, testing.",
+    "sections": {
+      "required": {
+        "demanded": [
+          "Jira",
+          "Agile",
+          "communication",
+          "stakeholder management",
+          "api",
+          "testing"
+        ],
+        "matched": [
+          "Jira",
+          "Agile"
+        ],
+        "missing": [
+          "communication",
+          "stakeholder management",
+          "api",
+          "testing"
+        ]
+      },
+      "preferred": {
+        "demanded": [],
+        "matched": [],
+        "missing": []
+      },
+      "nice_to_have": {
+        "demanded": [],
+        "matched": [],
+        "missing": []
+      },
+      "required_missing": [
+        "communication",
+        "stakeholder management",
+        "api",
+        "testing"
+      ],
+      "preferred_missing": [],
+      "nice_to_have_missing": []
+    },
+    "evidence": [
+      {
+        "skill": "Jira",
+        "source": "profile.json",
+        "snippet": "Jira",
+        "matched": true
+      },
+      {
+        "skill": "Agile",
+        "source": "profile.json",
+        "snippet": "Agile",
+        "matched": true
+      }
+    ],
+    "eligibility_details": {
+      "nz_citizen_required": false,
+      "nz_resident_required": false,
+      "citizen_or_resident_required": false,
+      "work_rights_required": false,
+      "sponsorship_unavailable": false,
+      "security_clearance_required": false,
+      "police_check_required": false,
+      "clearance_markers": [],
+      "licences_required": [],
+      "your_work_rights": "open_work_visa",
+      "explicit_gaps": []
+    },
+    "seniority_detail": {
+      "ad_level": "senior",
+      "you_level": "senior",
+      "ad_years_required": 10,
+      "your_years": 5,
+      "years_meet": false,
+      "match_ratio": 0.6
+    },
+    "salary_detail": {
+      "jd_low": null,
+      "jd_high": null,
+      "high_confidence": false
+    },
+    "total_rewards": {
+      "total_rewards": [],
+      "has_extra_rewards": false
+    },
+    "title_synonyms": [
+      "business analyst",
+      "business systems analyst",
+      "systems analyst",
+      "functional analyst",
+      "process analyst",
+      "product analyst",
+      "solution analyst",
+      "requirements analyst"
+    ],
+    "title_family": "business analysis",
+    "semantic": {
+      "available": false,
+      "similarity": null,
+      "note": "Local Ollama not reachable; keyword matching only. Start Ollama + pull embedding model to enable."
+    },
+    "rubric": {
+      "version": "1.0",
+      "weights": {
+        "skills": 40,
+        "title": 15,
+        "seniority": 15,
+        "location": 15,
+        "salary": 10,
+        "rights": 5
+      },
+      "default_weights": {
+        "skills": 40,
+        "title": 15,
+        "seniority": 15,
+        "location": 15,
+        "salary": 10,
+        "rights": 5
+      }
+    },
+    "ats_score": 45.0
+  },
+  {
     "jd": "https://nz.seek.com/job/96322389",
     "title": "Site Production and Business Reporting",
     "company": "",
@@ -30166,128 +30452,6 @@
       }
     },
     "ats_score": 75.5
-  },
-  {
-    "jd": "https://nz.linkedin.com/jobs/view/technical-business-analyst-at-ac3-4498663738",
-    "title": "Technical Business Analyst",
-    "company": "AC3",
-    "fit_score": 65.5,
-    "band": "possible",
-    "components": {
-      "skills": 20.0,
-      "title": 15.0,
-      "seniority": 10.5,
-      "location": 12.0,
-      "salary": 5.0,
-      "rights": 3.0
-    },
-    "matched_skills": [],
-    "missing_skills": [],
-    "required_missing": [],
-    "eligibility": {
-      "status": "unknown",
-      "reasons": []
-    },
-    "salary": {
-      "jd_low": null,
-      "jd_high": null,
-      "target": 80000
-    },
-    "seniority": {
-      "ad": "intermediate",
-      "you": "senior"
-    },
-    "flags": [],
-    "summary": "65.5/100 (possible).",
-    "sections": {
-      "required": {
-        "demanded": [],
-        "matched": [],
-        "missing": []
-      },
-      "preferred": {
-        "demanded": [],
-        "matched": [],
-        "missing": []
-      },
-      "nice_to_have": {
-        "demanded": [],
-        "matched": [],
-        "missing": []
-      },
-      "required_missing": [],
-      "preferred_missing": [],
-      "nice_to_have_missing": []
-    },
-    "evidence": [],
-    "eligibility_details": {
-      "nz_citizen_required": false,
-      "nz_resident_required": false,
-      "citizen_or_resident_required": false,
-      "work_rights_required": false,
-      "sponsorship_unavailable": false,
-      "security_clearance_required": false,
-      "police_check_required": false,
-      "clearance_markers": [],
-      "licences_required": [],
-      "your_work_rights": "open_work_visa",
-      "explicit_gaps": []
-    },
-    "seniority_detail": {
-      "ad_level": "intermediate",
-      "you_level": "senior",
-      "ad_years_required": 5,
-      "your_years": 5,
-      "years_meet": true,
-      "match_ratio": 1.0
-    },
-    "salary_detail": {
-      "jd_low": null,
-      "jd_high": null,
-      "high_confidence": false
-    },
-    "total_rewards": {
-      "total_rewards": [
-        "hybrid"
-      ],
-      "has_extra_rewards": true
-    },
-    "title_synonyms": [
-      "business analyst",
-      "business systems analyst",
-      "systems analyst",
-      "functional analyst",
-      "process analyst",
-      "product analyst",
-      "solution analyst",
-      "requirements analyst"
-    ],
-    "title_family": "business analysis",
-    "semantic": {
-      "available": false,
-      "similarity": null,
-      "note": "Local Ollama not reachable; keyword matching only. Start Ollama + pull embedding model to enable."
-    },
-    "rubric": {
-      "version": "1.0",
-      "weights": {
-        "skills": 40,
-        "title": 15,
-        "seniority": 15,
-        "location": 15,
-        "salary": 10,
-        "rights": 5
-      },
-      "default_weights": {
-        "skills": 40,
-        "title": 15,
-        "seniority": 15,
-        "location": 15,
-        "salary": 10,
-        "rights": 5
-      }
-    },
-    "ats_score": 40.0
   },
   {
     "jd": "https://nz.seek.com/job/96344165",
@@ -30993,172 +31157,6 @@
       }
     },
     "ats_score": 77.5
-  },
-  {
-    "jd": "https://nz.linkedin.com/jobs/view/procurement-systems-improvement-analyst-fixed-term-at-summerset-retirement-villages-4501329067",
-    "title": "Procurement Systems &amp; Improvement Analyst (Fixed Term)",
-    "company": "Summerset Retirement Villages",
-    "fit_score": 65.5,
-    "band": "possible",
-    "components": {
-      "skills": 32.0,
-      "title": 0.0,
-      "seniority": 10.5,
-      "location": 15.0,
-      "salary": 5.0,
-      "rights": 3.0
-    },
-    "matched_skills": [
-      "Power BI",
-      "Excel",
-      "communication",
-      "testing"
-    ],
-    "missing_skills": [
-      "teamwork"
-    ],
-    "required_missing": [
-      "teamwork"
-    ],
-    "eligibility": {
-      "status": "unknown",
-      "reasons": []
-    },
-    "salary": {
-      "jd_low": null,
-      "jd_high": null,
-      "target": 80000
-    },
-    "seniority": {
-      "ad": "intermediate",
-      "you": "senior"
-    },
-    "flags": [
-      "1 required skill(s) missing"
-    ],
-    "summary": "65.5/100 (possible). Strong on: Power BI, Excel, communication, testing. Gaps: teamwork.",
-    "sections": {
-      "required": {
-        "demanded": [
-          "Power BI",
-          "Excel",
-          "communication",
-          "teamwork",
-          "testing"
-        ],
-        "matched": [
-          "Power BI",
-          "Excel",
-          "communication",
-          "testing"
-        ],
-        "missing": [
-          "teamwork"
-        ]
-      },
-      "preferred": {
-        "demanded": [],
-        "matched": [],
-        "missing": []
-      },
-      "nice_to_have": {
-        "demanded": [],
-        "matched": [],
-        "missing": []
-      },
-      "required_missing": [
-        "teamwork"
-      ],
-      "preferred_missing": [],
-      "nice_to_have_missing": []
-    },
-    "evidence": [
-      {
-        "skill": "Power BI",
-        "source": "profile.json",
-        "snippet": "Power BI",
-        "matched": true
-      },
-      {
-        "skill": "Excel",
-        "source": "profile.json",
-        "snippet": "Excel",
-        "matched": true
-      },
-      {
-        "skill": "communication",
-        "source": "profile.json",
-        "snippet": "Delivery coordination, stakeholder communication, issue resolution and project documentation.",
-        "matched": true
-      },
-      {
-        "skill": "testing",
-        "source": "profile.json",
-        "snippet": "Statistical analysis, regression modelling and hypothesis testing.",
-        "matched": true
-      }
-    ],
-    "eligibility_details": {
-      "nz_citizen_required": false,
-      "nz_resident_required": false,
-      "citizen_or_resident_required": false,
-      "work_rights_required": false,
-      "sponsorship_unavailable": false,
-      "security_clearance_required": false,
-      "police_check_required": false,
-      "clearance_markers": [],
-      "licences_required": [],
-      "your_work_rights": "open_work_visa",
-      "explicit_gaps": []
-    },
-    "seniority_detail": {
-      "ad_level": "intermediate",
-      "you_level": "senior",
-      "ad_years_required": null,
-      "your_years": 5,
-      "years_meet": null,
-      "match_ratio": 0.5
-    },
-    "salary_detail": {
-      "jd_low": null,
-      "jd_high": null,
-      "high_confidence": false
-    },
-    "total_rewards": {
-      "total_rewards": [
-        "flexible working"
-      ],
-      "has_extra_rewards": true
-    },
-    "title_synonyms": [
-      "procurement systems &amp; improvement analyst ()"
-    ],
-    "title_family": "other",
-    "semantic": {
-      "available": false,
-      "similarity": null,
-      "note": "Local Ollama not reachable; keyword matching only. Start Ollama + pull embedding model to enable."
-    },
-    "rubric": {
-      "version": "1.0",
-      "weights": {
-        "skills": 40,
-        "title": 15,
-        "seniority": 15,
-        "location": 15,
-        "salary": 10,
-        "rights": 5
-      },
-      "default_weights": {
-        "skills": 40,
-        "title": 15,
-        "seniority": 15,
-        "location": 15,
-        "salary": 10,
-        "rights": 5
-      }
-    },
-    "ats_score": 73.0
   },
   {
     "jd": "https://nz.seek.com/job/96421140",
@@ -36771,6 +36769,163 @@
     "ats_score": 75.0
   },
   {
+    "jd": "https://nz.linkedin.com/jobs/view/senior-category-customer-analyst-at-kraft-heinz-4498377143",
+    "title": "Senior Category Customer Analyst",
+    "company": "Kraft Heinz",
+    "fit_score": 63.0,
+    "band": "possible",
+    "components": {
+      "skills": 30.0,
+      "title": 0.0,
+      "seniority": 15.0,
+      "location": 15.0,
+      "salary": 0.0,
+      "rights": 3.0
+    },
+    "matched_skills": [
+      "Tableau",
+      "Excel",
+      "reporting"
+    ],
+    "missing_skills": [
+      "collaboration"
+    ],
+    "required_missing": [],
+    "eligibility": {
+      "status": "unknown",
+      "reasons": []
+    },
+    "salary": {
+      "jd_low": 40000,
+      "jd_high": null,
+      "target": 80000
+    },
+    "seniority": {
+      "ad": "senior",
+      "you": "senior"
+    },
+    "flags": [
+      "advertised salary below your target"
+    ],
+    "summary": "63.0/100 (possible). Strong on: Tableau, Excel, reporting. Gaps: collaboration.",
+    "sections": {
+      "required": {
+        "demanded": [],
+        "matched": [],
+        "missing": []
+      },
+      "preferred": {
+        "demanded": [
+          "Tableau",
+          "Excel",
+          "collaboration",
+          "reporting"
+        ],
+        "matched": [
+          "Tableau",
+          "Excel",
+          "reporting"
+        ],
+        "missing": [
+          "collaboration"
+        ]
+      },
+      "nice_to_have": {
+        "demanded": [],
+        "matched": [],
+        "missing": []
+      },
+      "required_missing": [],
+      "preferred_missing": [
+        "collaboration"
+      ],
+      "nice_to_have_missing": []
+    },
+    "evidence": [
+      {
+        "skill": "Tableau",
+        "source": "profile.json",
+        "snippet": "Tableau",
+        "matched": true
+      },
+      {
+        "skill": "Excel",
+        "source": "profile.json",
+        "snippet": "Excel",
+        "matched": true
+      },
+      {
+        "skill": "reporting",
+        "source": "profile.json",
+        "snippet": "Data analyst and BI specialist with five years of experience turning complex operational data into actionable insights. Strong in SQL, Python and Power BI, with Tableau and Excel a",
+        "matched": true
+      }
+    ],
+    "eligibility_details": {
+      "nz_citizen_required": false,
+      "nz_resident_required": false,
+      "citizen_or_resident_required": false,
+      "work_rights_required": false,
+      "sponsorship_unavailable": false,
+      "security_clearance_required": false,
+      "police_check_required": false,
+      "clearance_markers": [],
+      "licences_required": [],
+      "your_work_rights": "open_work_visa",
+      "explicit_gaps": []
+    },
+    "seniority_detail": {
+      "ad_level": "senior",
+      "you_level": "senior",
+      "ad_years_required": null,
+      "your_years": 5,
+      "years_meet": null,
+      "match_ratio": 0.5
+    },
+    "salary_detail": {
+      "jd_low": 40000,
+      "jd_high": null,
+      "high_confidence": true
+    },
+    "total_rewards": {
+      "total_rewards": [
+        "bonus",
+        "annual bonus",
+        "hybrid",
+        "remote"
+      ],
+      "has_extra_rewards": true
+    },
+    "title_synonyms": [
+      "category customer analyst"
+    ],
+    "title_family": "other",
+    "semantic": {
+      "available": false,
+      "similarity": null,
+      "note": "Local Ollama not reachable; keyword matching only. Start Ollama + pull embedding model to enable."
+    },
+    "rubric": {
+      "version": "1.0",
+      "weights": {
+        "skills": 40,
+        "title": 15,
+        "seniority": 15,
+        "location": 15,
+        "salary": 10,
+        "rights": 5
+      },
+      "default_weights": {
+        "skills": 40,
+        "title": 15,
+        "seniority": 15,
+        "location": 15,
+        "salary": 10,
+        "rights": 5
+      }
+    }
+  },
+  {
     "jd": "https://nz.seek.com/job/96158541",
     "title": "Supply Chain Analyst",
     "company": "",
@@ -37653,6 +37808,178 @@
       }
     },
     "ats_score": 57.7
+  },
+  {
+    "jd": "https://nz.linkedin.com/jobs/view/senior-intelligence-analyst-at-tribe-group-4490003807",
+    "title": "Senior Intelligence Analyst",
+    "company": "Tribe Group",
+    "fit_score": 62.3,
+    "band": "possible",
+    "components": {
+      "skills": 13.3,
+      "title": 9.0,
+      "seniority": 15.0,
+      "location": 15.0,
+      "salary": 5.0,
+      "rights": 5.0
+    },
+    "matched_skills": [
+      "Power BI",
+      "reporting"
+    ],
+    "missing_skills": [
+      "problem solving",
+      "ownership",
+      "initiative",
+      "reports"
+    ],
+    "required_missing": [],
+    "eligibility": {
+      "status": "pass",
+      "reasons": [
+        "Ad asks for NZ citizen/resident or existing right to work"
+      ]
+    },
+    "salary": {
+      "jd_low": null,
+      "jd_high": null,
+      "target": 80000
+    },
+    "seniority": {
+      "ad": "senior",
+      "you": "senior"
+    },
+    "flags": [],
+    "summary": "62.3/100 (possible). Strong on: Power BI, reporting. Gaps: problem solving, ownership, initiative, reports.",
+    "sections": {
+      "required": {
+        "demanded": [
+          "reporting"
+        ],
+        "matched": [
+          "reporting"
+        ],
+        "missing": []
+      },
+      "preferred": {
+        "demanded": [
+          "Power BI",
+          "problem solving",
+          "ownership",
+          "initiative",
+          "reporting",
+          "reports"
+        ],
+        "matched": [
+          "Power BI",
+          "reporting"
+        ],
+        "missing": [
+          "problem solving",
+          "ownership",
+          "initiative",
+          "reports"
+        ]
+      },
+      "nice_to_have": {
+        "demanded": [],
+        "matched": [],
+        "missing": []
+      },
+      "required_missing": [],
+      "preferred_missing": [
+        "problem solving",
+        "ownership",
+        "initiative",
+        "reports"
+      ],
+      "nice_to_have_missing": []
+    },
+    "evidence": [
+      {
+        "skill": "Power BI",
+        "source": "profile.json",
+        "snippet": "Power BI",
+        "matched": true
+      },
+      {
+        "skill": "reporting",
+        "source": "profile.json",
+        "snippet": "Data analyst and BI specialist with five years of experience turning complex operational data into actionable insights. Strong in SQL, Python and Power BI, with Tableau and Excel a",
+        "matched": true
+      }
+    ],
+    "eligibility_details": {
+      "nz_citizen_required": true,
+      "nz_resident_required": false,
+      "citizen_or_resident_required": false,
+      "work_rights_required": true,
+      "sponsorship_unavailable": false,
+      "security_clearance_required": false,
+      "police_check_required": false,
+      "clearance_markers": [
+        "nz_citizen",
+        "work_visa"
+      ],
+      "licences_required": [],
+      "your_work_rights": "open_work_visa",
+      "explicit_gaps": [
+        "NZ citizen required"
+      ]
+    },
+    "seniority_detail": {
+      "ad_level": "senior",
+      "you_level": "senior",
+      "ad_years_required": null,
+      "your_years": 5,
+      "years_meet": null,
+      "match_ratio": 0.5
+    },
+    "salary_detail": {
+      "jd_low": null,
+      "jd_high": null,
+      "high_confidence": false
+    },
+    "total_rewards": {
+      "total_rewards": [
+        "flexible working"
+      ],
+      "has_extra_rewards": true
+    },
+    "title_synonyms": [
+      "business intelligence analyst",
+      "BI analyst",
+      "data analyst",
+      "reporting analyst",
+      "analytics analyst",
+      "Power BI analyst",
+      "Tableau analyst"
+    ],
+    "title_family": "other",
+    "semantic": {
+      "available": false,
+      "similarity": null,
+      "note": "Local Ollama not reachable; keyword matching only. Start Ollama + pull embedding model to enable."
+    },
+    "rubric": {
+      "version": "1.0",
+      "weights": {
+        "skills": 40,
+        "title": 15,
+        "seniority": 15,
+        "location": 15,
+        "salary": 10,
+        "rights": 5
+      },
+      "default_weights": {
+        "skills": 40,
+        "title": 15,
+        "seniority": 15,
+        "location": 15,
+        "salary": 10,
+        "rights": 5
+      }
+    }
   },
   {
     "jd": "https://nz.seek.com/job/96138178",
@@ -40540,6 +40867,174 @@
       }
     },
     "ats_score": 59.8
+  },
+  {
+    "jd": "https://nz.linkedin.com/jobs/view/clinical-business-intelligence-manager-at-alignerr-4498350389",
+    "title": "Clinical Business Intelligence Manager",
+    "company": "Alignerr",
+    "fit_score": 61.2,
+    "band": "possible",
+    "components": {
+      "skills": 26.7,
+      "title": 9.0,
+      "seniority": 1.5,
+      "location": 15.0,
+      "salary": 6.0,
+      "rights": 3.0
+    },
+    "matched_skills": [
+      "SQL",
+      "Tableau",
+      "Power BI"
+    ],
+    "missing_skills": [
+      "leadership"
+    ],
+    "required_missing": [
+      "leadership"
+    ],
+    "eligibility": {
+      "status": "unknown",
+      "reasons": []
+    },
+    "salary": {
+      "jd_low": 40000,
+      "jd_high": 80000,
+      "target": 80000
+    },
+    "seniority": {
+      "ad": "manager",
+      "you": "senior"
+    },
+    "flags": [
+      "1 required skill(s) missing",
+      "seniority mismatch (ad: manager, you: senior)"
+    ],
+    "summary": "61.2/100 (possible). Strong on: SQL, Tableau, Power BI. Gaps: leadership.",
+    "sections": {
+      "required": {
+        "demanded": [
+          "SQL",
+          "leadership"
+        ],
+        "matched": [
+          "SQL"
+        ],
+        "missing": [
+          "leadership"
+        ]
+      },
+      "preferred": {
+        "demanded": [
+          "dbt",
+          "research",
+          "data quality",
+          "Power BI"
+        ],
+        "matched": [
+          "Power BI"
+        ],
+        "missing": [
+          "dbt",
+          "research",
+          "data quality"
+        ]
+      },
+      "nice_to_have": {
+        "demanded": [],
+        "matched": [],
+        "missing": []
+      },
+      "required_missing": [
+        "leadership"
+      ],
+      "preferred_missing": [
+        "dbt",
+        "research",
+        "data quality"
+      ],
+      "nice_to_have_missing": []
+    },
+    "evidence": [
+      {
+        "skill": "SQL",
+        "source": "profile.json",
+        "snippet": "SQL",
+        "matched": true
+      },
+      {
+        "skill": "Tableau",
+        "source": "profile.json",
+        "snippet": "Tableau",
+        "matched": true
+      },
+      {
+        "skill": "Power BI",
+        "source": "profile.json",
+        "snippet": "Power BI",
+        "matched": true
+      }
+    ],
+    "eligibility_details": {
+      "nz_citizen_required": false,
+      "nz_resident_required": false,
+      "citizen_or_resident_required": false,
+      "work_rights_required": false,
+      "sponsorship_unavailable": false,
+      "security_clearance_required": false,
+      "police_check_required": false,
+      "clearance_markers": [],
+      "licences_required": [],
+      "your_work_rights": "open_work_visa",
+      "explicit_gaps": []
+    },
+    "seniority_detail": {
+      "ad_level": "manager",
+      "you_level": "senior",
+      "ad_years_required": null,
+      "your_years": 5,
+      "years_meet": null,
+      "match_ratio": 0.5
+    },
+    "salary_detail": {
+      "jd_low": 40000,
+      "jd_high": 80000,
+      "high_confidence": true
+    },
+    "total_rewards": {
+      "total_rewards": [
+        "remote"
+      ],
+      "has_extra_rewards": true
+    },
+    "title_synonyms": [
+      "clinical business intelligence manager"
+    ],
+    "title_family": "other",
+    "semantic": {
+      "available": false,
+      "similarity": null,
+      "note": "Local Ollama not reachable; keyword matching only. Start Ollama + pull embedding model to enable."
+    },
+    "rubric": {
+      "version": "1.0",
+      "weights": {
+        "skills": 40,
+        "title": 15,
+        "seniority": 15,
+        "location": 15,
+        "salary": 10,
+        "rights": 5
+      },
+      "default_weights": {
+        "skills": 40,
+        "title": 15,
+        "seniority": 15,
+        "location": 15,
+        "salary": 10,
+        "rights": 5
+      }
+    }
   },
   {
     "jd": "https://nz.seek.com/job/96350209",
@@ -45572,6 +46067,162 @@
     }
   },
   {
+    "jd": "https://nz.linkedin.com/jobs/view/senior-business-analyst-product-owner-at-the-access-group-4494772387",
+    "title": "Senior Business Analyst &amp; Product Owner",
+    "company": "The Access Group",
+    "fit_score": 58.0,
+    "band": "skip",
+    "components": {
+      "skills": 0.0,
+      "title": 15.0,
+      "seniority": 15.0,
+      "location": 15.0,
+      "salary": 10.0,
+      "rights": 3.0
+    },
+    "matched_skills": [],
+    "missing_skills": [
+      "problem solving",
+      "attention to detail",
+      "ownership",
+      "initiative",
+      "leadership",
+      "organised"
+    ],
+    "required_missing": [
+      "problem solving",
+      "attention to detail",
+      "ownership",
+      "initiative",
+      "leadership",
+      "organised"
+    ],
+    "eligibility": {
+      "status": "unknown",
+      "reasons": []
+    },
+    "salary": {
+      "jd_low": 160000,
+      "jd_high": null,
+      "target": 80000
+    },
+    "seniority": {
+      "ad": "senior",
+      "you": "senior"
+    },
+    "flags": [
+      "6 required skill(s) missing"
+    ],
+    "summary": "58.0/100 (skip). Gaps: problem solving, attention to detail, ownership, initiative, leadership, organised.",
+    "sections": {
+      "required": {
+        "demanded": [
+          "problem solving",
+          "attention to detail",
+          "ownership",
+          "initiative",
+          "leadership",
+          "organised"
+        ],
+        "matched": [],
+        "missing": [
+          "problem solving",
+          "attention to detail",
+          "ownership",
+          "initiative",
+          "leadership",
+          "organised"
+        ]
+      },
+      "preferred": {
+        "demanded": [],
+        "matched": [],
+        "missing": []
+      },
+      "nice_to_have": {
+        "demanded": [],
+        "matched": [],
+        "missing": []
+      },
+      "required_missing": [
+        "problem solving",
+        "attention to detail",
+        "ownership",
+        "initiative",
+        "leadership",
+        "organised"
+      ],
+      "preferred_missing": [],
+      "nice_to_have_missing": []
+    },
+    "evidence": [],
+    "eligibility_details": {
+      "nz_citizen_required": false,
+      "nz_resident_required": false,
+      "citizen_or_resident_required": false,
+      "work_rights_required": false,
+      "sponsorship_unavailable": false,
+      "security_clearance_required": false,
+      "police_check_required": false,
+      "clearance_markers": [],
+      "licences_required": [],
+      "your_work_rights": "open_work_visa",
+      "explicit_gaps": []
+    },
+    "seniority_detail": {
+      "ad_level": "senior",
+      "you_level": "senior",
+      "ad_years_required": 5,
+      "your_years": 5,
+      "years_meet": true,
+      "match_ratio": 1.0
+    },
+    "salary_detail": {
+      "jd_low": 160000,
+      "jd_high": null,
+      "high_confidence": true
+    },
+    "total_rewards": {
+      "total_rewards": [],
+      "has_extra_rewards": false
+    },
+    "title_synonyms": [
+      "business analyst",
+      "business systems analyst",
+      "systems analyst",
+      "functional analyst",
+      "process analyst",
+      "product analyst",
+      "solution analyst",
+      "requirements analyst"
+    ],
+    "title_family": "business analysis",
+    "semantic": {
+      "available": false,
+      "similarity": null,
+      "note": "Local Ollama not reachable; keyword matching only. Start Ollama + pull embedding model to enable."
+    },
+    "rubric": {
+      "version": "1.0",
+      "weights": {
+        "skills": 40,
+        "title": 15,
+        "seniority": 15,
+        "location": 15,
+        "salary": 10,
+        "rights": 5
+      },
+      "default_weights": {
+        "skills": 40,
+        "title": 15,
+        "seniority": 15,
+        "location": 15,
+        "salary": 10,
+        "rights": 5
+      }
+    }
+  },
+  {
     "jd": "https://nz.seek.com/job/96154622",
     "title": "Senior Tax Reporting Manager",
     "company": "",
@@ -46553,8 +47204,10 @@
       "high_confidence": false
     },
     "total_rewards": {
-      "total_rewards": [],
-      "has_extra_rewards": false
+      "total_rewards": [
+        "remote"
+      ],
+      "has_extra_rewards": true
     },
     "title_synonyms": [
       "business analyst",
@@ -48067,179 +48720,6 @@
     "ats_score": 79.4
   },
   {
-    "jd": "https://nz.linkedin.com/jobs/view/digital-data-transformation-senior-analyst-at-pwc-new-zealand-4484775679",
-    "title": "Digital &amp; Data Transformation - Senior Analyst",
-    "company": "PwC New Zealand",
-    "fit_score": 56.5,
-    "band": "skip",
-    "components": {
-      "skills": 20.0,
-      "title": 9.0,
-      "seniority": 15.0,
-      "location": 4.5,
-      "salary": 5.0,
-      "rights": 3.0
-    },
-    "matched_skills": [
-      "R",
-      "collaboration",
-      "problem solving"
-    ],
-    "missing_skills": [
-      "stakeholder management",
-      "leadership",
-      "adaptability"
-    ],
-    "required_missing": [
-      "stakeholder management",
-      "adaptability"
-    ],
-    "eligibility": {
-      "status": "unknown",
-      "reasons": []
-    },
-    "salary": {
-      "jd_low": null,
-      "jd_high": null,
-      "target": 80000
-    },
-    "seniority": {
-      "ad": "senior",
-      "you": "senior"
-    },
-    "flags": [
-      "2 required skill(s) missing",
-      "location/work-mode mismatch"
-    ],
-    "summary": "56.5/100 (skip). Strong on: R, collaboration, problem solving. Gaps: stakeholder management, leadership, adaptability.",
-    "sections": {
-      "required": {
-        "demanded": [
-          "R",
-          "collaboration",
-          "stakeholder management",
-          "problem solving",
-          "adaptability"
-        ],
-        "matched": [
-          "R",
-          "collaboration",
-          "problem solving"
-        ],
-        "missing": [
-          "stakeholder management",
-          "adaptability"
-        ]
-      },
-      "preferred": {
-        "demanded": [
-          "leadership"
-        ],
-        "matched": [],
-        "missing": [
-          "leadership"
-        ]
-      },
-      "nice_to_have": {
-        "demanded": [],
-        "matched": [],
-        "missing": []
-      },
-      "required_missing": [
-        "stakeholder management",
-        "adaptability"
-      ],
-      "preferred_missing": [
-        "leadership"
-      ],
-      "nice_to_have_missing": []
-    },
-    "evidence": [
-      {
-        "skill": "R",
-        "source": "profile.json",
-        "snippet": "R",
-        "matched": true
-      },
-      {
-        "skill": "collaboration",
-        "source": "profile.json",
-        "snippet": "Collaboration with cross-functional teams to deliver analytical and business improvement initiatives.",
-        "matched": true
-      },
-      {
-        "skill": "problem solving",
-        "source": "profile.json",
-        "snippet": "Strong written and verbal communication, problem-solving and client-facing consulting skills.",
-        "matched": true
-      }
-    ],
-    "eligibility_details": {
-      "nz_citizen_required": false,
-      "nz_resident_required": false,
-      "citizen_or_resident_required": false,
-      "work_rights_required": false,
-      "sponsorship_unavailable": false,
-      "security_clearance_required": false,
-      "police_check_required": false,
-      "clearance_markers": [],
-      "licences_required": [],
-      "your_work_rights": "open_work_visa",
-      "explicit_gaps": []
-    },
-    "seniority_detail": {
-      "ad_level": "senior",
-      "you_level": "senior",
-      "ad_years_required": 3,
-      "your_years": 5,
-      "years_meet": true,
-      "match_ratio": 1.0
-    },
-    "salary_detail": {
-      "jd_low": null,
-      "jd_high": null,
-      "high_confidence": false
-    },
-    "total_rewards": {
-      "total_rewards": [
-        "bonus",
-        "paid parental leave",
-        "flexible working",
-        "health insurance"
-      ],
-      "has_extra_rewards": true
-    },
-    "title_synonyms": [
-      "digital &amp; data transformation - analyst"
-    ],
-    "title_family": "other",
-    "semantic": {
-      "available": false,
-      "similarity": null,
-      "note": "Local Ollama not reachable; keyword matching only. Start Ollama + pull embedding model to enable."
-    },
-    "rubric": {
-      "version": "1.0",
-      "weights": {
-        "skills": 40,
-        "title": 15,
-        "seniority": 15,
-        "location": 15,
-        "salary": 10,
-        "rights": 5
-      },
-      "default_weights": {
-        "skills": 40,
-        "title": 15,
-        "seniority": 15,
-        "location": 15,
-        "salary": 10,
-        "rights": 5
-      }
-    },
-    "ats_score": 56.7
-  },
-  {
     "jd": "https://nz.seek.com/job/96187734",
     "title": "Applications Analyst (Service Now Portfolio)",
     "company": "",
@@ -48828,6 +49308,181 @@
       }
     },
     "ats_score": 74.3
+  },
+  {
+    "jd": "https://nz.linkedin.com/jobs/view/commercial-analyst-at-iplex-nz-4499446813",
+    "title": "Commercial Analyst",
+    "company": "Iplex NZ",
+    "fit_score": 56.4,
+    "band": "skip",
+    "components": {
+      "skills": 22.9,
+      "title": 0.0,
+      "seniority": 10.5,
+      "location": 15.0,
+      "salary": 5.0,
+      "rights": 3.0
+    },
+    "matched_skills": [
+      "Power BI",
+      "reporting",
+      "dashboards",
+      "data accuracy"
+    ],
+    "missing_skills": [
+      "communication",
+      "problem solving",
+      "presentation"
+    ],
+    "required_missing": [
+      "problem solving"
+    ],
+    "eligibility": {
+      "status": "unknown",
+      "reasons": []
+    },
+    "salary": {
+      "jd_low": null,
+      "jd_high": null,
+      "target": 80000
+    },
+    "seniority": {
+      "ad": "intermediate",
+      "you": "senior"
+    },
+    "flags": [
+      "1 required skill(s) missing"
+    ],
+    "summary": "56.4/100 (skip). Strong on: Power BI, reporting, dashboards, data accuracy. Gaps: communication, problem solving, presentation.",
+    "sections": {
+      "required": {
+        "demanded": [
+          "Power BI",
+          "problem solving",
+          "reporting",
+          "dashboards"
+        ],
+        "matched": [
+          "Power BI",
+          "reporting",
+          "dashboards"
+        ],
+        "missing": [
+          "problem solving"
+        ]
+      },
+      "preferred": {
+        "demanded": [
+          "communication",
+          "presentation",
+          "data accuracy"
+        ],
+        "matched": [
+          "data accuracy"
+        ],
+        "missing": [
+          "communication",
+          "presentation"
+        ]
+      },
+      "nice_to_have": {
+        "demanded": [],
+        "matched": [],
+        "missing": []
+      },
+      "required_missing": [
+        "problem solving"
+      ],
+      "preferred_missing": [
+        "communication",
+        "presentation"
+      ],
+      "nice_to_have_missing": []
+    },
+    "evidence": [
+      {
+        "skill": "Power BI",
+        "source": "profile.json",
+        "snippet": "Power BI",
+        "matched": true
+      },
+      {
+        "skill": "reporting",
+        "source": "profile.json",
+        "snippet": "Data analyst and BI specialist with five years of experience turning complex operational data into actionable insights. Strong in SQL, Python and Power BI, with Tableau and Excel a",
+        "matched": true
+      },
+      {
+        "skill": "dashboards",
+        "source": "profile.json",
+        "snippet": "Built interactive Streamlit dashboards to visualize key performance indicators, enabling stakeholders to explore trends without technical expertise.",
+        "matched": true
+      },
+      {
+        "skill": "data accuracy",
+        "source": "profile.json",
+        "snippet": "Configured and maintained SQL Server databases, ensuring data integrity and security compliance for client-site operations.",
+        "matched": true
+      }
+    ],
+    "eligibility_details": {
+      "nz_citizen_required": false,
+      "nz_resident_required": false,
+      "citizen_or_resident_required": false,
+      "work_rights_required": false,
+      "sponsorship_unavailable": false,
+      "security_clearance_required": false,
+      "police_check_required": false,
+      "clearance_markers": [],
+      "licences_required": [],
+      "your_work_rights": "open_work_visa",
+      "explicit_gaps": []
+    },
+    "seniority_detail": {
+      "ad_level": "intermediate",
+      "you_level": "senior",
+      "ad_years_required": 3,
+      "your_years": 5,
+      "years_meet": true,
+      "match_ratio": 1.0
+    },
+    "salary_detail": {
+      "jd_low": null,
+      "jd_high": null,
+      "high_confidence": false
+    },
+    "total_rewards": {
+      "total_rewards": [],
+      "has_extra_rewards": false
+    },
+    "title_synonyms": [
+      "commercial analyst"
+    ],
+    "title_family": "other",
+    "semantic": {
+      "available": false,
+      "similarity": null,
+      "note": "Local Ollama not reachable; keyword matching only. Start Ollama + pull embedding model to enable."
+    },
+    "rubric": {
+      "version": "1.0",
+      "weights": {
+        "skills": 40,
+        "title": 15,
+        "seniority": 15,
+        "location": 15,
+        "salary": 10,
+        "rights": 5
+      },
+      "default_weights": {
+        "skills": 40,
+        "title": 15,
+        "seniority": 15,
+        "location": 15,
+        "salary": 10,
+        "rights": 5
+      }
+    }
   },
   {
     "jd": "https://nz.seek.com/job/96115494",
@@ -51753,6 +52408,155 @@
     "ats_score": 69.6
   },
   {
+    "jd": "https://nz.linkedin.com/jobs/view/senior-consultant-accounting-and-reporting-advisory-at-deloitte-4475512816",
+    "title": "Senior Consultant - Accounting and Reporting Advisory",
+    "company": "Deloitte",
+    "fit_score": 54.2,
+    "band": "skip",
+    "components": {
+      "skills": 26.7,
+      "title": 0.0,
+      "seniority": 15.0,
+      "location": 4.5,
+      "salary": 5.0,
+      "rights": 3.0
+    },
+    "matched_skills": [
+      "Excel",
+      "reporting"
+    ],
+    "missing_skills": [
+      "problem solving"
+    ],
+    "required_missing": [
+      "problem solving"
+    ],
+    "eligibility": {
+      "status": "unknown",
+      "reasons": []
+    },
+    "salary": {
+      "jd_low": null,
+      "jd_high": null,
+      "target": 80000
+    },
+    "seniority": {
+      "ad": "senior",
+      "you": "senior"
+    },
+    "flags": [
+      "1 required skill(s) missing",
+      "location/work-mode mismatch"
+    ],
+    "summary": "54.2/100 (skip). Strong on: Excel, reporting. Gaps: problem solving.",
+    "sections": {
+      "required": {
+        "demanded": [
+          "Excel",
+          "problem solving",
+          "reporting"
+        ],
+        "matched": [
+          "Excel",
+          "reporting"
+        ],
+        "missing": [
+          "problem solving"
+        ]
+      },
+      "preferred": {
+        "demanded": [],
+        "matched": [],
+        "missing": []
+      },
+      "nice_to_have": {
+        "demanded": [],
+        "matched": [],
+        "missing": []
+      },
+      "required_missing": [
+        "problem solving"
+      ],
+      "preferred_missing": [],
+      "nice_to_have_missing": []
+    },
+    "evidence": [
+      {
+        "skill": "Excel",
+        "source": "profile.json",
+        "snippet": "Excel",
+        "matched": true
+      },
+      {
+        "skill": "reporting",
+        "source": "profile.json",
+        "snippet": "Data analyst and BI specialist with five years of experience turning complex operational data into actionable insights. Strong in SQL, Python and Power BI, with Tableau and Excel a",
+        "matched": true
+      }
+    ],
+    "eligibility_details": {
+      "nz_citizen_required": false,
+      "nz_resident_required": false,
+      "citizen_or_resident_required": false,
+      "work_rights_required": false,
+      "sponsorship_unavailable": false,
+      "security_clearance_required": false,
+      "police_check_required": false,
+      "clearance_markers": [],
+      "licences_required": [],
+      "your_work_rights": "open_work_visa",
+      "explicit_gaps": []
+    },
+    "seniority_detail": {
+      "ad_level": "senior",
+      "you_level": "senior",
+      "ad_years_required": 3,
+      "your_years": 5,
+      "years_meet": true,
+      "match_ratio": 1.0
+    },
+    "salary_detail": {
+      "jd_low": null,
+      "jd_high": null,
+      "high_confidence": false
+    },
+    "total_rewards": {
+      "total_rewards": [
+        "wellness",
+        "health insurance"
+      ],
+      "has_extra_rewards": true
+    },
+    "title_synonyms": [
+      "consultant - accounting and reporting advisory"
+    ],
+    "title_family": "data analytics",
+    "semantic": {
+      "available": false,
+      "similarity": null,
+      "note": "Local Ollama not reachable; keyword matching only. Start Ollama + pull embedding model to enable."
+    },
+    "rubric": {
+      "version": "1.0",
+      "weights": {
+        "skills": 40,
+        "title": 15,
+        "seniority": 15,
+        "location": 15,
+        "salary": 10,
+        "rights": 5
+      },
+      "default_weights": {
+        "skills": 40,
+        "title": 15,
+        "seniority": 15,
+        "location": 15,
+        "salary": 10,
+        "rights": 5
+      }
+    }
+  },
+  {
     "jd": "https://jobs.govt.nz/jobtools/jncustomsearch.viewFullSingle?in_organid=16563&in_jnCounter=226742907",
     "title": "Senior Intelligence Analyst",
     "company": "NZ Police",
@@ -52887,6 +53691,170 @@
     }
   },
   {
+    "jd": "https://nz.linkedin.com/jobs/view/digital-data-transformation-senior-analyst-at-pwc-new-zealand-4484775679",
+    "title": "Digital &amp; Data Transformation - Senior Analyst",
+    "company": "PwC New Zealand",
+    "fit_score": 53.7,
+    "band": "skip",
+    "components": {
+      "skills": 6.7,
+      "title": 9.0,
+      "seniority": 15.0,
+      "location": 15.0,
+      "salary": 5.0,
+      "rights": 3.0
+    },
+    "matched_skills": [
+      "R"
+    ],
+    "missing_skills": [
+      "collaboration",
+      "stakeholder management",
+      "problem solving",
+      "leadership",
+      "adaptability"
+    ],
+    "required_missing": [
+      "collaboration",
+      "stakeholder management",
+      "problem solving",
+      "adaptability"
+    ],
+    "eligibility": {
+      "status": "unknown",
+      "reasons": []
+    },
+    "salary": {
+      "jd_low": null,
+      "jd_high": null,
+      "target": 80000
+    },
+    "seniority": {
+      "ad": "senior",
+      "you": "senior"
+    },
+    "flags": [
+      "4 required skill(s) missing"
+    ],
+    "summary": "53.7/100 (skip). Strong on: R. Gaps: collaboration, stakeholder management, problem solving, leadership, adaptability.",
+    "sections": {
+      "required": {
+        "demanded": [
+          "R",
+          "collaboration",
+          "stakeholder management",
+          "problem solving",
+          "adaptability"
+        ],
+        "matched": [
+          "R"
+        ],
+        "missing": [
+          "collaboration",
+          "stakeholder management",
+          "problem solving",
+          "adaptability"
+        ]
+      },
+      "preferred": {
+        "demanded": [
+          "leadership"
+        ],
+        "matched": [],
+        "missing": [
+          "leadership"
+        ]
+      },
+      "nice_to_have": {
+        "demanded": [],
+        "matched": [],
+        "missing": []
+      },
+      "required_missing": [
+        "collaboration",
+        "stakeholder management",
+        "problem solving",
+        "adaptability"
+      ],
+      "preferred_missing": [
+        "leadership"
+      ],
+      "nice_to_have_missing": []
+    },
+    "evidence": [
+      {
+        "skill": "R",
+        "source": "profile.json",
+        "snippet": "R",
+        "matched": true
+      }
+    ],
+    "eligibility_details": {
+      "nz_citizen_required": false,
+      "nz_resident_required": false,
+      "citizen_or_resident_required": false,
+      "work_rights_required": false,
+      "sponsorship_unavailable": false,
+      "security_clearance_required": false,
+      "police_check_required": false,
+      "clearance_markers": [],
+      "licences_required": [],
+      "your_work_rights": "open_work_visa",
+      "explicit_gaps": []
+    },
+    "seniority_detail": {
+      "ad_level": "senior",
+      "you_level": "senior",
+      "ad_years_required": 3,
+      "your_years": 5,
+      "years_meet": true,
+      "match_ratio": 1.0
+    },
+    "salary_detail": {
+      "jd_low": null,
+      "jd_high": null,
+      "high_confidence": false
+    },
+    "total_rewards": {
+      "total_rewards": [
+        "bonus",
+        "paid parental leave",
+        "flexible working",
+        "health insurance"
+      ],
+      "has_extra_rewards": true
+    },
+    "title_synonyms": [
+      "digital &amp; data transformation - analyst"
+    ],
+    "title_family": "other",
+    "semantic": {
+      "available": false,
+      "similarity": null,
+      "note": "Local Ollama not reachable; keyword matching only. Start Ollama + pull embedding model to enable."
+    },
+    "rubric": {
+      "version": "1.0",
+      "weights": {
+        "skills": 40,
+        "title": 15,
+        "seniority": 15,
+        "location": 15,
+        "salary": 10,
+        "rights": 5
+      },
+      "default_weights": {
+        "skills": 40,
+        "title": 15,
+        "seniority": 15,
+        "location": 15,
+        "salary": 10,
+        "rights": 5
+      }
+    },
+    "ats_score": 56.7
+  },
+  {
     "jd": "https://nz.linkedin.com/jobs/view/manufacturing-data-scientist-at-halter-4491115086",
     "title": "Manufacturing Data Scientist",
     "company": "Halter",
@@ -53241,247 +54209,6 @@
     "ats_score": 61.0
   },
   {
-    "jd": "https://nz.linkedin.com/jobs/view/data-engineer-at-gallagher-4486972086",
-    "title": "Data Engineer",
-    "company": "Gallagher",
-    "fit_score": 53.5,
-    "band": "skip",
-    "components": {
-      "skills": 20.0,
-      "title": 0.0,
-      "seniority": 10.5,
-      "location": 15.0,
-      "salary": 5.0,
-      "rights": 3.0
-    },
-    "matched_skills": [
-      "SQL",
-      "Python",
-      "communication",
-      "problem solving",
-      "reliable",
-      "data modelling",
-      "data quality"
-    ],
-    "missing_skills": [
-      "ownership",
-      "databricks",
-      "dbt",
-      "azure",
-      "aws",
-      "elt",
-      "sharepoint"
-    ],
-    "required_missing": [
-      "ownership",
-      "databricks",
-      "dbt",
-      "azure",
-      "elt"
-    ],
-    "eligibility": {
-      "status": "unknown",
-      "reasons": []
-    },
-    "salary": {
-      "jd_low": null,
-      "jd_high": null,
-      "target": 80000
-    },
-    "seniority": {
-      "ad": "intermediate",
-      "you": "senior"
-    },
-    "flags": [
-      "5 required skill(s) missing"
-    ],
-    "summary": "53.5/100 (skip). Strong on: SQL, Python, communication, problem solving, reliable, data modelling. Gaps: ownership, databricks, dbt, azure, aws, elt.",
-    "sections": {
-      "required": {
-        "demanded": [
-          "SQL",
-          "Python",
-          "problem solving",
-          "ownership",
-          "reliable",
-          "databricks",
-          "dbt",
-          "azure",
-          "elt"
-        ],
-        "matched": [
-          "SQL",
-          "Python",
-          "problem solving",
-          "reliable"
-        ],
-        "missing": [
-          "ownership",
-          "databricks",
-          "dbt",
-          "azure",
-          "elt"
-        ]
-      },
-      "preferred": {
-        "demanded": [
-          "SQL",
-          "Python",
-          "communication",
-          "databricks",
-          "dbt",
-          "azure",
-          "aws",
-          "data modelling",
-          "sharepoint",
-          "data quality"
-        ],
-        "matched": [
-          "SQL",
-          "Python",
-          "communication",
-          "data modelling",
-          "data quality"
-        ],
-        "missing": [
-          "databricks",
-          "dbt",
-          "azure",
-          "aws",
-          "sharepoint"
-        ]
-      },
-      "nice_to_have": {
-        "demanded": [],
-        "matched": [],
-        "missing": []
-      },
-      "required_missing": [
-        "ownership",
-        "databricks",
-        "dbt",
-        "azure",
-        "elt"
-      ],
-      "preferred_missing": [
-        "databricks",
-        "dbt",
-        "azure",
-        "aws",
-        "sharepoint"
-      ],
-      "nice_to_have_missing": []
-    },
-    "evidence": [
-      {
-        "skill": "SQL",
-        "source": "profile.json",
-        "snippet": "SQL",
-        "matched": true
-      },
-      {
-        "skill": "Python",
-        "source": "profile.json",
-        "snippet": "Python",
-        "matched": true
-      },
-      {
-        "skill": "communication",
-        "source": "profile.json",
-        "snippet": "Delivery coordination, stakeholder communication, issue resolution and project documentation.",
-        "matched": true
-      },
-      {
-        "skill": "problem solving",
-        "source": "profile.json",
-        "snippet": "Strong written and verbal communication, problem-solving and client-facing consulting skills.",
-        "matched": true
-      },
-      {
-        "skill": "reliable",
-        "source": "profile.json",
-        "snippet": "Data modelling and preparation of reliable datasets to support business intelligence and reporting.",
-        "matched": true
-      },
-      {
-        "skill": "data modelling",
-        "source": "profile.json",
-        "snippet": "Data modelling and preparation of reliable datasets to support business intelligence and reporting.",
-        "matched": true
-      },
-      {
-        "skill": "data quality",
-        "source": "profile.json",
-        "snippet": "Data Quality, Integrity and Governance",
-        "matched": true
-      }
-    ],
-    "eligibility_details": {
-      "nz_citizen_required": false,
-      "nz_resident_required": false,
-      "citizen_or_resident_required": false,
-      "work_rights_required": false,
-      "sponsorship_unavailable": false,
-      "security_clearance_required": false,
-      "police_check_required": false,
-      "clearance_markers": [],
-      "licences_required": [],
-      "your_work_rights": "open_work_visa",
-      "explicit_gaps": []
-    },
-    "seniority_detail": {
-      "ad_level": "intermediate",
-      "you_level": "senior",
-      "ad_years_required": null,
-      "your_years": 5,
-      "years_meet": null,
-      "match_ratio": 0.5
-    },
-    "salary_detail": {
-      "jd_low": null,
-      "jd_high": null,
-      "high_confidence": false
-    },
-    "total_rewards": {
-      "total_rewards": [
-        "bonus",
-        "professional development",
-        "hybrid",
-        "remote"
-      ],
-      "has_extra_rewards": true
-    },
-    "title_synonyms": [
-      "data engineer"
-    ],
-    "title_family": "other",
-    "semantic": {
-      "available": false,
-      "similarity": null,
-      "note": "Local Ollama not reachable; keyword matching only. Start Ollama + pull embedding model to enable."
-    },
-    "rubric": {
-      "version": "1.0",
-      "weights": {
-        "skills": 40,
-        "title": 15,
-        "seniority": 15,
-        "location": 15,
-        "salary": 10,
-        "rights": 5
-      },
-      "default_weights": {
-        "skills": 40,
-        "title": 15,
-        "seniority": 15,
-        "location": 15,
-        "salary": 10,
-        "rights": 5
-      }
-    },
-    "ats_score": 56.2
-  },
-  {
     "jd": "https://nz.seek.com/job/96419254",
     "title": "NOC Analyst",
     "company": "",
@@ -53635,6 +54362,215 @@
       }
     },
     "ats_score": 55.0
+  },
+  {
+    "jd": "https://nz.linkedin.com/jobs/view/customer-advanced-analytics-analyst-at-foodstuffs-north-island-limited-4499803304",
+    "title": "Customer Advanced Analytics Analyst",
+    "company": "Foodstuffs North Island Limited",
+    "fit_score": 53.5,
+    "band": "skip",
+    "components": {
+      "skills": 20.0,
+      "title": 0.0,
+      "seniority": 10.5,
+      "location": 15.0,
+      "salary": 5.0,
+      "rights": 3.0
+    },
+    "matched_skills": [
+      "SQL",
+      "Python",
+      "R",
+      "Tableau",
+      "Power BI",
+      "reporting"
+    ],
+    "missing_skills": [
+      "communication",
+      "stakeholder engagement",
+      "problem solving",
+      "looker",
+      "visualisation"
+    ],
+    "required_missing": [
+      "communication",
+      "stakeholder engagement",
+      "problem solving",
+      "looker",
+      "visualisation"
+    ],
+    "eligibility": {
+      "status": "unknown",
+      "reasons": []
+    },
+    "salary": {
+      "jd_low": null,
+      "jd_high": null,
+      "target": 80000
+    },
+    "seniority": {
+      "ad": "intermediate",
+      "you": "senior"
+    },
+    "flags": [
+      "5 required skill(s) missing"
+    ],
+    "summary": "53.5/100 (skip). Strong on: SQL, Python, R, Tableau, Power BI, reporting. Gaps: communication, stakeholder engagement, problem solving, looker, visualisation.",
+    "sections": {
+      "required": {
+        "demanded": [
+          "SQL",
+          "Python",
+          "R",
+          "communication",
+          "stakeholder engagement",
+          "problem solving",
+          "looker",
+          "visualisation",
+          "reporting",
+          "Power BI"
+        ],
+        "matched": [
+          "SQL",
+          "Python",
+          "R",
+          "reporting",
+          "Power BI"
+        ],
+        "missing": [
+          "communication",
+          "stakeholder engagement",
+          "problem solving",
+          "looker",
+          "visualisation"
+        ]
+      },
+      "preferred": {
+        "demanded": [],
+        "matched": [],
+        "missing": []
+      },
+      "nice_to_have": {
+        "demanded": [],
+        "matched": [],
+        "missing": []
+      },
+      "required_missing": [
+        "communication",
+        "stakeholder engagement",
+        "problem solving",
+        "looker",
+        "visualisation"
+      ],
+      "preferred_missing": [],
+      "nice_to_have_missing": []
+    },
+    "evidence": [
+      {
+        "skill": "SQL",
+        "source": "profile.json",
+        "snippet": "SQL",
+        "matched": true
+      },
+      {
+        "skill": "Python",
+        "source": "profile.json",
+        "snippet": "Python",
+        "matched": true
+      },
+      {
+        "skill": "R",
+        "source": "profile.json",
+        "snippet": "R",
+        "matched": true
+      },
+      {
+        "skill": "Tableau",
+        "source": "profile.json",
+        "snippet": "Tableau",
+        "matched": true
+      },
+      {
+        "skill": "Power BI",
+        "source": "profile.json",
+        "snippet": "Power BI",
+        "matched": true
+      },
+      {
+        "skill": "reporting",
+        "source": "profile.json",
+        "snippet": "Data analyst and BI specialist with five years of experience turning complex operational data into actionable insights. Strong in SQL, Python and Power BI, with Tableau and Excel a",
+        "matched": true
+      }
+    ],
+    "eligibility_details": {
+      "nz_citizen_required": false,
+      "nz_resident_required": false,
+      "citizen_or_resident_required": false,
+      "work_rights_required": false,
+      "sponsorship_unavailable": false,
+      "security_clearance_required": false,
+      "police_check_required": false,
+      "clearance_markers": [],
+      "licences_required": [],
+      "your_work_rights": "open_work_visa",
+      "explicit_gaps": []
+    },
+    "seniority_detail": {
+      "ad_level": "intermediate",
+      "you_level": "senior",
+      "ad_years_required": 5,
+      "your_years": 5,
+      "years_meet": true,
+      "match_ratio": 1.0
+    },
+    "salary_detail": {
+      "jd_low": null,
+      "jd_high": null,
+      "high_confidence": false
+    },
+    "total_rewards": {
+      "total_rewards": [
+        "flexible working",
+        "health insurance"
+      ],
+      "has_extra_rewards": true
+    },
+    "title_synonyms": [
+      "data analyst",
+      "data analytics",
+      "analytics analyst",
+      "reporting analyst",
+      "insights analyst",
+      "BI analyst",
+      "business intelligence analyst",
+      "data reporting analyst"
+    ],
+    "title_family": "other",
+    "semantic": {
+      "available": false,
+      "similarity": null,
+      "note": "Local Ollama not reachable; keyword matching only. Start Ollama + pull embedding model to enable."
+    },
+    "rubric": {
+      "version": "1.0",
+      "weights": {
+        "skills": 40,
+        "title": 15,
+        "seniority": 15,
+        "location": 15,
+        "salary": 10,
+        "rights": 5
+      },
+      "default_weights": {
+        "skills": 40,
+        "title": 15,
+        "seniority": 15,
+        "location": 15,
+        "salary": 10,
+        "rights": 5
+      }
+    }
   },
   {
     "jd": "https://nz.seek.com/job/96392255",
@@ -58652,6 +59588,164 @@
     "ats_score": 62.7
   },
   {
+    "jd": "https://nz.linkedin.com/jobs/view/procurement-systems-improvement-analyst-fixed-term-at-summerset-retirement-villages-4501329067",
+    "title": "Procurement Systems &amp; Improvement Analyst (Fixed Term)",
+    "company": "Summerset Retirement Villages",
+    "fit_score": 49.5,
+    "band": "skip",
+    "components": {
+      "skills": 16.0,
+      "title": 0.0,
+      "seniority": 10.5,
+      "location": 15.0,
+      "salary": 5.0,
+      "rights": 3.0
+    },
+    "matched_skills": [
+      "Power BI",
+      "Excel"
+    ],
+    "missing_skills": [
+      "communication",
+      "teamwork",
+      "testing"
+    ],
+    "required_missing": [
+      "communication",
+      "teamwork",
+      "testing"
+    ],
+    "eligibility": {
+      "status": "unknown",
+      "reasons": []
+    },
+    "salary": {
+      "jd_low": null,
+      "jd_high": null,
+      "target": 80000
+    },
+    "seniority": {
+      "ad": "intermediate",
+      "you": "senior"
+    },
+    "flags": [
+      "3 required skill(s) missing"
+    ],
+    "summary": "49.5/100 (skip). Strong on: Power BI, Excel. Gaps: communication, teamwork, testing.",
+    "sections": {
+      "required": {
+        "demanded": [
+          "Power BI",
+          "Excel",
+          "communication",
+          "teamwork",
+          "testing"
+        ],
+        "matched": [
+          "Power BI",
+          "Excel"
+        ],
+        "missing": [
+          "communication",
+          "teamwork",
+          "testing"
+        ]
+      },
+      "preferred": {
+        "demanded": [],
+        "matched": [],
+        "missing": []
+      },
+      "nice_to_have": {
+        "demanded": [],
+        "matched": [],
+        "missing": []
+      },
+      "required_missing": [
+        "communication",
+        "teamwork",
+        "testing"
+      ],
+      "preferred_missing": [],
+      "nice_to_have_missing": []
+    },
+    "evidence": [
+      {
+        "skill": "Power BI",
+        "source": "profile.json",
+        "snippet": "Power BI",
+        "matched": true
+      },
+      {
+        "skill": "Excel",
+        "source": "profile.json",
+        "snippet": "Excel",
+        "matched": true
+      }
+    ],
+    "eligibility_details": {
+      "nz_citizen_required": false,
+      "nz_resident_required": false,
+      "citizen_or_resident_required": false,
+      "work_rights_required": false,
+      "sponsorship_unavailable": false,
+      "security_clearance_required": false,
+      "police_check_required": false,
+      "clearance_markers": [],
+      "licences_required": [],
+      "your_work_rights": "open_work_visa",
+      "explicit_gaps": []
+    },
+    "seniority_detail": {
+      "ad_level": "intermediate",
+      "you_level": "senior",
+      "ad_years_required": null,
+      "your_years": 5,
+      "years_meet": null,
+      "match_ratio": 0.5
+    },
+    "salary_detail": {
+      "jd_low": null,
+      "jd_high": null,
+      "high_confidence": false
+    },
+    "total_rewards": {
+      "total_rewards": [
+        "flexible working"
+      ],
+      "has_extra_rewards": true
+    },
+    "title_synonyms": [
+      "procurement systems &amp; improvement analyst ()"
+    ],
+    "title_family": "other",
+    "semantic": {
+      "available": false,
+      "similarity": null,
+      "note": "Local Ollama not reachable; keyword matching only. Start Ollama + pull embedding model to enable."
+    },
+    "rubric": {
+      "version": "1.0",
+      "weights": {
+        "skills": 40,
+        "title": 15,
+        "seniority": 15,
+        "location": 15,
+        "salary": 10,
+        "rights": 5
+      },
+      "default_weights": {
+        "skills": 40,
+        "title": 15,
+        "seniority": 15,
+        "location": 15,
+        "salary": 10,
+        "rights": 5
+      }
+    },
+    "ats_score": 73.0
+  },
+  {
     "jd": "https://jobs.govt.nz/jobtools/jncustomsearch.viewFullSingle?in_organid=16563&in_jnCounter=226742909",
     "title": "Lead Intelligence Analyst",
     "company": "NZ Police",
@@ -60055,225 +61149,6 @@
     "ats_score": 56.7
   },
   {
-    "jd": "https://nz.linkedin.com/jobs/view/adobe-implementation-specialist-at-craft-cxm-4499792801",
-    "title": "Adobe Implementation Specialist",
-    "company": "",
-    "fit_score": 48.4,
-    "band": "skip",
-    "components": {
-      "skills": 15.4,
-      "title": 0.0,
-      "seniority": 10.5,
-      "location": 15.0,
-      "salary": 5.0,
-      "rights": 2.5
-    },
-    "matched_skills": [
-      "SQL",
-      "Agile",
-      "collaboration",
-      "problem solving",
-      "security"
-    ],
-    "missing_skills": [
-      "stakeholder management",
-      "ownership",
-      "leadership",
-      "aws",
-      "azure",
-      "gcp",
-      "rest",
-      "api"
-    ],
-    "required_missing": [
-      "stakeholder management",
-      "ownership",
-      "leadership",
-      "aws",
-      "azure",
-      "gcp",
-      "rest",
-      "api"
-    ],
-    "eligibility": {
-      "status": "check",
-      "reasons": [
-        "Ad says no visa sponsorship"
-      ]
-    },
-    "salary": {
-      "jd_low": null,
-      "jd_high": null,
-      "target": 80000
-    },
-    "seniority": {
-      "ad": "intermediate",
-      "you": "senior"
-    },
-    "flags": [
-      "8 required skill(s) missing"
-    ],
-    "summary": "48.4/100 (skip). Strong on: SQL, Agile, collaboration, problem solving, security. Gaps: stakeholder management, ownership, leadership, aws, azure, gcp.",
-    "sections": {
-      "required": {
-        "demanded": [
-          "SQL",
-          "Agile",
-          "collaboration",
-          "stakeholder management",
-          "problem solving",
-          "ownership",
-          "leadership",
-          "aws",
-          "azure",
-          "gcp",
-          "rest",
-          "api",
-          "security"
-        ],
-        "matched": [
-          "SQL",
-          "Agile",
-          "collaboration",
-          "problem solving",
-          "security"
-        ],
-        "missing": [
-          "stakeholder management",
-          "ownership",
-          "leadership",
-          "aws",
-          "azure",
-          "gcp",
-          "rest",
-          "api"
-        ]
-      },
-      "preferred": {
-        "demanded": [],
-        "matched": [],
-        "missing": []
-      },
-      "nice_to_have": {
-        "demanded": [],
-        "matched": [],
-        "missing": []
-      },
-      "required_missing": [
-        "stakeholder management",
-        "ownership",
-        "leadership",
-        "aws",
-        "azure",
-        "gcp",
-        "rest",
-        "api"
-      ],
-      "preferred_missing": [],
-      "nice_to_have_missing": []
-    },
-    "evidence": [
-      {
-        "skill": "SQL",
-        "source": "profile.json",
-        "snippet": "SQL",
-        "matched": true
-      },
-      {
-        "skill": "Agile",
-        "source": "profile.json",
-        "snippet": "Agile",
-        "matched": true
-      },
-      {
-        "skill": "collaboration",
-        "source": "profile.json",
-        "snippet": "Collaboration with cross-functional teams to deliver analytical and business improvement initiatives.",
-        "matched": true
-      },
-      {
-        "skill": "problem solving",
-        "source": "profile.json",
-        "snippet": "Strong written and verbal communication, problem-solving and client-facing consulting skills.",
-        "matched": true
-      },
-      {
-        "skill": "security",
-        "source": "profile.json",
-        "snippet": "Configured and maintained SQL Server databases, ensuring data integrity and security compliance for client-site operations.",
-        "matched": true
-      }
-    ],
-    "eligibility_details": {
-      "nz_citizen_required": false,
-      "nz_resident_required": false,
-      "citizen_or_resident_required": false,
-      "work_rights_required": false,
-      "sponsorship_unavailable": true,
-      "security_clearance_required": false,
-      "police_check_required": false,
-      "clearance_markers": [
-        "no_sponsorship"
-      ],
-      "licences_required": [],
-      "your_work_rights": "open_work_visa",
-      "explicit_gaps": []
-    },
-    "seniority_detail": {
-      "ad_level": "intermediate",
-      "you_level": "senior",
-      "ad_years_required": null,
-      "your_years": 5,
-      "years_meet": null,
-      "match_ratio": 0.5
-    },
-    "salary_detail": {
-      "jd_low": null,
-      "jd_high": null,
-      "high_confidence": false
-    },
-    "total_rewards": {
-      "total_rewards": [
-        "remote"
-      ],
-      "has_extra_rewards": true
-    },
-    "title_synonyms": [
-      "implementation consultant",
-      "implementation specialist",
-      "deployment consultant",
-      "solution consultant",
-      "project consultant",
-      "onboarding specialist"
-    ],
-    "title_family": "business analysis",
-    "semantic": {
-      "available": false,
-      "similarity": null,
-      "note": "Local Ollama not reachable; keyword matching only. Start Ollama + pull embedding model to enable."
-    },
-    "rubric": {
-      "version": "1.0",
-      "weights": {
-        "skills": 40,
-        "title": 15,
-        "seniority": 15,
-        "location": 15,
-        "salary": 10,
-        "rights": 5
-      },
-      "default_weights": {
-        "skills": 40,
-        "title": 15,
-        "seniority": 15,
-        "location": 15,
-        "salary": 10,
-        "rights": 5
-      }
-    },
-    "ats_score": 37.8
-  },
-  {
     "jd": "https://nz.seek.com/job/96018664",
     "title": "Service Desk Analyst",
     "company": "",
@@ -60958,6 +61833,169 @@
       "site production and business reporting"
     ],
     "title_family": "data analytics",
+    "semantic": {
+      "available": false,
+      "similarity": null,
+      "note": "Local Ollama not reachable; keyword matching only. Start Ollama + pull embedding model to enable."
+    },
+    "rubric": {
+      "version": "1.0",
+      "weights": {
+        "skills": 40,
+        "title": 15,
+        "seniority": 15,
+        "location": 15,
+        "salary": 10,
+        "rights": 5
+      },
+      "default_weights": {
+        "skills": 40,
+        "title": 15,
+        "seniority": 15,
+        "location": 15,
+        "salary": 10,
+        "rights": 5
+      }
+    }
+  },
+  {
+    "jd": "https://nz.linkedin.com/jobs/view/project-business-analyst-fixed-term-2-years-at-powernet-4494503084",
+    "title": "Project Business Analyst (Fixed Term - 2 Years)",
+    "company": "PowerNet",
+    "fit_score": 48.0,
+    "band": "skip",
+    "components": {
+      "skills": 8.0,
+      "title": 15.0,
+      "seniority": 10.5,
+      "location": 4.5,
+      "salary": 5.0,
+      "rights": 5.0
+    },
+    "matched_skills": [
+      "reporting"
+    ],
+    "missing_skills": [
+      "communication",
+      "stakeholder engagement",
+      "problem solving",
+      "reliable"
+    ],
+    "required_missing": [
+      "communication",
+      "stakeholder engagement",
+      "problem solving",
+      "reliable"
+    ],
+    "eligibility": {
+      "status": "pass",
+      "reasons": []
+    },
+    "salary": {
+      "jd_low": null,
+      "jd_high": null,
+      "target": 80000
+    },
+    "seniority": {
+      "ad": "intermediate",
+      "you": "senior"
+    },
+    "flags": [
+      "4 required skill(s) missing",
+      "location/work-mode mismatch"
+    ],
+    "summary": "48.0/100 (skip). Strong on: reporting. Gaps: communication, stakeholder engagement, problem solving, reliable.",
+    "sections": {
+      "required": {
+        "demanded": [
+          "communication",
+          "stakeholder engagement",
+          "problem solving",
+          "reliable",
+          "reporting"
+        ],
+        "matched": [
+          "reporting"
+        ],
+        "missing": [
+          "communication",
+          "stakeholder engagement",
+          "problem solving",
+          "reliable"
+        ]
+      },
+      "preferred": {
+        "demanded": [],
+        "matched": [],
+        "missing": []
+      },
+      "nice_to_have": {
+        "demanded": [],
+        "matched": [],
+        "missing": []
+      },
+      "required_missing": [
+        "communication",
+        "stakeholder engagement",
+        "problem solving",
+        "reliable"
+      ],
+      "preferred_missing": [],
+      "nice_to_have_missing": []
+    },
+    "evidence": [
+      {
+        "skill": "reporting",
+        "source": "profile.json",
+        "snippet": "Data analyst and BI specialist with five years of experience turning complex operational data into actionable insights. Strong in SQL, Python and Power BI, with Tableau and Excel a",
+        "matched": true
+      }
+    ],
+    "eligibility_details": {
+      "nz_citizen_required": false,
+      "nz_resident_required": false,
+      "citizen_or_resident_required": false,
+      "work_rights_required": true,
+      "sponsorship_unavailable": false,
+      "security_clearance_required": false,
+      "police_check_required": false,
+      "clearance_markers": [
+        "work_visa"
+      ],
+      "licences_required": [],
+      "your_work_rights": "open_work_visa",
+      "explicit_gaps": []
+    },
+    "seniority_detail": {
+      "ad_level": "intermediate",
+      "you_level": "senior",
+      "ad_years_required": 2,
+      "your_years": 5,
+      "years_meet": true,
+      "match_ratio": 1.0
+    },
+    "salary_detail": {
+      "jd_low": null,
+      "jd_high": null,
+      "high_confidence": false
+    },
+    "total_rewards": {
+      "total_rewards": [
+        "professional development"
+      ],
+      "has_extra_rewards": true
+    },
+    "title_synonyms": [
+      "business analyst",
+      "business systems analyst",
+      "systems analyst",
+      "functional analyst",
+      "process analyst",
+      "product analyst",
+      "solution analyst",
+      "requirements analyst"
+    ],
+    "title_family": "business analysis",
     "semantic": {
       "available": false,
       "similarity": null,
@@ -64998,6 +66036,233 @@
     }
   },
   {
+    "jd": "https://nz.linkedin.com/jobs/view/field-sales-insights-support-analyst-at-reckitt-4491213241",
+    "title": "Field Sales Insights &amp; Support Analyst",
+    "company": "Reckitt",
+    "fit_score": 44.9,
+    "band": "skip",
+    "components": {
+      "skills": 11.4,
+      "title": 0.0,
+      "seniority": 10.5,
+      "location": 15.0,
+      "salary": 5.0,
+      "rights": 3.0
+    },
+    "matched_skills": [
+      "Excel",
+      "dashboard",
+      "reporting",
+      "dashboards"
+    ],
+    "missing_skills": [
+      "communication",
+      "collaboration",
+      "stakeholder engagement",
+      "stakeholder management",
+      "problem solving",
+      "leadership",
+      "presentation",
+      "organised",
+      "microsoft excel",
+      "kpi"
+    ],
+    "required_missing": [
+      "stakeholder engagement",
+      "leadership",
+      "microsoft excel",
+      "kpi"
+    ],
+    "eligibility": {
+      "status": "unknown",
+      "reasons": []
+    },
+    "salary": {
+      "jd_low": null,
+      "jd_high": null,
+      "target": 80000
+    },
+    "seniority": {
+      "ad": "intermediate",
+      "you": "senior"
+    },
+    "flags": [
+      "4 required skill(s) missing"
+    ],
+    "summary": "44.9/100 (skip). Strong on: Excel, dashboard, reporting, dashboards. Gaps: communication, collaboration, stakeholder engagement, stakeholder management, problem solving, leadership.",
+    "sections": {
+      "required": {
+        "demanded": [
+          "Excel",
+          "stakeholder engagement",
+          "leadership",
+          "dashboard",
+          "reporting",
+          "microsoft excel",
+          "kpi",
+          "dashboards"
+        ],
+        "matched": [
+          "Excel",
+          "dashboard",
+          "reporting",
+          "dashboards"
+        ],
+        "missing": [
+          "stakeholder engagement",
+          "leadership",
+          "microsoft excel",
+          "kpi"
+        ]
+      },
+      "preferred": {
+        "demanded": [
+          "Excel",
+          "communication",
+          "collaboration",
+          "stakeholder management",
+          "problem solving",
+          "leadership",
+          "presentation",
+          "organised",
+          "reporting",
+          "microsoft excel",
+          "kpi"
+        ],
+        "matched": [
+          "Excel",
+          "reporting"
+        ],
+        "missing": [
+          "communication",
+          "collaboration",
+          "stakeholder management",
+          "problem solving",
+          "leadership",
+          "presentation",
+          "organised",
+          "microsoft excel",
+          "kpi"
+        ]
+      },
+      "nice_to_have": {
+        "demanded": [],
+        "matched": [],
+        "missing": []
+      },
+      "required_missing": [
+        "stakeholder engagement",
+        "leadership",
+        "microsoft excel",
+        "kpi"
+      ],
+      "preferred_missing": [
+        "communication",
+        "collaboration",
+        "stakeholder management",
+        "problem solving",
+        "leadership",
+        "presentation",
+        "organised",
+        "microsoft excel",
+        "kpi"
+      ],
+      "nice_to_have_missing": []
+    },
+    "evidence": [
+      {
+        "skill": "Excel",
+        "source": "profile.json",
+        "snippet": "Excel",
+        "matched": true
+      },
+      {
+        "skill": "dashboard",
+        "source": "profile.json",
+        "snippet": "Automated job sync from SEEK/Trade Me/LinkedIn/Govt, ATS scoring, fit tracking, Streamlit dashboard.",
+        "matched": true
+      },
+      {
+        "skill": "reporting",
+        "source": "profile.json",
+        "snippet": "Data analyst and BI specialist with five years of experience turning complex operational data into actionable insights. Strong in SQL, Python and Power BI, with Tableau and Excel a",
+        "matched": true
+      },
+      {
+        "skill": "dashboards",
+        "source": "profile.json",
+        "snippet": "Built interactive Streamlit dashboards to visualize key performance indicators, enabling stakeholders to explore trends without technical expertise.",
+        "matched": true
+      }
+    ],
+    "eligibility_details": {
+      "nz_citizen_required": false,
+      "nz_resident_required": false,
+      "citizen_or_resident_required": false,
+      "work_rights_required": false,
+      "sponsorship_unavailable": false,
+      "security_clearance_required": false,
+      "police_check_required": false,
+      "clearance_markers": [],
+      "licences_required": [],
+      "your_work_rights": "open_work_visa",
+      "explicit_gaps": []
+    },
+    "seniority_detail": {
+      "ad_level": "intermediate",
+      "you_level": "senior",
+      "ad_years_required": null,
+      "your_years": 5,
+      "years_meet": null,
+      "match_ratio": 0.5
+    },
+    "salary_detail": {
+      "jd_low": null,
+      "jd_high": null,
+      "high_confidence": false
+    },
+    "total_rewards": {
+      "total_rewards": [
+        "wellness",
+        "medical"
+      ],
+      "has_extra_rewards": true
+    },
+    "title_synonyms": [
+      "application support analyst",
+      "applications support",
+      "support analyst",
+      "technical support",
+      "service desk analyst",
+      "helpdesk analyst"
+    ],
+    "title_family": "data analytics",
+    "semantic": {
+      "available": false,
+      "similarity": null,
+      "note": "Local Ollama not reachable; keyword matching only. Start Ollama + pull embedding model to enable."
+    },
+    "rubric": {
+      "version": "1.0",
+      "weights": {
+        "skills": 40,
+        "title": 15,
+        "seniority": 15,
+        "location": 15,
+        "salary": 10,
+        "rights": 5
+      },
+      "default_weights": {
+        "skills": 40,
+        "title": 15,
+        "seniority": 15,
+        "location": 15,
+        "salary": 10,
+        "rights": 5
+      }
+    }
+  },
+  {
     "jd": "https://nz.linkedin.com/jobs/view/power-platform-techno-functional-consultant-technology-consulting-at-ey-4433129944",
     "title": "Power Platform Techno-Functional Consultant - Technology Consulting",
     "company": "EY",
@@ -65344,6 +66609,167 @@
       }
     },
     "ats_score": 70.0
+  },
+  {
+    "jd": "https://nz.linkedin.com/jobs/view/application-support-analyst-at-rwa-people-4495218547",
+    "title": "Application Support Analyst",
+    "company": "RWA People",
+    "fit_score": 44.7,
+    "band": "skip",
+    "components": {
+      "skills": 6.7,
+      "title": 15.0,
+      "seniority": 10.5,
+      "location": 4.5,
+      "salary": 5.0,
+      "rights": 3.0
+    },
+    "matched_skills": [
+      "reporting"
+    ],
+    "missing_skills": [
+      "communication",
+      "collaboration",
+      "problem solving",
+      "initiative",
+      "azure"
+    ],
+    "required_missing": [
+      "problem solving"
+    ],
+    "eligibility": {
+      "status": "unknown",
+      "reasons": []
+    },
+    "salary": {
+      "jd_low": null,
+      "jd_high": null,
+      "target": 80000
+    },
+    "seniority": {
+      "ad": "intermediate",
+      "you": "senior"
+    },
+    "flags": [
+      "1 required skill(s) missing",
+      "location/work-mode mismatch"
+    ],
+    "summary": "44.7/100 (skip). Strong on: reporting. Gaps: communication, collaboration, problem solving, initiative, azure.",
+    "sections": {
+      "required": {
+        "demanded": [
+          "problem solving",
+          "reporting"
+        ],
+        "matched": [
+          "reporting"
+        ],
+        "missing": [
+          "problem solving"
+        ]
+      },
+      "preferred": {
+        "demanded": [
+          "communication",
+          "collaboration",
+          "problem solving",
+          "initiative"
+        ],
+        "matched": [],
+        "missing": [
+          "communication",
+          "collaboration",
+          "problem solving",
+          "initiative"
+        ]
+      },
+      "nice_to_have": {
+        "demanded": [],
+        "matched": [],
+        "missing": []
+      },
+      "required_missing": [
+        "problem solving"
+      ],
+      "preferred_missing": [
+        "communication",
+        "collaboration",
+        "problem solving",
+        "initiative"
+      ],
+      "nice_to_have_missing": []
+    },
+    "evidence": [
+      {
+        "skill": "reporting",
+        "source": "profile.json",
+        "snippet": "Data analyst and BI specialist with five years of experience turning complex operational data into actionable insights. Strong in SQL, Python and Power BI, with Tableau and Excel a",
+        "matched": true
+      }
+    ],
+    "eligibility_details": {
+      "nz_citizen_required": false,
+      "nz_resident_required": false,
+      "citizen_or_resident_required": false,
+      "work_rights_required": false,
+      "sponsorship_unavailable": false,
+      "security_clearance_required": false,
+      "police_check_required": false,
+      "clearance_markers": [],
+      "licences_required": [],
+      "your_work_rights": "open_work_visa",
+      "explicit_gaps": []
+    },
+    "seniority_detail": {
+      "ad_level": "intermediate",
+      "you_level": "senior",
+      "ad_years_required": 3,
+      "your_years": 5,
+      "years_meet": true,
+      "match_ratio": 1.0
+    },
+    "salary_detail": {
+      "jd_low": null,
+      "jd_high": null,
+      "high_confidence": false
+    },
+    "total_rewards": {
+      "total_rewards": [],
+      "has_extra_rewards": false
+    },
+    "title_synonyms": [
+      "application specialist",
+      "application support",
+      "applications analyst",
+      "application analyst",
+      "systems support",
+      "technical support analyst"
+    ],
+    "title_family": "application support",
+    "semantic": {
+      "available": false,
+      "similarity": null,
+      "note": "Local Ollama not reachable; keyword matching only. Start Ollama + pull embedding model to enable."
+    },
+    "rubric": {
+      "version": "1.0",
+      "weights": {
+        "skills": 40,
+        "title": 15,
+        "seniority": 15,
+        "location": 15,
+        "salary": 10,
+        "rights": 5
+      },
+      "default_weights": {
+        "skills": 40,
+        "title": 15,
+        "seniority": 15,
+        "location": 15,
+        "salary": 10,
+        "rights": 5
+      }
+    }
   },
   {
     "jd": "https://nz.seek.com/job/96349409",
@@ -65882,6 +67308,265 @@
       }
     },
     "ats_score": 80.0
+  },
+  {
+    "jd": "https://nz.linkedin.com/jobs/view/data-engineer-at-allrecruits-4500624783",
+    "title": "Data Engineer",
+    "company": "AllRecruits",
+    "fit_score": 44.4,
+    "band": "skip",
+    "components": {
+      "skills": 10.9,
+      "title": 0.0,
+      "seniority": 10.5,
+      "location": 15.0,
+      "salary": 5.0,
+      "rights": 3.0
+    },
+    "matched_skills": [
+      "SQL",
+      "Power BI",
+      "reporting",
+      "sql server",
+      "data accuracy",
+      "data integrity"
+    ],
+    "missing_skills": [
+      "reliable",
+      "snowflake",
+      "databricks",
+      "azure",
+      "etl",
+      "elt",
+      "data modelling",
+      "machine learning",
+      "data governance",
+      "data quality",
+      "visualisation",
+      "postgresql",
+      "powerbi",
+      "business intelligence",
+      "data validation",
+      "reconciliation"
+    ],
+    "required_missing": [
+      "reliable",
+      "snowflake",
+      "databricks",
+      "azure",
+      "etl",
+      "elt",
+      "data modelling",
+      "machine learning",
+      "data governance",
+      "data quality",
+      "visualisation",
+      "postgresql",
+      "powerbi",
+      "business intelligence",
+      "data validation",
+      "reconciliation"
+    ],
+    "eligibility": {
+      "status": "unknown",
+      "reasons": []
+    },
+    "salary": {
+      "jd_low": null,
+      "jd_high": null,
+      "target": 80000
+    },
+    "seniority": {
+      "ad": "intermediate",
+      "you": "senior"
+    },
+    "flags": [
+      "16 required skill(s) missing"
+    ],
+    "summary": "44.4/100 (skip). Strong on: SQL, Power BI, reporting, sql server, data accuracy, data integrity. Gaps: reliable, snowflake, databricks, azure, etl, elt.",
+    "sections": {
+      "required": {
+        "demanded": [
+          "SQL",
+          "Power BI",
+          "reliable",
+          "snowflake",
+          "databricks",
+          "azure",
+          "etl",
+          "elt",
+          "data modelling",
+          "machine learning",
+          "data governance",
+          "data quality",
+          "visualisation",
+          "reporting",
+          "postgresql",
+          "sql server",
+          "powerbi",
+          "business intelligence",
+          "data accuracy",
+          "data integrity",
+          "data validation",
+          "reconciliation"
+        ],
+        "matched": [
+          "SQL",
+          "Power BI",
+          "reporting",
+          "sql server",
+          "data accuracy",
+          "data integrity"
+        ],
+        "missing": [
+          "reliable",
+          "snowflake",
+          "databricks",
+          "azure",
+          "etl",
+          "elt",
+          "data modelling",
+          "machine learning",
+          "data governance",
+          "data quality",
+          "visualisation",
+          "postgresql",
+          "powerbi",
+          "business intelligence",
+          "data validation",
+          "reconciliation"
+        ]
+      },
+      "preferred": {
+        "demanded": [],
+        "matched": [],
+        "missing": []
+      },
+      "nice_to_have": {
+        "demanded": [],
+        "matched": [],
+        "missing": []
+      },
+      "required_missing": [
+        "reliable",
+        "snowflake",
+        "databricks",
+        "azure",
+        "etl",
+        "elt",
+        "data modelling",
+        "machine learning",
+        "data governance",
+        "data quality",
+        "visualisation",
+        "postgresql",
+        "powerbi",
+        "business intelligence",
+        "data validation",
+        "reconciliation"
+      ],
+      "preferred_missing": [],
+      "nice_to_have_missing": []
+    },
+    "evidence": [
+      {
+        "skill": "SQL",
+        "source": "profile.json",
+        "snippet": "SQL",
+        "matched": true
+      },
+      {
+        "skill": "Power BI",
+        "source": "profile.json",
+        "snippet": "Power BI",
+        "matched": true
+      },
+      {
+        "skill": "reporting",
+        "source": "profile.json",
+        "snippet": "Data analyst and BI specialist with five years of experience turning complex operational data into actionable insights. Strong in SQL, Python and Power BI, with Tableau and Excel a",
+        "matched": true
+      },
+      {
+        "skill": "sql server",
+        "source": "profile.json",
+        "snippet": "Configured and maintained SQL Server databases, ensuring data integrity and security compliance for client-site operations.",
+        "matched": true
+      },
+      {
+        "skill": "data accuracy",
+        "source": "profile.json",
+        "snippet": "Configured and maintained SQL Server databases, ensuring data integrity and security compliance for client-site operations.",
+        "matched": true
+      },
+      {
+        "skill": "data integrity",
+        "source": "profile.json",
+        "snippet": "Configured and maintained SQL Server databases, ensuring data integrity and security compliance for client-site operations.",
+        "matched": true
+      }
+    ],
+    "eligibility_details": {
+      "nz_citizen_required": false,
+      "nz_resident_required": false,
+      "citizen_or_resident_required": false,
+      "work_rights_required": false,
+      "sponsorship_unavailable": false,
+      "security_clearance_required": false,
+      "police_check_required": false,
+      "clearance_markers": [],
+      "licences_required": [],
+      "your_work_rights": "open_work_visa",
+      "explicit_gaps": []
+    },
+    "seniority_detail": {
+      "ad_level": "intermediate",
+      "you_level": "senior",
+      "ad_years_required": 4,
+      "your_years": 5,
+      "years_meet": true,
+      "match_ratio": 1.0
+    },
+    "salary_detail": {
+      "jd_low": null,
+      "jd_high": null,
+      "high_confidence": false
+    },
+    "total_rewards": {
+      "total_rewards": [
+        "flexible hours",
+        "hybrid"
+      ],
+      "has_extra_rewards": true
+    },
+    "title_synonyms": [
+      "data engineer"
+    ],
+    "title_family": "other",
+    "semantic": {
+      "available": false,
+      "similarity": null,
+      "note": "Local Ollama not reachable; keyword matching only. Start Ollama + pull embedding model to enable."
+    },
+    "rubric": {
+      "version": "1.0",
+      "weights": {
+        "skills": 40,
+        "title": 15,
+        "seniority": 15,
+        "location": 15,
+        "salary": 10,
+        "rights": 5
+      },
+      "default_weights": {
+        "skills": 40,
+        "title": 15,
+        "seniority": 15,
+        "location": 15,
+        "salary": 10,
+        "rights": 5
+      }
+    }
   },
   {
     "jd": "https://nz.linkedin.com/jobs/view/projects-and-change-senior-analyst-at-pwc-new-zealand-4495245263",
@@ -66579,167 +68264,6 @@
     "jd": "https://nz.seek.com/job/96188776",
     "title": "Helpdesk Analyst",
     "company": "",
-    "fit_score": 43.0,
-    "band": "skip",
-    "components": {
-      "skills": 20.0,
-      "title": 0.0,
-      "seniority": 10.5,
-      "location": 4.5,
-      "salary": 5.0,
-      "rights": 3.0
-    },
-    "matched_skills": [
-      "communication",
-      "problem solving"
-    ],
-    "missing_skills": [
-      "leadership",
-      "azure"
-    ],
-    "required_missing": [
-      "leadership",
-      "azure"
-    ],
-    "eligibility": {
-      "status": "unknown",
-      "reasons": []
-    },
-    "salary": {
-      "jd_low": null,
-      "jd_high": null,
-      "target": 80000
-    },
-    "seniority": {
-      "ad": "intermediate",
-      "you": "senior"
-    },
-    "flags": [
-      "2 required skill(s) missing",
-      "location/work-mode mismatch",
-      "ad asks ~75 years; you list 5"
-    ],
-    "summary": "43.0/100 (skip). Strong on: communication, problem solving. Gaps: leadership, azure.",
-    "sections": {
-      "required": {
-        "demanded": [
-          "communication",
-          "problem solving",
-          "leadership",
-          "azure"
-        ],
-        "matched": [
-          "communication",
-          "problem solving"
-        ],
-        "missing": [
-          "leadership",
-          "azure"
-        ]
-      },
-      "preferred": {
-        "demanded": [],
-        "matched": [],
-        "missing": []
-      },
-      "nice_to_have": {
-        "demanded": [],
-        "matched": [],
-        "missing": []
-      },
-      "required_missing": [
-        "leadership",
-        "azure"
-      ],
-      "preferred_missing": [],
-      "nice_to_have_missing": []
-    },
-    "evidence": [
-      {
-        "skill": "communication",
-        "source": "profile.json",
-        "snippet": "Delivery coordination, stakeholder communication, issue resolution and project documentation.",
-        "matched": true
-      },
-      {
-        "skill": "problem solving",
-        "source": "profile.json",
-        "snippet": "Strong written and verbal communication, problem-solving and client-facing consulting skills.",
-        "matched": true
-      }
-    ],
-    "eligibility_details": {
-      "nz_citizen_required": false,
-      "nz_resident_required": false,
-      "citizen_or_resident_required": false,
-      "work_rights_required": false,
-      "sponsorship_unavailable": false,
-      "security_clearance_required": false,
-      "police_check_required": false,
-      "clearance_markers": [],
-      "licences_required": [],
-      "your_work_rights": "open_work_visa",
-      "explicit_gaps": []
-    },
-    "seniority_detail": {
-      "ad_level": "intermediate",
-      "you_level": "senior",
-      "ad_years_required": 75,
-      "your_years": 5,
-      "years_meet": false,
-      "match_ratio": 0.08
-    },
-    "salary_detail": {
-      "jd_low": null,
-      "jd_high": null,
-      "high_confidence": false
-    },
-    "total_rewards": {
-      "total_rewards": [
-        "wellness",
-        "health insurance"
-      ],
-      "has_extra_rewards": true
-    },
-    "title_synonyms": [
-      "application support analyst",
-      "applications support",
-      "support analyst",
-      "technical support",
-      "service desk analyst",
-      "helpdesk analyst"
-    ],
-    "title_family": "other",
-    "semantic": {
-      "available": false,
-      "similarity": null,
-      "note": "Local Ollama not reachable; keyword matching only. Start Ollama + pull embedding model to enable."
-    },
-    "rubric": {
-      "version": "1.0",
-      "weights": {
-        "skills": 40,
-        "title": 15,
-        "seniority": 15,
-        "location": 15,
-        "salary": 10,
-        "rights": 5
-      },
-      "default_weights": {
-        "skills": 40,
-        "title": 15,
-        "seniority": 15,
-        "location": 15,
-        "salary": 10,
-        "rights": 5
-      }
-    },
-    "ats_score": 51.7
-  },
-  {
-    "jd": "https://nz.linkedin.com/jobs/view/helpdesk-analyst-at-deloitte-4496092747",
-    "title": "Helpdesk Analyst",
-    "company": "Deloitte",
     "fit_score": 43.0,
     "band": "skip",
     "components": {
@@ -69079,6 +70603,217 @@
     }
   },
   {
+    "jd": "https://nz.linkedin.com/jobs/view/adobe-implementation-specialist-at-craft-cxm-4499792801",
+    "title": "Adobe Implementation Specialist",
+    "company": "",
+    "fit_score": 42.2,
+    "band": "skip",
+    "components": {
+      "skills": 9.2,
+      "title": 0.0,
+      "seniority": 10.5,
+      "location": 15.0,
+      "salary": 5.0,
+      "rights": 2.5
+    },
+    "matched_skills": [
+      "SQL",
+      "Agile",
+      "security"
+    ],
+    "missing_skills": [
+      "collaboration",
+      "stakeholder management",
+      "problem solving",
+      "ownership",
+      "leadership",
+      "aws",
+      "azure",
+      "gcp",
+      "rest",
+      "api"
+    ],
+    "required_missing": [
+      "collaboration",
+      "stakeholder management",
+      "problem solving",
+      "ownership",
+      "leadership",
+      "aws",
+      "azure",
+      "gcp",
+      "rest",
+      "api"
+    ],
+    "eligibility": {
+      "status": "check",
+      "reasons": [
+        "Ad says no visa sponsorship"
+      ]
+    },
+    "salary": {
+      "jd_low": null,
+      "jd_high": null,
+      "target": 80000
+    },
+    "seniority": {
+      "ad": "intermediate",
+      "you": "senior"
+    },
+    "flags": [
+      "10 required skill(s) missing"
+    ],
+    "summary": "42.2/100 (skip). Strong on: SQL, Agile, security. Gaps: collaboration, stakeholder management, problem solving, ownership, leadership, aws.",
+    "sections": {
+      "required": {
+        "demanded": [
+          "SQL",
+          "Agile",
+          "collaboration",
+          "stakeholder management",
+          "problem solving",
+          "ownership",
+          "leadership",
+          "aws",
+          "azure",
+          "gcp",
+          "rest",
+          "api",
+          "security"
+        ],
+        "matched": [
+          "SQL",
+          "Agile",
+          "security"
+        ],
+        "missing": [
+          "collaboration",
+          "stakeholder management",
+          "problem solving",
+          "ownership",
+          "leadership",
+          "aws",
+          "azure",
+          "gcp",
+          "rest",
+          "api"
+        ]
+      },
+      "preferred": {
+        "demanded": [],
+        "matched": [],
+        "missing": []
+      },
+      "nice_to_have": {
+        "demanded": [],
+        "matched": [],
+        "missing": []
+      },
+      "required_missing": [
+        "collaboration",
+        "stakeholder management",
+        "problem solving",
+        "ownership",
+        "leadership",
+        "aws",
+        "azure",
+        "gcp",
+        "rest",
+        "api"
+      ],
+      "preferred_missing": [],
+      "nice_to_have_missing": []
+    },
+    "evidence": [
+      {
+        "skill": "SQL",
+        "source": "profile.json",
+        "snippet": "SQL",
+        "matched": true
+      },
+      {
+        "skill": "Agile",
+        "source": "profile.json",
+        "snippet": "Agile",
+        "matched": true
+      },
+      {
+        "skill": "security",
+        "source": "profile.json",
+        "snippet": "Configured and maintained SQL Server databases, ensuring data integrity and security compliance for client-site operations.",
+        "matched": true
+      }
+    ],
+    "eligibility_details": {
+      "nz_citizen_required": false,
+      "nz_resident_required": false,
+      "citizen_or_resident_required": false,
+      "work_rights_required": false,
+      "sponsorship_unavailable": true,
+      "security_clearance_required": false,
+      "police_check_required": false,
+      "clearance_markers": [
+        "no_sponsorship"
+      ],
+      "licences_required": [],
+      "your_work_rights": "open_work_visa",
+      "explicit_gaps": []
+    },
+    "seniority_detail": {
+      "ad_level": "intermediate",
+      "you_level": "senior",
+      "ad_years_required": null,
+      "your_years": 5,
+      "years_meet": null,
+      "match_ratio": 0.5
+    },
+    "salary_detail": {
+      "jd_low": null,
+      "jd_high": null,
+      "high_confidence": false
+    },
+    "total_rewards": {
+      "total_rewards": [
+        "remote"
+      ],
+      "has_extra_rewards": true
+    },
+    "title_synonyms": [
+      "implementation consultant",
+      "implementation specialist",
+      "deployment consultant",
+      "solution consultant",
+      "project consultant",
+      "onboarding specialist"
+    ],
+    "title_family": "business analysis",
+    "semantic": {
+      "available": false,
+      "similarity": null,
+      "note": "Local Ollama not reachable; keyword matching only. Start Ollama + pull embedding model to enable."
+    },
+    "rubric": {
+      "version": "1.0",
+      "weights": {
+        "skills": 40,
+        "title": 15,
+        "seniority": 15,
+        "location": 15,
+        "salary": 10,
+        "rights": 5
+      },
+      "default_weights": {
+        "skills": 40,
+        "title": 15,
+        "seniority": 15,
+        "location": 15,
+        "salary": 10,
+        "rights": 5
+      }
+    },
+    "ats_score": 37.8
+  },
+  {
     "jd": "https://nz.linkedin.com/jobs/view/salesforce-implementation-specialist-at-craft-cxm-4500110273",
     "title": "Salesforce Implementation Specialist",
     "company": "",
@@ -69290,192 +71025,6 @@
     "ats_score": 42.5
   },
   {
-    "jd": "https://nz.linkedin.com/jobs/view/l2-service-desk-analyst-at-conferma-4495269622",
-    "title": "L2 Service Desk Analyst",
-    "company": "",
-    "fit_score": 41.8,
-    "band": "skip",
-    "components": {
-      "skills": 13.3,
-      "title": 0.0,
-      "seniority": 10.5,
-      "location": 15.0,
-      "salary": 0.0,
-      "rights": 3.0
-    },
-    "matched_skills": [
-      "communication",
-      "problem solving"
-    ],
-    "missing_skills": [
-      "stakeholder management",
-      "time management",
-      "ownership",
-      "customer service"
-    ],
-    "required_missing": [
-      "stakeholder management",
-      "ownership",
-      "customer service"
-    ],
-    "eligibility": {
-      "status": "unknown",
-      "reasons": []
-    },
-    "salary": {
-      "jd_low": 37000,
-      "jd_high": null,
-      "target": 80000
-    },
-    "seniority": {
-      "ad": "intermediate",
-      "you": "senior"
-    },
-    "flags": [
-      "3 required skill(s) missing",
-      "advertised salary below your target"
-    ],
-    "summary": "41.8/100 (skip). Strong on: communication, problem solving. Gaps: stakeholder management, time management, ownership, customer service.",
-    "sections": {
-      "required": {
-        "demanded": [
-          "communication",
-          "stakeholder management",
-          "problem solving",
-          "ownership",
-          "customer service"
-        ],
-        "matched": [
-          "communication",
-          "problem solving"
-        ],
-        "missing": [
-          "stakeholder management",
-          "ownership",
-          "customer service"
-        ]
-      },
-      "preferred": {
-        "demanded": [
-          "communication",
-          "stakeholder management",
-          "problem solving",
-          "time management",
-          "ownership"
-        ],
-        "matched": [
-          "communication",
-          "problem solving"
-        ],
-        "missing": [
-          "stakeholder management",
-          "time management",
-          "ownership"
-        ]
-      },
-      "nice_to_have": {
-        "demanded": [],
-        "matched": [],
-        "missing": []
-      },
-      "required_missing": [
-        "stakeholder management",
-        "ownership",
-        "customer service"
-      ],
-      "preferred_missing": [
-        "stakeholder management",
-        "time management",
-        "ownership"
-      ],
-      "nice_to_have_missing": []
-    },
-    "evidence": [
-      {
-        "skill": "communication",
-        "source": "profile.json",
-        "snippet": "Delivery coordination, stakeholder communication, issue resolution and project documentation.",
-        "matched": true
-      },
-      {
-        "skill": "problem solving",
-        "source": "profile.json",
-        "snippet": "Strong written and verbal communication, problem-solving and client-facing consulting skills.",
-        "matched": true
-      }
-    ],
-    "eligibility_details": {
-      "nz_citizen_required": false,
-      "nz_resident_required": false,
-      "citizen_or_resident_required": false,
-      "work_rights_required": false,
-      "sponsorship_unavailable": false,
-      "security_clearance_required": false,
-      "police_check_required": false,
-      "clearance_markers": [],
-      "licences_required": [],
-      "your_work_rights": "open_work_visa",
-      "explicit_gaps": []
-    },
-    "seniority_detail": {
-      "ad_level": "intermediate",
-      "you_level": "senior",
-      "ad_years_required": null,
-      "your_years": 5,
-      "years_meet": null,
-      "match_ratio": 0.5
-    },
-    "salary_detail": {
-      "jd_low": 37000,
-      "jd_high": null,
-      "high_confidence": true
-    },
-    "total_rewards": {
-      "total_rewards": [
-        "superannuation",
-        "bonus",
-        "paid parental leave",
-        "hybrid",
-        "remote"
-      ],
-      "has_extra_rewards": true
-    },
-    "title_synonyms": [
-      "application support analyst",
-      "applications support",
-      "support analyst",
-      "technical support",
-      "service desk analyst",
-      "helpdesk analyst"
-    ],
-    "title_family": "other",
-    "semantic": {
-      "available": false,
-      "similarity": null,
-      "note": "Local Ollama not reachable; keyword matching only. Start Ollama + pull embedding model to enable."
-    },
-    "rubric": {
-      "version": "1.0",
-      "weights": {
-        "skills": 40,
-        "title": 15,
-        "seniority": 15,
-        "location": 15,
-        "salary": 10,
-        "rights": 5
-      },
-      "default_weights": {
-        "skills": 40,
-        "title": 15,
-        "seniority": 15,
-        "location": 15,
-        "salary": 10,
-        "rights": 5
-      }
-    },
-    "ats_score": 45.2
-  },
-  {
     "jd": "https://nz.seek.com/job/95986056",
     "title": "Group Financial Reporting Manager",
     "company": "",
@@ -69636,6 +71185,160 @@
       }
     },
     "ats_score": 50.0
+  },
+  {
+    "jd": "https://nz.linkedin.com/jobs/view/digital-experience-analyst-at-asb-bank-4493495066",
+    "title": "Digital Experience Analyst",
+    "company": "ASB Bank",
+    "fit_score": 41.5,
+    "band": "skip",
+    "components": {
+      "skills": 8.0,
+      "title": 0.0,
+      "seniority": 10.5,
+      "location": 15.0,
+      "salary": 5.0,
+      "rights": 3.0
+    },
+    "matched_skills": [
+      "Agile"
+    ],
+    "missing_skills": [
+      "communication",
+      "stakeholder engagement",
+      "a/b testing",
+      "data analysis"
+    ],
+    "required_missing": [
+      "communication",
+      "stakeholder engagement",
+      "a/b testing",
+      "data analysis"
+    ],
+    "eligibility": {
+      "status": "unknown",
+      "reasons": []
+    },
+    "salary": {
+      "jd_low": null,
+      "jd_high": null,
+      "target": 80000
+    },
+    "seniority": {
+      "ad": "intermediate",
+      "you": "senior"
+    },
+    "flags": [
+      "4 required skill(s) missing"
+    ],
+    "summary": "41.5/100 (skip). Strong on: Agile. Gaps: communication, stakeholder engagement, a/b testing, data analysis.",
+    "sections": {
+      "required": {
+        "demanded": [
+          "Agile",
+          "communication",
+          "stakeholder engagement",
+          "a/b testing",
+          "data analysis"
+        ],
+        "matched": [
+          "Agile"
+        ],
+        "missing": [
+          "communication",
+          "stakeholder engagement",
+          "a/b testing",
+          "data analysis"
+        ]
+      },
+      "preferred": {
+        "demanded": [],
+        "matched": [],
+        "missing": []
+      },
+      "nice_to_have": {
+        "demanded": [],
+        "matched": [],
+        "missing": []
+      },
+      "required_missing": [
+        "communication",
+        "stakeholder engagement",
+        "a/b testing",
+        "data analysis"
+      ],
+      "preferred_missing": [],
+      "nice_to_have_missing": []
+    },
+    "evidence": [
+      {
+        "skill": "Agile",
+        "source": "profile.json",
+        "snippet": "Agile",
+        "matched": true
+      }
+    ],
+    "eligibility_details": {
+      "nz_citizen_required": false,
+      "nz_resident_required": false,
+      "citizen_or_resident_required": false,
+      "work_rights_required": false,
+      "sponsorship_unavailable": false,
+      "security_clearance_required": false,
+      "police_check_required": false,
+      "clearance_markers": [],
+      "licences_required": [],
+      "your_work_rights": "open_work_visa",
+      "explicit_gaps": []
+    },
+    "seniority_detail": {
+      "ad_level": "intermediate",
+      "you_level": "senior",
+      "ad_years_required": null,
+      "your_years": 5,
+      "years_meet": null,
+      "match_ratio": 0.5
+    },
+    "salary_detail": {
+      "jd_low": null,
+      "jd_high": null,
+      "high_confidence": false
+    },
+    "total_rewards": {
+      "total_rewards": [
+        "wellness",
+        "health insurance"
+      ],
+      "has_extra_rewards": true
+    },
+    "title_synonyms": [
+      "digital experience analyst"
+    ],
+    "title_family": "other",
+    "semantic": {
+      "available": false,
+      "similarity": null,
+      "note": "Local Ollama not reachable; keyword matching only. Start Ollama + pull embedding model to enable."
+    },
+    "rubric": {
+      "version": "1.0",
+      "weights": {
+        "skills": 40,
+        "title": 15,
+        "seniority": 15,
+        "location": 15,
+        "salary": 10,
+        "rights": 5
+      },
+      "default_weights": {
+        "skills": 40,
+        "title": 15,
+        "seniority": 15,
+        "location": 15,
+        "salary": 10,
+        "rights": 5
+      }
+    }
   },
   {
     "jd": "https://nz.linkedin.com/jobs/view/customer-insights-partner-at-spark-new-zealand-4495626896",
@@ -69833,6 +71536,160 @@
       }
     },
     "ats_score": 49.3
+  },
+  {
+    "jd": "https://nz.linkedin.com/jobs/view/supply-chain-analyst-at-tribe-group-4495576033",
+    "title": "Supply Chain Analyst",
+    "company": "Tribe Group",
+    "fit_score": 40.5,
+    "band": "skip",
+    "components": {
+      "skills": 10.0,
+      "title": 0.0,
+      "seniority": 10.5,
+      "location": 15.0,
+      "salary": 0.0,
+      "rights": 5.0
+    },
+    "matched_skills": [
+      "Excel"
+    ],
+    "missing_skills": [
+      "communication",
+      "stakeholder management",
+      "power query"
+    ],
+    "required_missing": [
+      "communication",
+      "stakeholder management",
+      "power query"
+    ],
+    "eligibility": {
+      "status": "pass",
+      "reasons": [
+        "Ad asks for NZ citizen/resident or existing right to work"
+      ]
+    },
+    "salary": {
+      "jd_low": 67000,
+      "jd_high": null,
+      "target": 80000
+    },
+    "seniority": {
+      "ad": "intermediate",
+      "you": "senior"
+    },
+    "flags": [
+      "3 required skill(s) missing",
+      "advertised salary below your target"
+    ],
+    "summary": "40.5/100 (skip). Strong on: Excel. Gaps: communication, stakeholder management, power query.",
+    "sections": {
+      "required": {
+        "demanded": [
+          "Excel",
+          "communication",
+          "stakeholder management",
+          "power query"
+        ],
+        "matched": [
+          "Excel"
+        ],
+        "missing": [
+          "communication",
+          "stakeholder management",
+          "power query"
+        ]
+      },
+      "preferred": {
+        "demanded": [],
+        "matched": [],
+        "missing": []
+      },
+      "nice_to_have": {
+        "demanded": [],
+        "matched": [],
+        "missing": []
+      },
+      "required_missing": [
+        "communication",
+        "stakeholder management",
+        "power query"
+      ],
+      "preferred_missing": [],
+      "nice_to_have_missing": []
+    },
+    "evidence": [
+      {
+        "skill": "Excel",
+        "source": "profile.json",
+        "snippet": "Excel",
+        "matched": true
+      }
+    ],
+    "eligibility_details": {
+      "nz_citizen_required": true,
+      "nz_resident_required": false,
+      "citizen_or_resident_required": false,
+      "work_rights_required": true,
+      "sponsorship_unavailable": false,
+      "security_clearance_required": false,
+      "police_check_required": false,
+      "clearance_markers": [
+        "nz_citizen",
+        "work_visa"
+      ],
+      "licences_required": [],
+      "your_work_rights": "open_work_visa",
+      "explicit_gaps": [
+        "NZ citizen required"
+      ]
+    },
+    "seniority_detail": {
+      "ad_level": "intermediate",
+      "you_level": "senior",
+      "ad_years_required": null,
+      "your_years": 5,
+      "years_meet": null,
+      "match_ratio": 0.5
+    },
+    "salary_detail": {
+      "jd_low": 67000,
+      "jd_high": null,
+      "high_confidence": true
+    },
+    "total_rewards": {
+      "total_rewards": [],
+      "has_extra_rewards": false
+    },
+    "title_synonyms": [
+      "supply chain analyst"
+    ],
+    "title_family": "other",
+    "semantic": {
+      "available": false,
+      "similarity": null,
+      "note": "Local Ollama not reachable; keyword matching only. Start Ollama + pull embedding model to enable."
+    },
+    "rubric": {
+      "version": "1.0",
+      "weights": {
+        "skills": 40,
+        "title": 15,
+        "seniority": 15,
+        "location": 15,
+        "salary": 10,
+        "rights": 5
+      },
+      "default_weights": {
+        "skills": 40,
+        "title": 15,
+        "seniority": 15,
+        "location": 15,
+        "salary": 10,
+        "rights": 5
+      }
+    }
   },
   {
     "jd": "https://nz.seek.com/job/95849146",
@@ -70362,6 +72219,224 @@
       }
     },
     "ats_score": 63.2
+  },
+  {
+    "jd": "https://nz.linkedin.com/jobs/view/data-engineer-at-gallagher-4486972086",
+    "title": "Data Engineer",
+    "company": "Gallagher",
+    "fit_score": 39.2,
+    "band": "skip",
+    "components": {
+      "skills": 5.7,
+      "title": 0.0,
+      "seniority": 10.5,
+      "location": 15.0,
+      "salary": 5.0,
+      "rights": 3.0
+    },
+    "matched_skills": [
+      "SQL",
+      "Python"
+    ],
+    "missing_skills": [
+      "communication",
+      "problem solving",
+      "ownership",
+      "reliable",
+      "databricks",
+      "dbt",
+      "azure",
+      "aws",
+      "elt",
+      "data modelling",
+      "sharepoint",
+      "data quality"
+    ],
+    "required_missing": [
+      "problem solving",
+      "ownership",
+      "reliable",
+      "databricks",
+      "dbt",
+      "azure",
+      "elt"
+    ],
+    "eligibility": {
+      "status": "unknown",
+      "reasons": []
+    },
+    "salary": {
+      "jd_low": null,
+      "jd_high": null,
+      "target": 80000
+    },
+    "seniority": {
+      "ad": "intermediate",
+      "you": "senior"
+    },
+    "flags": [
+      "7 required skill(s) missing"
+    ],
+    "summary": "39.2/100 (skip). Strong on: SQL, Python. Gaps: communication, problem solving, ownership, reliable, databricks, dbt.",
+    "sections": {
+      "required": {
+        "demanded": [
+          "SQL",
+          "Python",
+          "problem solving",
+          "ownership",
+          "reliable",
+          "databricks",
+          "dbt",
+          "azure",
+          "elt"
+        ],
+        "matched": [
+          "SQL",
+          "Python"
+        ],
+        "missing": [
+          "problem solving",
+          "ownership",
+          "reliable",
+          "databricks",
+          "dbt",
+          "azure",
+          "elt"
+        ]
+      },
+      "preferred": {
+        "demanded": [
+          "SQL",
+          "Python",
+          "communication",
+          "databricks",
+          "dbt",
+          "azure",
+          "aws",
+          "data modelling",
+          "sharepoint",
+          "data quality"
+        ],
+        "matched": [
+          "SQL",
+          "Python"
+        ],
+        "missing": [
+          "communication",
+          "databricks",
+          "dbt",
+          "azure",
+          "aws",
+          "data modelling",
+          "sharepoint",
+          "data quality"
+        ]
+      },
+      "nice_to_have": {
+        "demanded": [],
+        "matched": [],
+        "missing": []
+      },
+      "required_missing": [
+        "problem solving",
+        "ownership",
+        "reliable",
+        "databricks",
+        "dbt",
+        "azure",
+        "elt"
+      ],
+      "preferred_missing": [
+        "communication",
+        "databricks",
+        "dbt",
+        "azure",
+        "aws",
+        "data modelling",
+        "sharepoint",
+        "data quality"
+      ],
+      "nice_to_have_missing": []
+    },
+    "evidence": [
+      {
+        "skill": "SQL",
+        "source": "profile.json",
+        "snippet": "SQL",
+        "matched": true
+      },
+      {
+        "skill": "Python",
+        "source": "profile.json",
+        "snippet": "Python",
+        "matched": true
+      }
+    ],
+    "eligibility_details": {
+      "nz_citizen_required": false,
+      "nz_resident_required": false,
+      "citizen_or_resident_required": false,
+      "work_rights_required": false,
+      "sponsorship_unavailable": false,
+      "security_clearance_required": false,
+      "police_check_required": false,
+      "clearance_markers": [],
+      "licences_required": [],
+      "your_work_rights": "open_work_visa",
+      "explicit_gaps": []
+    },
+    "seniority_detail": {
+      "ad_level": "intermediate",
+      "you_level": "senior",
+      "ad_years_required": null,
+      "your_years": 5,
+      "years_meet": null,
+      "match_ratio": 0.5
+    },
+    "salary_detail": {
+      "jd_low": null,
+      "jd_high": null,
+      "high_confidence": false
+    },
+    "total_rewards": {
+      "total_rewards": [
+        "bonus",
+        "professional development",
+        "hybrid",
+        "remote"
+      ],
+      "has_extra_rewards": true
+    },
+    "title_synonyms": [
+      "data engineer"
+    ],
+    "title_family": "other",
+    "semantic": {
+      "available": false,
+      "similarity": null,
+      "note": "Local Ollama not reachable; keyword matching only. Start Ollama + pull embedding model to enable."
+    },
+    "rubric": {
+      "version": "1.0",
+      "weights": {
+        "skills": 40,
+        "title": 15,
+        "seniority": 15,
+        "location": 15,
+        "salary": 10,
+        "rights": 5
+      },
+      "default_weights": {
+        "skills": 40,
+        "title": 15,
+        "seniority": 15,
+        "location": 15,
+        "salary": 10,
+        "rights": 5
+      }
+    },
+    "ats_score": 56.2
   },
   {
     "jd": "https://nz.linkedin.com/jobs/view/ai-automation-analyst-at-hays-4500497107",
@@ -70972,6 +73047,130 @@
       }
     },
     "ats_score": 20.0
+  },
+  {
+    "jd": "https://nz.linkedin.com/jobs/view/senior-functional-consultant-dynamics-365-customer-engagement-at-fusion5-4493919270",
+    "title": "Senior Functional Consultant - Dynamics 365 Customer Engagement",
+    "company": "Fusion5",
+    "fit_score": 38.0,
+    "band": "skip",
+    "components": {
+      "skills": 0.0,
+      "title": 0.0,
+      "seniority": 15.0,
+      "location": 15.0,
+      "salary": 5.0,
+      "rights": 3.0
+    },
+    "matched_skills": [],
+    "missing_skills": [
+      "ownership"
+    ],
+    "required_missing": [
+      "ownership"
+    ],
+    "eligibility": {
+      "status": "unknown",
+      "reasons": []
+    },
+    "salary": {
+      "jd_low": null,
+      "jd_high": null,
+      "target": 80000
+    },
+    "seniority": {
+      "ad": "senior",
+      "you": "senior"
+    },
+    "flags": [
+      "1 required skill(s) missing"
+    ],
+    "summary": "38.0/100 (skip). Gaps: ownership.",
+    "sections": {
+      "required": {
+        "demanded": [
+          "ownership"
+        ],
+        "matched": [],
+        "missing": [
+          "ownership"
+        ]
+      },
+      "preferred": {
+        "demanded": [],
+        "matched": [],
+        "missing": []
+      },
+      "nice_to_have": {
+        "demanded": [],
+        "matched": [],
+        "missing": []
+      },
+      "required_missing": [
+        "ownership"
+      ],
+      "preferred_missing": [],
+      "nice_to_have_missing": []
+    },
+    "evidence": [],
+    "eligibility_details": {
+      "nz_citizen_required": false,
+      "nz_resident_required": false,
+      "citizen_or_resident_required": false,
+      "work_rights_required": false,
+      "sponsorship_unavailable": false,
+      "security_clearance_required": false,
+      "police_check_required": false,
+      "clearance_markers": [],
+      "licences_required": [],
+      "your_work_rights": "open_work_visa",
+      "explicit_gaps": []
+    },
+    "seniority_detail": {
+      "ad_level": "senior",
+      "you_level": "senior",
+      "ad_years_required": 5,
+      "your_years": 5,
+      "years_meet": true,
+      "match_ratio": 1.0
+    },
+    "salary_detail": {
+      "jd_low": null,
+      "jd_high": null,
+      "high_confidence": false
+    },
+    "total_rewards": {
+      "total_rewards": [],
+      "has_extra_rewards": false
+    },
+    "title_synonyms": [
+      "functional consultant - dynamics 365 customer engagement"
+    ],
+    "title_family": "other",
+    "semantic": {
+      "available": false,
+      "similarity": null,
+      "note": "Local Ollama not reachable; keyword matching only. Start Ollama + pull embedding model to enable."
+    },
+    "rubric": {
+      "version": "1.0",
+      "weights": {
+        "skills": 40,
+        "title": 15,
+        "seniority": 15,
+        "location": 15,
+        "salary": 10,
+        "rights": 5
+      },
+      "default_weights": {
+        "skills": 40,
+        "title": 15,
+        "seniority": 15,
+        "location": 15,
+        "salary": 10,
+        "rights": 5
+      }
+    }
   },
   {
     "jd": "https://nz.linkedin.com/jobs/view/data-architect-at-randstad-new-zealand-4498006861",
@@ -73232,190 +75431,6 @@
     }
   },
   {
-    "jd": "https://nz.linkedin.com/jobs/view/2027-graduate-forensics-analytics-at-deloitte-4495269422",
-    "title": "2027 Graduate | Forensics / Analytics",
-    "company": "Deloitte",
-    "fit_score": 31.9,
-    "band": "skip",
-    "components": {
-      "skills": 22.9,
-      "title": 0.0,
-      "seniority": 1.5,
-      "location": 4.5,
-      "salary": 0.0,
-      "rights": 3.0
-    },
-    "matched_skills": [
-      "Statistics",
-      "problem solving",
-      "data analysis",
-      "data accuracy"
-    ],
-    "missing_skills": [
-      "attention to detail",
-      "leadership",
-      "adaptability"
-    ],
-    "required_missing": [
-      "attention to detail",
-      "adaptability"
-    ],
-    "eligibility": {
-      "status": "unknown",
-      "reasons": []
-    },
-    "salary": {
-      "jd_low": 30000,
-      "jd_high": null,
-      "target": 80000
-    },
-    "seniority": {
-      "ad": "graduate",
-      "you": "senior"
-    },
-    "flags": [
-      "2 required skill(s) missing",
-      "advertised salary below your target",
-      "seniority mismatch (ad: graduate, you: senior)",
-      "location/work-mode mismatch",
-      "ad asks ~75 years; you list 5"
-    ],
-    "summary": "31.9/100 (skip). Strong on: Statistics, problem solving, data analysis, data accuracy. Gaps: attention to detail, leadership, adaptability.",
-    "sections": {
-      "required": {
-        "demanded": [
-          "Statistics",
-          "problem solving",
-          "attention to detail",
-          "adaptability",
-          "data analysis",
-          "data accuracy"
-        ],
-        "matched": [
-          "Statistics",
-          "problem solving",
-          "data analysis",
-          "data accuracy"
-        ],
-        "missing": [
-          "attention to detail",
-          "adaptability"
-        ]
-      },
-      "preferred": {
-        "demanded": [
-          "leadership"
-        ],
-        "matched": [],
-        "missing": [
-          "leadership"
-        ]
-      },
-      "nice_to_have": {
-        "demanded": [],
-        "matched": [],
-        "missing": []
-      },
-      "required_missing": [
-        "attention to detail",
-        "adaptability"
-      ],
-      "preferred_missing": [
-        "leadership"
-      ],
-      "nice_to_have_missing": []
-    },
-    "evidence": [
-      {
-        "skill": "Statistics",
-        "source": "profile.json",
-        "snippet": "Statistics",
-        "matched": true
-      },
-      {
-        "skill": "problem solving",
-        "source": "profile.json",
-        "snippet": "Strong written and verbal communication, problem-solving and client-facing consulting skills.",
-        "matched": true
-      },
-      {
-        "skill": "data analysis",
-        "source": "profile.json",
-        "snippet": "Exploratory data analysis (EDA), statistical analysis and interpretation of complex datasets.",
-        "matched": true
-      },
-      {
-        "skill": "data accuracy",
-        "source": "profile.json",
-        "snippet": "Configured and maintained SQL Server databases, ensuring data integrity and security compliance for client-site operations.",
-        "matched": true
-      }
-    ],
-    "eligibility_details": {
-      "nz_citizen_required": false,
-      "nz_resident_required": false,
-      "citizen_or_resident_required": false,
-      "work_rights_required": false,
-      "sponsorship_unavailable": false,
-      "security_clearance_required": false,
-      "police_check_required": false,
-      "clearance_markers": [],
-      "licences_required": [],
-      "your_work_rights": "open_work_visa",
-      "explicit_gaps": []
-    },
-    "seniority_detail": {
-      "ad_level": "graduate",
-      "you_level": "senior",
-      "ad_years_required": 75,
-      "your_years": 5,
-      "years_meet": false,
-      "match_ratio": 0.08
-    },
-    "salary_detail": {
-      "jd_low": 30000,
-      "jd_high": null,
-      "high_confidence": true
-    },
-    "total_rewards": {
-      "total_rewards": [
-        "bonus",
-        "wellness",
-        "health insurance"
-      ],
-      "has_extra_rewards": true
-    },
-    "title_synonyms": [
-      "2027 graduate | forensics / analytics"
-    ],
-    "title_family": "other",
-    "semantic": {
-      "available": false,
-      "similarity": null,
-      "note": "Local Ollama not reachable; keyword matching only. Start Ollama + pull embedding model to enable."
-    },
-    "rubric": {
-      "version": "1.0",
-      "weights": {
-        "skills": 40,
-        "title": 15,
-        "seniority": 15,
-        "location": 15,
-        "salary": 10,
-        "rights": 5
-      },
-      "default_weights": {
-        "skills": 40,
-        "title": 15,
-        "seniority": 15,
-        "location": 15,
-        "salary": 10,
-        "rights": 5
-      }
-    },
-    "ats_score": 54.4
-  },
-  {
     "jd": "https://nz.linkedin.com/jobs/view/flood-asset-analyst-at-environment-southland-4495128362",
     "title": "Flood Asset Analyst",
     "company": "Environment Southland",
@@ -73924,6 +75939,329 @@
     }
   },
   {
+    "jd": "https://nz.linkedin.com/jobs/view/process-automation-analyst-at-corde-4493632269",
+    "title": "Process Automation Analyst",
+    "company": "CORDE",
+    "fit_score": 31.0,
+    "band": "skip",
+    "components": {
+      "skills": 8.0,
+      "title": 0.0,
+      "seniority": 10.5,
+      "location": 4.5,
+      "salary": 5.0,
+      "rights": 3.0
+    },
+    "matched_skills": [
+      "reporting"
+    ],
+    "missing_skills": [
+      "communication",
+      "leadership",
+      "azure",
+      "power automate"
+    ],
+    "required_missing": [
+      "communication"
+    ],
+    "eligibility": {
+      "status": "unknown",
+      "reasons": []
+    },
+    "salary": {
+      "jd_low": null,
+      "jd_high": null,
+      "target": 80000
+    },
+    "seniority": {
+      "ad": "intermediate",
+      "you": "senior"
+    },
+    "flags": [
+      "1 required skill(s) missing",
+      "location/work-mode mismatch"
+    ],
+    "summary": "31.0/100 (skip). Strong on: reporting. Gaps: communication, leadership, azure, power automate.",
+    "sections": {
+      "required": {
+        "demanded": [
+          "communication",
+          "reporting"
+        ],
+        "matched": [
+          "reporting"
+        ],
+        "missing": [
+          "communication"
+        ]
+      },
+      "preferred": {
+        "demanded": [
+          "leadership"
+        ],
+        "matched": [],
+        "missing": [
+          "leadership"
+        ]
+      },
+      "nice_to_have": {
+        "demanded": [],
+        "matched": [],
+        "missing": []
+      },
+      "required_missing": [
+        "communication"
+      ],
+      "preferred_missing": [
+        "leadership"
+      ],
+      "nice_to_have_missing": []
+    },
+    "evidence": [
+      {
+        "skill": "reporting",
+        "source": "profile.json",
+        "snippet": "Data analyst and BI specialist with five years of experience turning complex operational data into actionable insights. Strong in SQL, Python and Power BI, with Tableau and Excel a",
+        "matched": true
+      }
+    ],
+    "eligibility_details": {
+      "nz_citizen_required": false,
+      "nz_resident_required": false,
+      "citizen_or_resident_required": false,
+      "work_rights_required": false,
+      "sponsorship_unavailable": false,
+      "security_clearance_required": false,
+      "police_check_required": false,
+      "clearance_markers": [],
+      "licences_required": [],
+      "your_work_rights": "open_work_visa",
+      "explicit_gaps": []
+    },
+    "seniority_detail": {
+      "ad_level": "intermediate",
+      "you_level": "senior",
+      "ad_years_required": 3,
+      "your_years": 5,
+      "years_meet": true,
+      "match_ratio": 1.0
+    },
+    "salary_detail": {
+      "jd_low": null,
+      "jd_high": null,
+      "high_confidence": false
+    },
+    "total_rewards": {
+      "total_rewards": [
+        "medical"
+      ],
+      "has_extra_rewards": true
+    },
+    "title_synonyms": [
+      "process automation analyst"
+    ],
+    "title_family": "business analysis",
+    "semantic": {
+      "available": false,
+      "similarity": null,
+      "note": "Local Ollama not reachable; keyword matching only. Start Ollama + pull embedding model to enable."
+    },
+    "rubric": {
+      "version": "1.0",
+      "weights": {
+        "skills": 40,
+        "title": 15,
+        "seniority": 15,
+        "location": 15,
+        "salary": 10,
+        "rights": 5
+      },
+      "default_weights": {
+        "skills": 40,
+        "title": 15,
+        "seniority": 15,
+        "location": 15,
+        "salary": 10,
+        "rights": 5
+      }
+    }
+  },
+  {
+    "jd": "https://nz.linkedin.com/jobs/view/2027-graduate-forensics-analytics-at-deloitte-4495269422",
+    "title": "2027 Graduate | Forensics / Analytics",
+    "company": "Deloitte",
+    "fit_score": 30.9,
+    "band": "skip",
+    "components": {
+      "skills": 11.4,
+      "title": 0.0,
+      "seniority": 1.5,
+      "location": 15.0,
+      "salary": 0.0,
+      "rights": 3.0
+    },
+    "matched_skills": [
+      "Statistics",
+      "data accuracy"
+    ],
+    "missing_skills": [
+      "problem solving",
+      "attention to detail",
+      "leadership",
+      "adaptability",
+      "data analysis"
+    ],
+    "required_missing": [
+      "problem solving",
+      "attention to detail",
+      "adaptability",
+      "data analysis"
+    ],
+    "eligibility": {
+      "status": "unknown",
+      "reasons": []
+    },
+    "salary": {
+      "jd_low": 30000,
+      "jd_high": null,
+      "target": 80000
+    },
+    "seniority": {
+      "ad": "graduate",
+      "you": "senior"
+    },
+    "flags": [
+      "4 required skill(s) missing",
+      "advertised salary below your target",
+      "seniority mismatch (ad: graduate, you: senior)",
+      "ad asks ~75 years; you list 5"
+    ],
+    "summary": "30.9/100 (skip). Strong on: Statistics, data accuracy. Gaps: problem solving, attention to detail, leadership, adaptability, data analysis.",
+    "sections": {
+      "required": {
+        "demanded": [
+          "Statistics",
+          "problem solving",
+          "attention to detail",
+          "adaptability",
+          "data analysis",
+          "data accuracy"
+        ],
+        "matched": [
+          "Statistics",
+          "data accuracy"
+        ],
+        "missing": [
+          "problem solving",
+          "attention to detail",
+          "adaptability",
+          "data analysis"
+        ]
+      },
+      "preferred": {
+        "demanded": [
+          "leadership"
+        ],
+        "matched": [],
+        "missing": [
+          "leadership"
+        ]
+      },
+      "nice_to_have": {
+        "demanded": [],
+        "matched": [],
+        "missing": []
+      },
+      "required_missing": [
+        "problem solving",
+        "attention to detail",
+        "adaptability",
+        "data analysis"
+      ],
+      "preferred_missing": [
+        "leadership"
+      ],
+      "nice_to_have_missing": []
+    },
+    "evidence": [
+      {
+        "skill": "Statistics",
+        "source": "profile.json",
+        "snippet": "Statistics",
+        "matched": true
+      },
+      {
+        "skill": "data accuracy",
+        "source": "profile.json",
+        "snippet": "Configured and maintained SQL Server databases, ensuring data integrity and security compliance for client-site operations.",
+        "matched": true
+      }
+    ],
+    "eligibility_details": {
+      "nz_citizen_required": false,
+      "nz_resident_required": false,
+      "citizen_or_resident_required": false,
+      "work_rights_required": false,
+      "sponsorship_unavailable": false,
+      "security_clearance_required": false,
+      "police_check_required": false,
+      "clearance_markers": [],
+      "licences_required": [],
+      "your_work_rights": "open_work_visa",
+      "explicit_gaps": []
+    },
+    "seniority_detail": {
+      "ad_level": "graduate",
+      "you_level": "senior",
+      "ad_years_required": 75,
+      "your_years": 5,
+      "years_meet": false,
+      "match_ratio": 0.08
+    },
+    "salary_detail": {
+      "jd_low": 30000,
+      "jd_high": null,
+      "high_confidence": true
+    },
+    "total_rewards": {
+      "total_rewards": [
+        "bonus",
+        "wellness",
+        "health insurance"
+      ],
+      "has_extra_rewards": true
+    },
+    "title_synonyms": [
+      "2027 graduate | forensics / analytics"
+    ],
+    "title_family": "other",
+    "semantic": {
+      "available": false,
+      "similarity": null,
+      "note": "Local Ollama not reachable; keyword matching only. Start Ollama + pull embedding model to enable."
+    },
+    "rubric": {
+      "version": "1.0",
+      "weights": {
+        "skills": 40,
+        "title": 15,
+        "seniority": 15,
+        "location": 15,
+        "salary": 10,
+        "rights": 5
+      },
+      "default_weights": {
+        "skills": 40,
+        "title": 15,
+        "seniority": 15,
+        "location": 15,
+        "salary": 10,
+        "rights": 5
+      }
+    },
+    "ats_score": 54.4
+  },
+  {
     "jd": "https://nz.linkedin.com/jobs/view/databricks-data-engineering-manager-at-accenture-new-zealand-4457611467",
     "title": "Databricks Data Engineering Manager",
     "company": "Accenture New Zealand",
@@ -74139,6 +76477,182 @@
       }
     },
     "ats_score": 48.1
+  },
+  {
+    "jd": "https://nz.linkedin.com/jobs/view/l2-service-desk-analyst-at-conferma-4495269622",
+    "title": "L2 Service Desk Analyst",
+    "company": "",
+    "fit_score": 28.5,
+    "band": "skip",
+    "components": {
+      "skills": 0.0,
+      "title": 0.0,
+      "seniority": 10.5,
+      "location": 15.0,
+      "salary": 0.0,
+      "rights": 3.0
+    },
+    "matched_skills": [],
+    "missing_skills": [
+      "communication",
+      "stakeholder management",
+      "problem solving",
+      "time management",
+      "ownership",
+      "customer service"
+    ],
+    "required_missing": [
+      "communication",
+      "stakeholder management",
+      "problem solving",
+      "ownership",
+      "customer service"
+    ],
+    "eligibility": {
+      "status": "unknown",
+      "reasons": []
+    },
+    "salary": {
+      "jd_low": 37000,
+      "jd_high": null,
+      "target": 80000
+    },
+    "seniority": {
+      "ad": "intermediate",
+      "you": "senior"
+    },
+    "flags": [
+      "5 required skill(s) missing",
+      "advertised salary below your target"
+    ],
+    "summary": "28.5/100 (skip). Gaps: communication, stakeholder management, problem solving, time management, ownership, customer service.",
+    "sections": {
+      "required": {
+        "demanded": [
+          "communication",
+          "stakeholder management",
+          "problem solving",
+          "ownership",
+          "customer service"
+        ],
+        "matched": [],
+        "missing": [
+          "communication",
+          "stakeholder management",
+          "problem solving",
+          "ownership",
+          "customer service"
+        ]
+      },
+      "preferred": {
+        "demanded": [
+          "communication",
+          "stakeholder management",
+          "problem solving",
+          "time management",
+          "ownership"
+        ],
+        "matched": [],
+        "missing": [
+          "communication",
+          "stakeholder management",
+          "problem solving",
+          "time management",
+          "ownership"
+        ]
+      },
+      "nice_to_have": {
+        "demanded": [],
+        "matched": [],
+        "missing": []
+      },
+      "required_missing": [
+        "communication",
+        "stakeholder management",
+        "problem solving",
+        "ownership",
+        "customer service"
+      ],
+      "preferred_missing": [
+        "communication",
+        "stakeholder management",
+        "problem solving",
+        "time management",
+        "ownership"
+      ],
+      "nice_to_have_missing": []
+    },
+    "evidence": [],
+    "eligibility_details": {
+      "nz_citizen_required": false,
+      "nz_resident_required": false,
+      "citizen_or_resident_required": false,
+      "work_rights_required": false,
+      "sponsorship_unavailable": false,
+      "security_clearance_required": false,
+      "police_check_required": false,
+      "clearance_markers": [],
+      "licences_required": [],
+      "your_work_rights": "open_work_visa",
+      "explicit_gaps": []
+    },
+    "seniority_detail": {
+      "ad_level": "intermediate",
+      "you_level": "senior",
+      "ad_years_required": null,
+      "your_years": 5,
+      "years_meet": null,
+      "match_ratio": 0.5
+    },
+    "salary_detail": {
+      "jd_low": 37000,
+      "jd_high": null,
+      "high_confidence": true
+    },
+    "total_rewards": {
+      "total_rewards": [
+        "superannuation",
+        "bonus",
+        "paid parental leave",
+        "hybrid",
+        "remote"
+      ],
+      "has_extra_rewards": true
+    },
+    "title_synonyms": [
+      "application support analyst",
+      "applications support",
+      "support analyst",
+      "technical support",
+      "service desk analyst",
+      "helpdesk analyst"
+    ],
+    "title_family": "other",
+    "semantic": {
+      "available": false,
+      "similarity": null,
+      "note": "Local Ollama not reachable; keyword matching only. Start Ollama + pull embedding model to enable."
+    },
+    "rubric": {
+      "version": "1.0",
+      "weights": {
+        "skills": 40,
+        "title": 15,
+        "seniority": 15,
+        "location": 15,
+        "salary": 10,
+        "rights": 5
+      },
+      "default_weights": {
+        "skills": 40,
+        "title": 15,
+        "seniority": 15,
+        "location": 15,
+        "salary": 10,
+        "rights": 5
+      }
+    },
+    "ats_score": 45.2
   },
   {
     "jd": "https://jobs.govt.nz/jobtools/jncustomsearch.viewFullSingle?in_organid=16563&in_jnCounter=226743774",
@@ -74596,5 +77110,280 @@
       }
     },
     "ats_score": 37.5
+  },
+  {
+    "jd": "https://nz.linkedin.com/jobs/view/senior-functional-consultant-dynamics-365-customer-engagement-at-fusion5-4493929045",
+    "title": "Senior Functional Consultant - Dynamics 365 Customer Engagement",
+    "company": "Fusion5",
+    "fit_score": 27.5,
+    "band": "skip",
+    "components": {
+      "skills": 0.0,
+      "title": 0.0,
+      "seniority": 15.0,
+      "location": 4.5,
+      "salary": 5.0,
+      "rights": 3.0
+    },
+    "matched_skills": [],
+    "missing_skills": [
+      "ownership"
+    ],
+    "required_missing": [
+      "ownership"
+    ],
+    "eligibility": {
+      "status": "unknown",
+      "reasons": []
+    },
+    "salary": {
+      "jd_low": null,
+      "jd_high": null,
+      "target": 80000
+    },
+    "seniority": {
+      "ad": "senior",
+      "you": "senior"
+    },
+    "flags": [
+      "1 required skill(s) missing",
+      "location/work-mode mismatch"
+    ],
+    "summary": "27.5/100 (skip). Gaps: ownership.",
+    "sections": {
+      "required": {
+        "demanded": [
+          "ownership"
+        ],
+        "matched": [],
+        "missing": [
+          "ownership"
+        ]
+      },
+      "preferred": {
+        "demanded": [],
+        "matched": [],
+        "missing": []
+      },
+      "nice_to_have": {
+        "demanded": [],
+        "matched": [],
+        "missing": []
+      },
+      "required_missing": [
+        "ownership"
+      ],
+      "preferred_missing": [],
+      "nice_to_have_missing": []
+    },
+    "evidence": [],
+    "eligibility_details": {
+      "nz_citizen_required": false,
+      "nz_resident_required": false,
+      "citizen_or_resident_required": false,
+      "work_rights_required": false,
+      "sponsorship_unavailable": false,
+      "security_clearance_required": false,
+      "police_check_required": false,
+      "clearance_markers": [],
+      "licences_required": [],
+      "your_work_rights": "open_work_visa",
+      "explicit_gaps": []
+    },
+    "seniority_detail": {
+      "ad_level": "senior",
+      "you_level": "senior",
+      "ad_years_required": 5,
+      "your_years": 5,
+      "years_meet": true,
+      "match_ratio": 1.0
+    },
+    "salary_detail": {
+      "jd_low": null,
+      "jd_high": null,
+      "high_confidence": false
+    },
+    "total_rewards": {
+      "total_rewards": [],
+      "has_extra_rewards": false
+    },
+    "title_synonyms": [
+      "functional consultant - dynamics 365 customer engagement"
+    ],
+    "title_family": "other",
+    "semantic": {
+      "available": false,
+      "similarity": null,
+      "note": "Local Ollama not reachable; keyword matching only. Start Ollama + pull embedding model to enable."
+    },
+    "rubric": {
+      "version": "1.0",
+      "weights": {
+        "skills": 40,
+        "title": 15,
+        "seniority": 15,
+        "location": 15,
+        "salary": 10,
+        "rights": 5
+      },
+      "default_weights": {
+        "skills": 40,
+        "title": 15,
+        "seniority": 15,
+        "location": 15,
+        "salary": 10,
+        "rights": 5
+      }
+    }
+  },
+  {
+    "jd": "https://nz.linkedin.com/jobs/view/helpdesk-analyst-at-deloitte-4496092747",
+    "title": "Helpdesk Analyst",
+    "company": "Deloitte",
+    "fit_score": 23.0,
+    "band": "skip",
+    "components": {
+      "skills": 0.0,
+      "title": 0.0,
+      "seniority": 10.5,
+      "location": 4.5,
+      "salary": 5.0,
+      "rights": 3.0
+    },
+    "matched_skills": [],
+    "missing_skills": [
+      "communication",
+      "problem solving",
+      "leadership",
+      "azure"
+    ],
+    "required_missing": [
+      "communication",
+      "problem solving",
+      "leadership",
+      "azure"
+    ],
+    "eligibility": {
+      "status": "unknown",
+      "reasons": []
+    },
+    "salary": {
+      "jd_low": null,
+      "jd_high": null,
+      "target": 80000
+    },
+    "seniority": {
+      "ad": "intermediate",
+      "you": "senior"
+    },
+    "flags": [
+      "4 required skill(s) missing",
+      "location/work-mode mismatch",
+      "ad asks ~75 years; you list 5"
+    ],
+    "summary": "23.0/100 (skip). Gaps: communication, problem solving, leadership, azure.",
+    "sections": {
+      "required": {
+        "demanded": [
+          "communication",
+          "problem solving",
+          "leadership",
+          "azure"
+        ],
+        "matched": [],
+        "missing": [
+          "communication",
+          "problem solving",
+          "leadership",
+          "azure"
+        ]
+      },
+      "preferred": {
+        "demanded": [],
+        "matched": [],
+        "missing": []
+      },
+      "nice_to_have": {
+        "demanded": [],
+        "matched": [],
+        "missing": []
+      },
+      "required_missing": [
+        "communication",
+        "problem solving",
+        "leadership",
+        "azure"
+      ],
+      "preferred_missing": [],
+      "nice_to_have_missing": []
+    },
+    "evidence": [],
+    "eligibility_details": {
+      "nz_citizen_required": false,
+      "nz_resident_required": false,
+      "citizen_or_resident_required": false,
+      "work_rights_required": false,
+      "sponsorship_unavailable": false,
+      "security_clearance_required": false,
+      "police_check_required": false,
+      "clearance_markers": [],
+      "licences_required": [],
+      "your_work_rights": "open_work_visa",
+      "explicit_gaps": []
+    },
+    "seniority_detail": {
+      "ad_level": "intermediate",
+      "you_level": "senior",
+      "ad_years_required": 75,
+      "your_years": 5,
+      "years_meet": false,
+      "match_ratio": 0.08
+    },
+    "salary_detail": {
+      "jd_low": null,
+      "jd_high": null,
+      "high_confidence": false
+    },
+    "total_rewards": {
+      "total_rewards": [
+        "wellness",
+        "health insurance"
+      ],
+      "has_extra_rewards": true
+    },
+    "title_synonyms": [
+      "application support analyst",
+      "applications support",
+      "support analyst",
+      "technical support",
+      "service desk analyst",
+      "helpdesk analyst"
+    ],
+    "title_family": "other",
+    "semantic": {
+      "available": false,
+      "similarity": null,
+      "note": "Local Ollama not reachable; keyword matching only. Start Ollama + pull embedding model to enable."
+    },
+    "rubric": {
+      "version": "1.0",
+      "weights": {
+        "skills": 40,
+        "title": 15,
+        "seniority": 15,
+        "location": 15,
+        "salary": 10,
+        "rights": 5
+      },
+      "default_weights": {
+        "skills": 40,
+        "title": 15,
+        "seniority": 15,
+        "location": 15,
+        "salary": 10,
+        "rights": 5
+      }
+    },
+    "ats_score": 51.7
   }
 ]
