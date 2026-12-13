@@ -166,7 +166,7 @@ python3 NZ-Jobs-Dashboard/scripts/render_check.py
 2. https://share.streamlit.io - connect `lucifer0096/nz-job-hunt-toolkit`
 3. Branch `main`
 4. **Main file path:** `NZ-Jobs-Dashboard/app/app.py`
-5. Requirements `NZ-Jobs-Dashboard/requirements.txt` (+ `requirements-jobhunt.txt` if deploying scraping; don't commit secrets; tracker `applications.xlsx` in repo if sharing personal data - otherwise keep repo private)
+5. Requirements `NZ-Jobs-Dashboard/requirements.txt` (+ `requirements-jobhunt.txt` if deploying scraping; don't commit secrets; tracker `applications.xlsx` stays local and git-ignored - the repository can be public)
 6. Cloud URL `https://nz-jobs-dashboard.streamlit.app`
 
 Reboot + hard refresh if cached.

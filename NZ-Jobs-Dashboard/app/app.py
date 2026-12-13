@@ -3448,7 +3448,7 @@ def render_quality():
         st.markdown("**Committed sensitive artifacts checklist**")
         st.markdown("- `Master CVs/` NOT committed (gitignored); personal CVs local or private repo")
         st.markdown("- `.env`, `.streamlit/secrets.toml`, `credentials`, API keys, webhooks, SMTP creds NOT in commits/logs")
-        st.markdown("- `applications.xlsx`, `scores.json`, `jds/`, `runs/`, `profile.json`, `CV and Cover letter/`, `tailored_cvs/` (legacy) contain personal data; local-first OR repo-private; verify repo visibility")
+        st.markdown("- `applications.xlsx`, `scores.json`, `jds/`, `runs/`, `profile.json`, `CV and Cover letter/`, `tailored_cvs/` (legacy) contain personal data; local-only and git-ignored, so they are never committed")
         st.markdown("- secrets in GitHub `Settings > Secrets`; `.env.example` names only")
         st.markdown("- no fabricated PII in tests/fixtures")
 

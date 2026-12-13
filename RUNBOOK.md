@@ -33,7 +33,7 @@ python3 -m py_compile NZ-Jobs-Dashboard/app/app.py daily_job_hunt.py
 - `Master CVs/` never committed; keep personal CVs local or in private repo
 - `.env` never committed; `.env.example` only names
 - `applications.xlsx`, `scores.json`, `jds/`, `runs/`, `profile.json` contain
-  personal data; keep local-first OR repo-private; verify repo visibility
+  personal data; local-only and git-ignored, never committed
 - secrets in GitHub `Settings > Secrets`; never in logs / commits
 - verify accuracy; no fabricated claims; no misrepresentation
 
