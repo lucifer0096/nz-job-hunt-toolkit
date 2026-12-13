@@ -125,11 +125,15 @@ class TestTracker(unittest.TestCase):
             filtered_companies = [r[1] for r in wb["Filtered"].iter_rows(min_row=2, values_only=True) if any(r)]
             submitted_companies = [r[1] for r in wb["Submitted"].iter_rows(min_row=2, values_only=True) if any(r)]
             master_companies = [r[1] for r in wb["Applications"].iter_rows(min_row=2, values_only=True) if any(r)]
+            expired_companies = [r[1] for r in wb["Expired"].iter_rows(min_row=2, values_only=True) if any(r)]
             self.assertNotIn("ExpiredCo", filtered_companies)
-            self.assertIn("ExpiredCo", master_companies)   # never deleted, just hidden
+            self.assertIn("ExpiredCo", master_companies)   # never deleted, just moved off Filtered
+            self.assertIn("ExpiredCo", expired_companies)  # visible on the Expired tab
             self.assertIn("OpenCo", filtered_companies)
+            self.assertNotIn("OpenCo", expired_companies)
             self.assertIn("AppliedCo", submitted_companies)  # applied roles are exempt
             self.assertIn("AppliedCo", filtered_companies)
+            self.assertNotIn("AppliedCo", expired_companies)
 
     def test_priority_score_blends_match_and_freshness(self):
         # Freshness carries the highest weight (60%) with Match secondary (40%).

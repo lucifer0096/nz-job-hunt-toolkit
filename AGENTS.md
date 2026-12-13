@@ -162,6 +162,11 @@ write it into this file in the same turn, then record a sync-log entry.
   which stays about fit, eligibility and parked roles). Implemented in
   `tracker.py` as `closing_passed()` + `_expired_unapplied()`; covered by
   `tests/test_tracker_discovery.py::test_expired_unapplied_role_leaves_filtered`.
+- Expired tab (standing instruction, 13 Dec 2026): the `Expired` tab lists
+  every master row whose `Date Closing` has passed and whose status is not
+  Applied/Submitted. Most recently closed first. It sits after Not Fit and
+  before the group tabs; the Appendix stays last. Rows also appear on the
+  Expired tab if they are parked or blocked for other reasons.
 - ATS scores must be measured, not copied (13 Dec 2026): `add_row` falls back
   to copying Match into the ATS column when no ATS number is supplied, and
   the daily import never supplies one. Any imported row therefore needs a real

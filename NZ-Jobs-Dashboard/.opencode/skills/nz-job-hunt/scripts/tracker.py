@@ -38,6 +38,7 @@ except ImportError as exc:  # pragma: no cover
 MASTER_SHEET = "Applications"
 FILTERED_SHEET = "Filtered"
 NOT_FIT_SHEET = "Not Fit"
+EXPIRED_SHEET = "Expired"
 FIT_THRESHOLD = 60.0
 ATS_THRESHOLD = 70.0
 # Statuses that park a role in Not Fit regardless of its scores. Used when
@@ -846,6 +847,48 @@ def rebuild_workbook(wb, path) -> dict:
     nfs.freeze_panes = "A2"
     nfs.auto_filter.ref = f"A1:{get_column_letter(len(MASTER_COLUMNS))}{max(2, len(not_fit) + 1)}"
 
+    # ---------- Expired sheet (closing date passed, still unapplied) ----------
+    # These rows have left Filtered because the ad is no longer actionable
+    # (13 Dec 2026). They are listed here, most recently closed first, so
+    # nothing Rahul never got to simply disappears from view.
+    if EXPIRED_SHEET in wb.sheetnames:
+        del wb[EXPIRED_SHEET]
+    exs = wb.create_sheet(EXPIRED_SHEET)
+    exs.sheet_properties.tabColor = "616161"
+    for i, h in enumerate(header, 1):
+        cell = exs.cell(1, i, h.value)
+        scell = src.cell(1, i, h.value)
+        cell.font = copy(scell.font)
+        cell.fill = copy(scell.fill)
+        cell.alignment = copy(scell.alignment)
+        cell.border = copy(scell.border)
+    expired = [r for r in rows if _expired_unapplied(r)]
+    expired.sort(
+        key=lambda r: (
+            _to_date(r[CLOSING_COL_IDX].value) if CLOSING_COL_IDX < len(r) else None,
+            _fit(r),
+        ),
+        reverse=True,
+    )
+    for ri, r in enumerate(expired, 2):
+        for ci, c in enumerate(r, 1):
+            n = exs.cell(ri, ci, datekey(c.value) if ci == 1 else c.value)
+            if c.has_style:
+                n.font = copy(c.font)
+                n.fill = copy(c.fill)
+                n.alignment = copy(c.alignment)
+                n.number_format = c.number_format
+            tgt = c.hyperlink.target if c.hyperlink else None
+            if tgt and not any(ch.isspace() for ch in tgt):
+                n.hyperlink = tgt
+            elif ci == 5 and isinstance(c.value, str) and str(c.value).startswith("http") and not any(ch.isspace() for ch in str(c.value).strip()):
+                n.hyperlink = c.value
+                n.font = Font(color="0563C1", underline="single")
+    for k, w in widths.items():
+        exs.column_dimensions[k].width = w
+    exs.freeze_panes = "A2"
+    exs.auto_filter.ref = f"A1:{get_column_letter(len(MASTER_COLUMNS))}{max(2, len(expired) + 1)}"
+
     # Summary section (only if the user has kept that tab)
     if "Summary" in wb.sheetnames:
         s = wb["Summary"]
@@ -856,7 +899,8 @@ def rebuild_workbook(wb, path) -> dict:
             s.cell(i, 1, name)
             s.cell(i, 2, "=" + f)
 
-    order = [MASTER_SHEET, FILTERED_SHEET, NOT_FIT_SHEET]
+    order = [MASTER_SHEET, FILTERED_SHEET, NOT_FIT_SHEET, EXPIRED_SHEET]
+    order = [n for n in order if n in wb.sheetnames]
     if "Summary" in wb.sheetnames:
         order.insert(0, "Summary")
     order += [g[0] for g in GROUPS if g[0] in wb.sheetnames]
