@@ -40,7 +40,7 @@ jobs:
   run-daily-hunt:
     name: Daily Job Hunt
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
 
     permissions:
       contents: write
@@ -97,6 +97,10 @@ jobs:
             --min-fit "${{ github.event.inputs.min_fit || '60' }}" \
             --weeks-back "${{ github.event.inputs.weeks_back || '4' }}"
           # failure not blocked here? failure alerts run on workflow failure
+
+      - name: Fetch missing job descriptions
+        if: always()
+        run: python3 NZ-Jobs-Dashboard/.opencode/skills/nz-job-hunt/scripts/fetch_missing_jds.py
 
       - name: Save run snapshot
         if: always()
