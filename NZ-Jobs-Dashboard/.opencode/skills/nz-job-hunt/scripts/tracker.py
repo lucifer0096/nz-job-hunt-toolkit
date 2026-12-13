@@ -44,6 +44,9 @@ ATS_THRESHOLD = 70.0
 # Rahul rules a role out (e.g. a support role that is not the kind of work he
 # wants) without deleting the row or distorting its Match/ATS scores.
 PARKED_STATUSES = {"Skipped", "Not fit", "Not Fit"}
+# Statuses that mean Rahul has already applied. Expiry never hides these rows:
+# an applied role belongs on the Submitted tab whatever its closing date.
+APPLIED_STATUSES = {"Submitted", "Applied"}
 GROUPS = [
     ("Submitted", ["Submitted", "Applied"], "2E7D32"),
     ("Ready (Not Submitted)", ["Ready (not submitted)"], "F9A825"),
@@ -160,6 +163,17 @@ def datekey(v):
 def known(status) -> bool:
     s = str(status or "").strip()
     return any(s in statuses for _, statuses, _ in GROUPS)
+
+
+def closing_passed(value, today=None) -> bool:
+    """True when a role's stated closing date is earlier than today.
+
+    Blank or unparseable closing dates never count as expired: an unknown
+    deadline must not hide a role Rahul could still apply for."""
+    due = _to_date(value)
+    if due is None:
+        return False
+    return due < (_to_date(today) or date.today())
 
 
 def _to_date(v):
@@ -738,11 +752,29 @@ def rebuild_workbook(wb, path) -> dict:
 
     # Filter: every role at or above threshold — Match >= 60 and ATS >= 70 —
     # except citizen/PR-only roles and roles Rahul has parked (status Skipped),
-    # which go to Not Fit instead (12 Dec 2026).
+    # which go to Not Fit instead (12 Dec 2026). Since 13 Dec 2026 an ad whose
+    # closing date has passed while still unapplied is not actionable, so it
+    # leaves Filtered as well and stays only in the master sheet.
     def _parked(r):
         return str(r[STATUS_COL - 1].value or "").strip() in PARKED_STATUSES
 
-    filtered = [r for r in rows if _fit(r) >= FIT_THRESHOLD and _ats(r) >= ATS_THRESHOLD and not _citizen_blocked(r) and not _parked(r)]
+    CLOSING_COL_IDX = 14  # Column O - Date Closing (0-based index)
+
+    def _expired_unapplied(r):
+        """Closing date already passed and Rahul has not applied (13 Dec 2026).
+
+        An expired ad is no longer actionable, so it leaves the working lists.
+        Applied roles are exempt: they belong on Submitted whatever the ad says.
+        The master row stays in Applications; nothing is deleted.
+        """
+        status = str(r[STATUS_COL - 1].value or "").strip()
+        if status in APPLIED_STATUSES:
+            return False
+        if CLOSING_COL_IDX >= len(r):
+            return False
+        return closing_passed(r[CLOSING_COL_IDX].value)
+
+    filtered = [r for r in rows if _fit(r) >= FIT_THRESHOLD and _ats(r) >= ATS_THRESHOLD and not _citizen_blocked(r) and not _parked(r) and not _expired_unapplied(r)]
 
 
     # Sort by Freshness first (newest ranks higher), then by Match Score

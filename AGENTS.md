@@ -154,6 +154,19 @@ write it into this file in the same turn, then record a sync-log entry.
   ATS ≥ 70), no top-N cap (standing instruction, 12 Dec 2026) — except
   citizen/PR-only roles (Eligibility Blocked), which go to Not Fit
   however high they score.
+- Expiry gate on Filtered (standing instruction, 13 Dec 2026): a role whose
+  `Date Closing` has passed while Rahul has not applied leaves Filtered — an
+  expired ad is not actionable. Applied/Submitted roles are exempt, and a
+  blank or unparseable closing date never hides a role. The master row is
+  never deleted: it stays in Applications (and is still not added to Not Fit,
+  which stays about fit, eligibility and parked roles). Implemented in
+  `tracker.py` as `closing_passed()` + `_expired_unapplied()`; covered by
+  `tests/test_tracker_discovery.py::test_expired_unapplied_role_leaves_filtered`.
+- ATS scores must be measured, not copied (13 Dec 2026): `add_row` falls back
+  to copying Match into the ATS column when no ATS number is supplied, and
+  the daily import never supplies one. Any imported row therefore needs a real
+  `ats_score.py` pass (CV vs JD, rubric hard 60 / title 10 / soft 10 /
+  experience 10 / format 10) before its ATS figure is trusted or quoted.
 - Not Fit sheet (12 Dec 2026, replaces the old Needs User Input tab):
   every master role below threshold (Match < 60 or ATS < 70) plus every
   citizen/PR-only blocked role, worst Match first. The Skipped tab was

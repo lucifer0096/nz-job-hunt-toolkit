@@ -106,6 +106,31 @@ class TestTracker(unittest.TestCase):
             self.assertNotIn("Powerco", ready_companies)
             self.assertIn("Acme", filtered_companies)
 
+    def test_expired_unapplied_role_leaves_filtered(self):
+        # A role whose closing date has passed while Rahul has not applied is
+        # no longer actionable: it leaves Filtered and stays only in the master
+        # sheet. Applied roles are exempt, and an unknown closing date never
+        # hides a role (13 Dec 2026).
+        self.assertTrue(tr.closing_passed("2020-01-01"))
+        self.assertFalse(tr.closing_passed("2999-01-01"))
+        self.assertFalse(tr.closing_passed(""))
+        self.assertFalse(tr.closing_passed(None))
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp)
+            tr.init_workbook(ws, force=True)
+            tr.add_row(ws, "Shortlist", {"company": "ExpiredCo", "role": "Data Analyst", "fit": 90, "ats": 95, "url": "https://nz.seek.com/job/1", "status": "Shortlisted", "date_closing": "2020-01-01"})
+            tr.add_row(ws, "Shortlist", {"company": "OpenCo", "role": "Data Analyst", "fit": 90, "ats": 95, "url": "https://nz.seek.com/job/2", "status": "Shortlisted", "date_closing": "2999-01-01"})
+            tr.add_row(ws, "Shortlist", {"company": "AppliedCo", "role": "Data Analyst", "fit": 90, "ats": 95, "url": "https://nz.seek.com/job/3", "status": "Applied", "date_closing": "2020-01-01"})
+            wb = __import__("openpyxl").load_workbook(ws / "applications.xlsx")
+            filtered_companies = [r[1] for r in wb["Filtered"].iter_rows(min_row=2, values_only=True) if any(r)]
+            submitted_companies = [r[1] for r in wb["Submitted"].iter_rows(min_row=2, values_only=True) if any(r)]
+            master_companies = [r[1] for r in wb["Applications"].iter_rows(min_row=2, values_only=True) if any(r)]
+            self.assertNotIn("ExpiredCo", filtered_companies)
+            self.assertIn("ExpiredCo", master_companies)   # never deleted, just hidden
+            self.assertIn("OpenCo", filtered_companies)
+            self.assertIn("AppliedCo", submitted_companies)  # applied roles are exempt
+            self.assertIn("AppliedCo", filtered_companies)
+
     def test_priority_score_blends_match_and_freshness(self):
         # Freshness carries the highest weight (60%) with Match secondary (40%).
         self.assertEqual(tr.priority_score(90, 100), 96.0)
