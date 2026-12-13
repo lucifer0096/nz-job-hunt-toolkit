@@ -732,7 +732,11 @@ def refresh(workspace: str | Path, only: list[str] | None = None, workers: int =
                                   "checked": datetime.now().strftime("%Y-%m-%d %H:%M")}
                 done += 1
                 rec = records[c]
-                print(f"[{done}/{len(targets)}] {c:<34} {rec.get('feed'):<16} "
+                total = len(targets)
+                filled = int(done * 20 / max(total, 1))
+                bar = "#" * filled + "-" * (20 - filled)
+                print(f"[{done:>3}/{total:>3}] {bar} {int(done * 100 / max(total, 1)):>3}%  "
+                      f"{c:<30} {rec.get('feed'):<16} "
                       f"{len(rec.get('titles') or []):>3} openings", flush=True)
                 if done % 10 == 0:
                     save_cache(ws_path, records)   # survive a hang or Ctrl+C
