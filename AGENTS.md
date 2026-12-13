@@ -135,9 +135,13 @@ write it into this file in the same turn, then record a sync-log entry.
   from git 12 Dec 2026) — it lives only in the repo working copy and the
   E-drive copy, and the daily workflow must not re-add it.
 - Run the tracker rebuild script after every tracker change, every time.
+- The daily CI job needs the repository secret `PROFILE_JSON_SECRET`
+  (raw JSON of `profile.json`). The workflow writes it to a
+  runner-local, git-ignored `profile.json`; the secret value is never
+  committed. It is now set for the repo (13 Dec 2026).
 - Formatting: autofit columns to width, centre-aligned, exactly as Rahul
-  last arranged it. Sheets: Applications, Filtered, Not Fit, Submitted,
-  Ready (Not Submitted). Never delete a sheet,
+  last arranged it. Sheets: Applications, Filtered, Not Fit, Expired,
+  Submitted, Ready (Not Submitted). Never delete a sheet,
   tab, file, or folder without Rahul's explicit confirmation in that message.
 - Appendix tab (12 Dec 2026): the last sheet of `applications.xlsx` is
   `Appendix - Companies` — NZ employers, careers-page links, live opening
