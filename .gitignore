@@ -33,3 +33,9 @@ NZ-Jobs-Dashboard/nz-job-hunt/*.pdf
 NZ-Jobs-Dashboard/nz-job-hunt/tailored_cvs/
 NZ-Jobs-Dashboard/nz-job-hunt/runs/
 NZ-Jobs-Dashboard/nz-job-hunt/company_boards.json
+
+# Personal data: local-only, never tracked in the public repo (remediated 2026-12-13)
+/NZ-Jobs-Dashboard/nz-job-hunt/profile.json
+/NZ-Jobs-Dashboard/nz-job-hunt/scores.json
+/NZ-Jobs-Dashboard/nz-job-hunt/jds/
+/profile.json
