@@ -185,7 +185,7 @@ Report this job advert
         # Regression: +64 210 123 4567 (3-digit group after country code) is a phone.
         import ats_score as ats
         self.assertTrue(ats.PHONE_RE.search("+64 210 123 4567 | jane.doe@example.com"))
-        resume = ("RAHUL BHASKARAN\n+64 210 123 4567 jane.doe@example.com\n"
+        resume = ("JANE DOE\n+64 210 123 4567 jane.doe@example.com\n"
                   "Professional Summary\nExperience 2019-2024\nSQL reporting\nEducation\nAUT 2024\nSkills\nSQL Excel")
         result = ats.ats_score(resume, "Data Analyst SQL Excel reporting", "Data Analyst", {})
         self.assertNotIn("no phone number", result["format_issues"])

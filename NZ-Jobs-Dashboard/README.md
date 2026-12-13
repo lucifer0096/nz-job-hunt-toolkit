@@ -18,7 +18,7 @@ Open http://localhost:8501. Cloud: `https://nz-jobs-dashboard.streamlit.app`. St
 python3 daily_job_hunt.py --limit 9999 --min-fit 60 --weeks-back 3
 ```
 
-Scans jobs posted in previous **3 weeks**; matching `Match >= 60` + `ATS >= 70`; no job limit (`9999`); sources SEEK + Trade Me + LinkedIn + NZ Government + apply-link + fallback; score against `nz-job-hunt/profile.json` + private `Master CVs/`; update `nz-job-hunt/applications.xlsx`, `nz-job-hunt/scores.json`, `nz-job-hunt/jds/`, `nz-job-hunt/runs/`.
+Scans jobs posted in previous **3 weeks**; matching `Match >= 60` + `ATS >= 70`; no job limit (`9999`); sources SEEK + Trade Me + LinkedIn + NZ Government + apply-link + fallback; score against `nz-job-hunt/profile.json` + private `Master CVs/`; write `nz-job-hunt/applications.xlsx`, `nz-job-hunt/scores.json`, `nz-job-hunt/jds/`, `nz-job-hunt/runs/` — all local-only and git-ignored, never committed.
 
 **Tracker sheets:** Summary, Applications (master), Filtered (matching), Not Fit (below-threshold), Submitted, Ready (Not Submitted), Interviews & Outcomes.
 
@@ -47,7 +47,7 @@ python3 NZ-Jobs-Dashboard/scripts/render_check.py
 
 Sources registered honestly active/fallback/stub/blocked. Profile `nz-job-hunt/profile.json`. Safe template `nz-job-hunt/profile.example.json`. Master CVs `Master CVs/` or `nz-job-hunt` sibling or env `NZ_MASTER_CVS`; supported `.docx` `.md` `.txt` `.html` `.pdf` (`.pdf` needs `pypdf`); **not committed**.
 
-**Personal data** - `profile.json`, `applications.xlsx`, `scores.json`, `jds/`, `runs/`, `CV and Cover letter/`, `tailored_cvs/` (legacy), `cv_versions.json`, `letter_versions.json`, `Master CVs/`, attachments, packages - keep repo private + verify repo visibility. No invented experience, claims, salary, dates, sizes, sources, results. Honestly marks **Not specified** when unknown.
+**Personal data** - `profile.json`, `applications.xlsx`, `scores.json`, `jds/`, `runs/`, `CV and Cover letter/`, `tailored_cvs/` (legacy), `cv_versions.json`, `letter_versions.json`, `Master CVs/`, attachments, packages - **local-only and git-ignored**. These paths were removed from tracked git history on 13 Dec 2026, so this repository can stay public provided they are never added again; re-run `git status --ignored` before publishing anything. No invented experience, claims, salary, dates, sizes, sources, results. Honestly marks **Not specified** when unknown.
 
 ## Scripts + modules
 
@@ -55,7 +55,7 @@ Sources registered honestly active/fallback/stub/blocked. Profile `nz-job-hunt/p
 - `nz-job-hunt/` workspace
 - `.opencode/skills/nz-job-hunt/scripts/` - score, tracker, fetch, matching, discovery, cv_prep, apply_workflow, reporting, automation, quality_privacy, selftest
 - `scripts/` - sync_nz_jobs, browser_sources, job_taxonomy, render_check, save_run_snapshot, weekly_digest, screenshot_check, etc.
-- rendered JDs in `nz-job-hunt/jds/`
+- rendered JDs in `nz-job-hunt/jds/` (local, git-ignored)
 
 ## Runbook + hygiene
 

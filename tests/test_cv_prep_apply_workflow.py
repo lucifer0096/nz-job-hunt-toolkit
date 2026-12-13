@@ -319,7 +319,7 @@ class TestMasterFormatPreservation(unittest.TestCase):
         from docx.shared import Pt
 
         doc = Document()
-        name = doc.add_paragraph(); run = name.add_run("RAHUL BHASKARAN"); run.bold = True; run.font.size = Pt(20)
+        name = doc.add_paragraph(); run = name.add_run("JANE DOE"); run.bold = True; run.font.size = Pt(20)
         contact = doc.add_paragraph(); contact.add_run("Auckland, New Zealand | +64 210 123 4567 | ")
         hyperlink = OxmlElement("w:hyperlink")
         hyperlink.set(qn("r:id"), doc.part.rels.get_or_add_ext_rel(RT.HYPERLINK, "mailto:jane.doe.nz@example.com"))
@@ -395,7 +395,7 @@ class TestMasterFormatPreservation(unittest.TestCase):
             tmp_path = Path(tmp)
             reference = tmp_path / "reference.docx"
             doc = Document()
-            doc.add_paragraph("Rahul Bhaskaran", style="Heading 1")
+            doc.add_paragraph("Jane Doe", style="Heading 1")
             contact = doc.add_paragraph("Auckland, New Zealand | +64 210 123 4567 | jane.doe@example.com | linkedin.com/in/example-candidate | github.com/lucifer0096/data-portfolio")
             for _ in range(11):
                 doc.add_paragraph("Reference body line.")
@@ -403,7 +403,7 @@ class TestMasterFormatPreservation(unittest.TestCase):
             output = tmp_path / "letter.docx"
             cv.render_reference_cover_letter_docx(
                 reference, output,
-                name="Rahul Bhaskaran",
+                name="Jane Doe",
                 contact_line="Wellington, New Zealand | +64 210 123 4567 | jane.doe@example.com | linkedin.com/in/example-candidate | github.com/lucifer0096/data-portfolio",
                 date_text="10 December 2026",
                 recipient_company="Basketball New Zealand",
@@ -422,7 +422,7 @@ class TestMasterFormatPreservation(unittest.TestCase):
                 styles = [c.get(qn("w:val")) for r in hl.iter(qn("w:r")) for c in (r.find(qn("w:rPr")) or []) if c.tag.endswith("}rStyle")]
                 self.assertIn("Hyperlink", styles)
 
-    def test_filename_convention_rahul_role_company(self):
+    def test_filename_convention_name_role_company(self):
         import shutil
 
         with tempfile.TemporaryDirectory() as tmp:
@@ -436,19 +436,19 @@ class TestMasterFormatPreservation(unittest.TestCase):
                     workspace, "Data & Insights Analyst", "SQL reporting Wellington",
                     company="Basketball New Zealand", match_skills=["SQL"],
                     output_formats=["docx"],
-                    profile={"name": "Rahul Bhaskaran", "skills": ["SQL"]},
+                    profile={"name": "Jane Doe", "skills": ["SQL"]},
                     master_cv_name="master.docx",
                 )
                 self.assertTrue(result["ok"], result)
-                self.assertEqual(Path(result["outputs"]["docx"]).name, "Rahul-Bhaskaran-Data-Insights-Analyst-Basketball-New-Zealand.docx")
+                self.assertEqual(Path(result["outputs"]["docx"]).name, "Jane-Doe-Data-Insights-Analyst-Basketball-New-Zealand.docx")
                 letter = cv.generate_cover_letter(
                     "Data & Insights Analyst", "Basketball New Zealand", "Wellington SQL reporting",
                     match_skills=["SQL"], workspace=workspace,
-                    sender_name="Rahul Bhaskaran", sender_location="Wellington, New Zealand",
+                    sender_name="Jane Doe", sender_location="Wellington, New Zealand",
                 )
                 self.assertEqual(
                     Path(letter["outputs"]["docx"]).name,
-                    "Rahul-Bhaskaran-Data-Insights-Analyst-Basketball-New-Zealand-cover-letter.docx",
+                    "Jane-Doe-Data-Insights-Analyst-Basketball-New-Zealand-cover-letter.docx",
                 )
             finally:
                 if previous_output_dir is None:
