@@ -135,6 +135,12 @@ write it into this file in the same turn, then record a sync-log entry.
   from git 12 Dec 2026) — it lives only in the repo working copy and the
   E-drive copy, and the daily workflow must not re-add it.
 - Run the tracker rebuild script after every tracker change, every time.
+- JD harvest completeness: the daily workflow runs
+  `NZ-Jobs-Dashboard/.opencode/skills/nz-job-hunt/scripts/fetch_missing_jds.py`
+  after the hunt, which fetches JD files for any parquet `apply_url` that
+  does not yet have one (one request at a time, 10s delay, to avoid LinkedIn
+  ~429 rate limits). The script is idempotent: already-fetched URLs are
+  skipped. The workflow timeout is 60 minutes to allow the sweep.
 - The daily CI job needs the repository secret `PROFILE_JSON_SECRET`
   (raw JSON of `profile.json`). The workflow writes it to a
   runner-local, git-ignored `profile.json`; the secret value is never
