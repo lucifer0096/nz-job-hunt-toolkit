@@ -19,6 +19,9 @@ Usage (from the script directory):
     python3 companies.py --refresh          # probe + fetch, rewrite the sheet
     python3 companies.py --list             # print the sheet contents as a table
     python3 companies.py --refresh --only "Xero,Spark"
+
+A plain --refresh only checks companies that have not been checked in the
+last 7 days (max_age, default 7). Pass --max-age 0 to force a full recheck.
 """
 from __future__ import annotations
 
@@ -30,7 +33,7 @@ import sys
 import time
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from urllib.parse import urljoin, urlparse
 
@@ -698,7 +701,7 @@ def write_sheet(workspace: str | Path, records: dict) -> Path:
 
 
 def refresh(workspace: str | Path, only: list[str] | None = None, workers: int = 8,
-            skip_done: bool = False) -> dict:
+            skip_done: bool = False, max_age: int = 7) -> dict:
     ws_path = Path(workspace)
     cache = load_cache(ws_path)
     seed = {c: (s, u) for c, s, u in SEED}
@@ -712,6 +715,24 @@ def refresh(workspace: str | Path, only: list[str] | None = None, workers: int =
                    if not (cache.get(t[0], {}).get("checked")
                            and not cache.get(t[0], {}).get("error")
                            or cache.get(t[0], {}).get("feed") == "unreachable")]
+    if max_age is not None and not only:
+        # Standing instruction (13 Dec 2026): the company check runs at most
+        # once a week. Companies already checked within the last max_age
+        # days are left alone; use --only for a single company or pass
+        # --max-age 0 to force a full recheck.
+        cutoff = datetime.now() - timedelta(days=max_age)
+
+        def _stale(c: str) -> bool:
+            chk = cache.get(c, {}).get("checked")
+            if not chk:
+                return True
+            try:
+                checked = datetime.strptime(str(chk)[:16], "%Y-%m-%d %H:%M")
+            except ValueError:
+                return True
+            return checked < cutoff
+
+        targets = [t for t in targets if _stale(t[0])]
     if not targets:
         path = write_sheet(ws_path, cache)
         print(f"Nothing left to check. Sheet: {path}")
@@ -769,6 +790,8 @@ def main(argv=None) -> int:
     ap.add_argument("--list", action="store_true", help="print the current sheet")
     ap.add_argument("--only", default="", help="comma-separated company names to refresh")
     ap.add_argument("--skip-done", action="store_true", help="only check companies not finished yet")
+    ap.add_argument("--max-age", type=int, default=7,
+                    help="companies checked within this many days are skipped (default 7)")
     ap.add_argument("--workers", type=int, default=8)
     args = ap.parse_args(argv)
 
@@ -778,7 +801,7 @@ def main(argv=None) -> int:
         return 1
     if args.refresh:
         only = [x.strip() for x in args.only.split(",") if x.strip()]
-        refresh(ws, only or None, args.workers, args.skip_done)
+        refresh(ws, only or None, args.workers, args.skip_done, args.max_age)
     if args.list or not args.refresh:
         print_sheet(ws)
     return 0

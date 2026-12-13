@@ -154,6 +154,12 @@ write it into this file in the same turn, then record a sync-log entry.
   = exact count from the employer's own board API; `html` = approximate,
   scraped from the careers page and shown with a leading `~`; `manual` =
   link only. The rebuild preserves the tab and keeps it last.
+- Company check frequency (standing instruction, 13 Dec 2026): a plain
+  `--refresh` only re-probes companies that have not been checked within
+  the last 7 days (`--max-age`, default 7). Pass `--max-age 0` for a
+  deliberate full recheck, or `--only "X,Y"` for a single company.
+  The per-company progress output includes a progress bar and percent
+  (`[ n/total] ####------ 45%`), saved every 10 companies.
 - Filtered sheet: every role at or above threshold (Match ≥ 60 and
   ATS ≥ 70), no top-N cap (standing instruction, 12 Dec 2026) — except
   citizen/PR-only roles (Eligibility Blocked), which go to Not Fit

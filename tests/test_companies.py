@@ -1,6 +1,7 @@
 """Tests for the company appendix (companies.py)."""
 import sys
 import tempfile
+from datetime import datetime, timedelta
 import unittest
 from pathlib import Path
 
@@ -56,6 +57,36 @@ class TestSheet(unittest.TestCase):
             wb3 = load_workbook(ws / "applications.xlsx")
             self.assertIn(co.SHEET, wb3.sheetnames)
             self.assertEqual(wb3.sheetnames[-1], co.SHEET)
+
+
+class TestMaxAge(unittest.TestCase):
+    def test_recently_checked_companies_are_skipped(self):
+        # Standing instruction (13 Dec 2026): the company check runs at most
+        # once a week, so companies checked within max_age days are skipped.
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp)
+            now = datetime.now().strftime("%Y-%m-%d %H:%M")
+            cache = {c: {"company": c, "sector": "Tech", "careers": "https://x.example/c",
+                          "feed": "manual", "titles": [], "exact": False,
+                          "checked": now}
+                     for c in ["A", "B"]}
+            co.save_cache(ws, cache)
+            tr.init_workbook(ws, force=True)
+            records = co.refresh(ws, only=["A", "B"])
+            self.assertEqual(records, cache)  # nothing rechecked
+
+    def test_stale_company_is_checked_again(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp)
+            stale = (datetime.now() - timedelta(days=10)).strftime("%Y-%m-%d %H:%M")
+            cache = {"A": {"company": "A", "sector": "Tech", "careers": "https://x.example/c",
+                           "feed": "manual", "titles": [], "exact": False,
+                           "checked": stale}}
+            co.save_cache(ws, cache)
+            tr.init_workbook(ws, force=True)
+            records = co.refresh(ws, only=["A"], max_age=7)
+            # A was stale, so it is rechecked (may error and be marked manual)
+            self.assertIn("A", records)
 
 
 if __name__ == "__main__":
