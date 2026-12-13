@@ -110,16 +110,39 @@ jobs:
           path: NZ-Jobs-Dashboard/nz-job-hunt/applications.xlsx
           if-no-files-found: ignore
 
-      - name: Personal artefacts are never committed
+      - name: Upload dataset artefact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nz-jobs-parquet
+          path: |
+            NZ-Jobs-Dashboard/data/silver/nz_master.parquet
+            NZ-Jobs-Dashboard/data/gold/analyst_roles.parquet
+          if-no-files-found: ignore
+
+      - name: Publish refreshed dataset (parquet only)
         if: always()
         run: |
-          # applications.xlsx, scores.json, jds/, runs/ and profile.json are
-          # personal data: local-only (git-ignored) and purged from this
-          # public repo's history on 2026-12-13. This workflow must never
-          # git-add or push them. Outputs are available only as the
-          # workflow artefact uploaded above.
-          echo "Skipping commit: personal job-hunt artefacts are local-only and are never committed to this public repo."
-          exit 0
+          # The two parquet files are job-ad data (titles, companies,
+          # locations, links) with no personal records, so they are safe to
+          # commit to this public repo. Committing them is how the daily
+          # listings reach the local tracker, which then scores and imports
+          # them on the next pull.
+          #
+          # Still never committed (personal data, git-ignored): 
+          # applications.xlsx, scores.json, profile.json, jds/, runs/,
+          # company_boards.json and any tailored DOCX/PDF.
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git pull --rebase --autostash origin main || true
+          git add NZ-Jobs-Dashboard/data/silver/nz_master.parquet \
+                  NZ-Jobs-Dashboard/data/gold/analyst_roles.parquet
+          if git diff --staged --quiet; then
+            echo "No dataset changes to publish."
+            exit 0
+          fi
+          git commit -m "Automated NZ jobs sync (daily hunt)"
+          git push origin main || (git pull --rebase --autostash origin main && git push origin main)
 
       - name: Failure alert
         if: failure()
