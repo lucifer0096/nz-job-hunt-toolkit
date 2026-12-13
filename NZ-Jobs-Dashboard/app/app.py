@@ -3203,11 +3203,11 @@ def render_automation(df_tracker: pd.DataFrame):
 
         st.markdown("**Scheduled runs + outputs**")
         st.markdown(chr(10).join([
-            "- **daily-job-hunt**: scheduled 4x daily + dispatch; `daily_job_hunt.py`; tracker + scores + JDs + runs commit; artifact; failure alert; render checks scheduled separate.",
+            "- **daily-job-hunt**: scheduled 4x daily + dispatch; `daily_job_hunt.py`; personal artefacts (tracker/scores/JDs) are never committed - artifact only; failure alert; render checks scheduled separate.",
             "- **weekly-digest**: Monday schedule + dispatch; Slack + Teams + Discord + Telegram + email if secrets; failure alert.",
             "- **run-checks**: compile + render + selftest.",
             "- **screenshot-checks**: headless Chromium screenshot + rendered content + artifact + alert.",
-            "- **tracker commit**: daily-job-hunt commits applications.xlsx + scores.json + jds + runs.",
+            "- **tracker commit**: none - applications.xlsx, scores.json, jds/ and runs/ are local-only personal data and are never committed to this public repo.",
             "- **Calendar + mobile** rendered in app.",
         ]))
 

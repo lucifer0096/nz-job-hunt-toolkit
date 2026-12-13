@@ -74,9 +74,21 @@ jobs:
 
       - name: Check profile + run daily hunt
         id: hunt
+        env:
+          # Optional: set the PROFILE_JSON Actions secret (the raw JSON of a
+          # personal profile) to run the hunt in CI. It is written to a
+          # git-ignored runner-local file and is never committed. Without it
+          # (and without a tracked profile.json, which no longer exists) the
+          # hunt is skipped gracefully below. profile.example.json is the
+          # public redacted template; CI does not score against it.
+          PROFILE_JSON_SECRET: ${{ secrets.PROFILE_JSON }}
         run: |
+          if [ -n "${PROFILE_JSON_SECRET:-}" ]; then
+            printf '%s' "$PROFILE_JSON_SECRET" > profile.json
+            echo "profile.json written from Actions secret (runner-local, git-ignored, never committed)."
+          fi
           if [ ! -f profile.json ] && [ ! -f NZ-Jobs-Dashboard/nz-job-hunt/profile.json ]; then
-            echo "profile.json not found - skipping daily hunt (place profile.json to enable full auto-run); exiting 0."
+            echo "profile.json not found and no PROFILE_JSON secret set - skipping daily hunt; exiting 0."
             exit 0
           fi
           echo "profile.json found - running daily hunt."
@@ -98,36 +110,16 @@ jobs:
           path: NZ-Jobs-Dashboard/nz-job-hunt/applications.xlsx
           if-no-files-found: ignore
 
-      - name: Commit tracker + scores + JDs + runs
+      - name: Personal artefacts are never committed
         if: always()
         run: |
-          # Identity is required: runners have no default git author (this was
-          # the 2026-12-10 failure: "Author identity unknown", exit 128).
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          # runs/ may not exist on a fresh checkout; never let a missing
-          # pathspec abort the whole git add.
-          mkdir -p NZ-Jobs-Dashboard/nz-job-hunt/runs
-          # applications.xlsx is local-only (untracked, gitignored): never add it.
-          git add NZ-Jobs-Dashboard/nz-job-hunt/scores.json || true
-          git add NZ-Jobs-Dashboard/nz-job-hunt/jds/ NZ-Jobs-Dashboard/nz-job-hunt/runs/ || true
-          if git diff --cached --quiet; then
-            echo "No tracker changes to commit."
-            exit 0
-          fi
-          git commit -m "Daily job hunt update - tracker + scores + JDs + runs"
-          # Push with rebase retries so a concurrent push cannot fail the run.
-          for attempt in 1 2 3; do
-            if git push origin main; then
-              echo "Pushed daily hunt update (attempt $attempt)."
-              exit 0
-            fi
-            echo "Push attempt $attempt failed; rebasing onto latest origin/main..."
-            git pull --rebase origin main || true
-            sleep 5
-          done
-          echo "Push failed after 3 attempts." >&2
-          exit 1
+          # applications.xlsx, scores.json, jds/, runs/ and profile.json are
+          # personal data: local-only (git-ignored) and purged from this
+          # public repo's history on 2026-12-13. This workflow must never
+          # git-add or push them. Outputs are available only as the
+          # workflow artefact uploaded above.
+          echo "Skipping commit: personal job-hunt artefacts are local-only and are never committed to this public repo."
+          exit 0
 
       - name: Failure alert
         if: failure()

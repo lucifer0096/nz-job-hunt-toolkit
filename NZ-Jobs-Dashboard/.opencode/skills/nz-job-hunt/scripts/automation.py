@@ -279,12 +279,11 @@ jobs:
           path: NZ-Jobs-Dashboard/nz-job-hunt/applications.xlsx
           if-exists: true
 
-      - name: Commit tracker + scores + JDs + runs
+      - name: Personal artefacts are never committed
         run: |
-          git add NZ-Jobs-Dashboard/nz-job-hunt/applications.xlsx NZ-Jobs-Dashboard/nz-job-hunt/scores.json || true
-          git add NZ-Jobs-Dashboard/nz-job-hunt/jds/ NZ-Jobs-Dashboard/nz-job-hunt/runs/ || true
-          git diff --cached --quiet || git commit -m "Daily job hunt update - tracker + scores + JDs + runs"
-          git push origin main || true
+          # applications.xlsx, scores.json, jds/, runs/ and profile.json are
+          # personal data (local-only, git-ignored): never commit or push them.
+          echo "Skipping commit: personal job-hunt artefacts are local-only."
 
       - name: Failure alert
         if: failure()

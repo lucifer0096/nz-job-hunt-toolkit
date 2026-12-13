@@ -4,8 +4,10 @@
     python3 daily_job_hunt.py --limit 5 --min-fit 60
 
 Schedule it daily (GitHub Actions cron or cron) to keep the tracker current.
-Privacy: profile.json, jds/, scores.json and applications.xlsx live in
-nz-job-hunt/ and are git-ignored (except profile.json which is tracked in this public repo).
+Privacy: profile.json, jds/, scores.json and applications.xlsx are local-only
+and git-ignored in this public repo. Copy profile.example.json (in
+nz-job-hunt/) to profile.json and fill in your own details locally; in CI,
+provide the same JSON via the PROFILE_JSON Actions secret instead.
 """
 from __future__ import annotations
 
