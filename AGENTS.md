@@ -185,6 +185,14 @@ write it into this file in the same turn, then record a sync-log entry.
   that meet the gate are what goes on the Ready (Not Submitted) tab.
   Import with `tracker.add_row` (status Shortlisted) so rows dedupe by
   URL key; the regular JD fetch/import must not skip these roles.
+- Ready (Not Submitted) auto-population (standing instruction, 14 Dec 2026):
+  every in-scope role (data work, business or analytics analyst work,
+  application specialist work) that meets the gate (Match ≥ 60 and
+  ATS ≥ 70) is marked `Ready (not submitted)` automatically, so the Ready
+  tab is the applyable list. Expired ads, eligibility-blocked roles, applied
+  or submitted rows, parked (Skipped / Not fit) rows, and EY roles (already
+  applied) are left alone. Being on Ready is not an application: the agent
+  never submits anything.
 - Expiry gate on Filtered (standing instruction, 13 Dec 2026): a role whose
   `Date Closing` has passed while Rahul has not applied leaves Filtered — an
   expired ad is not actionable. Applied/Submitted roles are exempt, and a
