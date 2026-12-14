@@ -170,6 +170,21 @@ write it into this file in the same turn, then record a sync-log entry.
   ATS ≥ 70), no top-N cap (standing instruction, 12 Dec 2026) — except
   citizen/PR-only roles (Eligibility Blocked), which go to Not Fit
   however high they score.
+- Data-related roles in the master list (standing instruction, 14 Dec 2026):
+  the Applications master list carries every data-related role, even when
+  its Match is below the 60 import threshold. Rahul gave the agent
+  discretion over the exact scope: titles containing "data" (Data Analyst,
+  Data Engineer, Data Scientist, Data Lead, Data Consultant, Data
+  Migration, Data & AI, Data Platform, etc.) plus analytics analyst titles
+  such as "Customer Advanced Analytics Analyst" are force-imported; roles
+  whose work is like a data analyst, business analyst or application
+  specialist qualify, while unrelated analyst titles (Helpdesk Analyst,
+  Process Automation Analyst, Project Controller / Cost Analyst) do not.
+  The Filtered tab still applies the threshold gate (Match ≥ 60 and
+  ATS ≥ 70): forced rows below it land in Not Fit, and the best roles
+  that meet the gate are what goes on the Ready (Not Submitted) tab.
+  Import with `tracker.add_row` (status Shortlisted) so rows dedupe by
+  URL key; the regular JD fetch/import must not skip these roles.
 - Expiry gate on Filtered (standing instruction, 13 Dec 2026): a role whose
   `Date Closing` has passed while Rahul has not applied leaves Filtered — an
   expired ad is not actionable. Applied/Submitted roles are exempt, and a
