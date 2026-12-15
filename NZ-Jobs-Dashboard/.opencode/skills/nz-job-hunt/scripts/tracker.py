@@ -78,6 +78,15 @@ MATCH_WEIGHT = 0.40
 COL_WIDTH_MIN = 10
 COL_WIDTH_MAX = 60
 LAST = 2000
+# Closing-soon highlight (15 Dec 2026): the Date Closing cell gets its own
+# colour so a near deadline stands out from the Match Score row colour.
+CLOSING_COL = 15  # O - Date Closing in the master sheet (1-based)
+CLOSING_URGENT_DAYS = 3
+CLOSING_SOON_DAYS = 7
+CLOSING_URGENT_FILL = PatternFill("solid", fgColor="FFC7CE")
+CLOSING_SOON_FILL = PatternFill("solid", fgColor="FFEB9C")
+CLOSING_URGENT_FONT = Font(color="9C0006", bold=True)
+CLOSING_SOON_FONT = Font(color="9C6500", bold=True)
 
 MASTER_COLUMNS = [
     ("Date", 12),
@@ -175,6 +184,24 @@ def closing_passed(value, today=None) -> bool:
     if due is None:
         return False
     return due < (_to_date(today) or date.today())
+
+
+def closing_soon_fill(value, today=None):
+    """(fill, font) for a Date Closing cell that is close, or None.
+
+    Red when the ad closes within CLOSING_URGENT_DAYS (3), amber within
+    CLOSING_SOON_DAYS (7). Past and unknown dates get no highlight."""
+    due = _to_date(value)
+    if due is None:
+        return None
+    days = (due - (_to_date(today) or date.today())).days
+    if days < 0:
+        return None
+    if days <= CLOSING_URGENT_DAYS:
+        return CLOSING_URGENT_FILL, CLOSING_URGENT_FONT
+    if days <= CLOSING_SOON_DAYS:
+        return CLOSING_SOON_FILL, CLOSING_SOON_FONT
+    return None
 
 
 def _to_date(v):
@@ -615,12 +642,19 @@ def _color_code_master_rows(ws) -> None:
     """
     headers = [c.value for c in ws[1]]
     match_col = headers.index("Match Score") + 1 if "Match Score" in headers else MATCH_COL
+    close_col = headers.index("Date Closing") + 1 if "Date Closing" in headers else CLOSING_COL
     ncols = len(headers) or ws.max_column
     for r in range(2, ws.max_row + 1):
         fill = _score_fill(ws.cell(row=r, column=match_col).value)
         for c in range(1, ncols + 1):
             cell = ws.cell(row=r, column=c)
             cell.fill = fill if fill is not None else PatternFill(fill_type=None)
+        # Overlay the closing-soon colour on the Date Closing cell so an
+        # imminent deadline is visible even inside a green Match row.
+        closing = ws.cell(row=r, column=close_col)
+        hit = closing_soon_fill(closing.value)
+        if hit:
+            closing.fill, closing.font = hit
 
 
 def rebuild_workbook(wb, path) -> dict:
@@ -694,6 +728,9 @@ def rebuild_workbook(wb, path) -> dict:
                     n.fill = copy(c.fill)
                     n.alignment = copy(c.alignment)
                     n.number_format = c.number_format
+                hit = closing_soon_fill(c.value) if ci == CLOSING_COL else None
+                if hit:
+                    n.fill, n.font = hit
                 tgt = c.hyperlink.target if c.hyperlink else None
                 if tgt and not any(ch.isspace() for ch in tgt):
                     n.hyperlink = tgt
@@ -788,6 +825,9 @@ def rebuild_workbook(wb, path) -> dict:
                 n.fill = copy(c.fill)
                 n.alignment = copy(c.alignment)
                 n.number_format = c.number_format
+            hit = closing_soon_fill(c.value) if ci == CLOSING_COL else None
+            if hit:
+                n.fill, n.font = hit
             tgt = c.hyperlink.target if c.hyperlink else None
             if tgt and not any(ch.isspace() for ch in tgt):
                 n.hyperlink = tgt
@@ -836,6 +876,9 @@ def rebuild_workbook(wb, path) -> dict:
                 n.fill = copy(c.fill)
                 n.alignment = copy(c.alignment)
                 n.number_format = c.number_format
+            hit = closing_soon_fill(c.value) if ci == CLOSING_COL else None
+            if hit:
+                n.fill, n.font = hit
             tgt = c.hyperlink.target if c.hyperlink else None
             if tgt and not any(ch.isspace() for ch in tgt):
                 n.hyperlink = tgt
@@ -878,6 +921,9 @@ def rebuild_workbook(wb, path) -> dict:
                 n.fill = copy(c.fill)
                 n.alignment = copy(c.alignment)
                 n.number_format = c.number_format
+            hit = closing_soon_fill(c.value) if ci == CLOSING_COL else None
+            if hit:
+                n.fill, n.font = hit
             tgt = c.hyperlink.target if c.hyperlink else None
             if tgt and not any(ch.isspace() for ch in tgt):
                 n.hyperlink = tgt

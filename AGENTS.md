@@ -220,6 +220,11 @@ write it into this file in the same turn, then record a sync-log entry.
   light fill by Match Score, red (low, ~40) through yellow (~70) to green
   (100), re-applied on every rebuild in `tracker.py`
   (`_color_code_master_rows`).
+- Closing-soon colour (15 Dec 2026): the Date Closing cell in every tab is
+  filled red when the ad closes within 3 days and amber within 7 days (bold
+  dark text), so an imminent deadline stands out from the Match Score row
+  colour. Implemented in `tracker.py` as `closing_soon_fill()`; past and
+  unknown dates get no highlight.
 - Eligibility gate (12 Dec 2026): final tracker column `Eligibility`
   (Pass / Check: … / Blocked: …) computed from JD text on every rebuild.
   It is a hard gate, not blended into Match/Priority — citizen/PR-only
