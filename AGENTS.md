@@ -38,7 +38,11 @@ write it into this file in the same turn, then record a sync-log entry.
   `years_experience: 3.5`. Count the full 5 years only where the JD has no
   experience cap/range ceiling below 5 and the rest of the fit is strong
   enough not to drop the role over years alone; never present the local
-  non-field years as field years.
+  non-field years as field years. The support aspects of the PowerSchool
+  role (client liaison, issue resolution, training and knowledge transfer)
+  may be presented as application/customer support experience for helpdesk
+  and service desk roles (16 Dec 2026); never invent a formal service-desk
+  title, a ticketing system he did not use, or ITIL experience.
 
 ## CV and cover letter format (locked 11 Dec 2026, restored 12 Dec 2026)
 
@@ -182,8 +186,11 @@ write it into this file in the same turn, then record a sync-log entry.
   Migration, Data & AI, Data Platform, etc.) plus analytics analyst titles
   such as "Customer Advanced Analytics Analyst" are force-imported; roles
   whose work is like a data analyst, business analyst or application
-  specialist qualify, while unrelated analyst titles (Helpdesk Analyst,
-  Process Automation Analyst, Project Controller / Cost Analyst) do not.
+  specialist qualify, while unrelated analyst titles (Process Automation
+  Analyst, Project Controller / Cost Analyst) do not. Helpdesk, service
+  desk and support analyst roles also qualify (standing update, 16 Dec
+  2026, at Rahul's instruction): his PowerSchool client-support work is
+  presented as application/customer support experience for those roles.
   The Filtered tab still applies the threshold gate (Match ≥ 60 and
   ATS ≥ 70): forced rows below it land in Not Fit, and the best roles
   that meet the gate are what goes on the Ready (Not Submitted) tab.
@@ -191,7 +198,8 @@ write it into this file in the same turn, then record a sync-log entry.
   URL key; the regular JD fetch/import must not skip these roles.
 - Ready (Not Submitted) auto-population (standing instruction, 14 Dec 2026):
   every in-scope role (data work, business or analytics analyst work,
-  application specialist work) that meets the gate (Match ≥ 60 and
+  application specialist work, helpdesk/service desk/support analyst work
+  from 16 Dec 2026) that meets the gate (Match ≥ 60 and
   ATS ≥ 70) is marked `Ready (not submitted)` automatically, so the Ready
   tab is the applyable list. Expired ads, eligibility-blocked roles, applied
   or submitted rows, parked (Skipped / Not fit) rows, and EY roles (already
