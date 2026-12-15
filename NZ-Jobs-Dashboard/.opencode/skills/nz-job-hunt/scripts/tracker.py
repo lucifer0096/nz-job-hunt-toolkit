@@ -406,7 +406,7 @@ def _score_fill(score):
     return PatternFill("solid", fgColor="".join(f"{c:02X}" for c in rgb))
 
 
-def _eligibility_gate(jd_text: str, work_rights: str = "unknown", never_claim: str = "") -> str:
+def _eligibility_gate(jd_text: str, work_rights: str = "unknown", never_claim: str = "", govt: bool = False) -> str:
     """Hard eligibility gate from JD text: Pass / Check: ... / Blocked: ...
 
     Deliberately NOT blended into Match/Priority: a citizen-only or
@@ -456,6 +456,15 @@ def _eligibility_gate(jd_text: str, work_rights: str = "unknown", never_claim: s
         return "Check: police vetting/check"
     if re.search(r"nz citizen|new zealand citizen|nz resident|permanent resident", t):
         return "Check: citizenship/residency wording"
+    # Most govt-board ads state no work-rights terms in the ad body at all:
+    # the restriction (where one exists) sits in the application form, which
+    # the JD fetch does not capture (16 Dec 2026). Flag silence on govt ads
+    # instead of passing them quietly; explicit right-to-work wording passes.
+    if govt and not re.search(
+        r"(legal right to work|right to work in|entitled to work|"
+        r"eligible to (work|obtain)|hold a (valid |current )?(work )?visa|"
+        r"work visa|working visa|work[ -]?rights)", t):
+        return "Check: no work-rights wording in ad"
     return "Pass"
 
 
@@ -488,7 +497,7 @@ def _ensure_eligibility_column(src, rows, workspace) -> None:
         url = str(r[4].value or "") if len(r) > 4 else ""
         key = url.strip().lower().rstrip("/")
         text = texts.get(key, "") if key else ""
-        value = _eligibility_gate(text, work_rights, never_claim) if text else "Check: no JD text"
+        value = _eligibility_gate(text, work_rights, never_claim, govt=("jobs.govt.nz" in url.lower())) if text else "Check: no JD text"
         src.cell(row=r[0].row, column=ELIGIBILITY_COL, value=value)
 
 
@@ -688,6 +697,9 @@ def _apply_conditional_formatting(ws, last_row=None) -> None:
     ws.conditional_formatting.add(rng(ELIGIBILITY_COL), FormulaRule(
         formula=[f'LEFT(${le}2,7)="Blocked"'],
         fill=CLOSING_URGENT_FILL, font=CLOSING_URGENT_FONT))
+    ws.conditional_formatting.add(rng(ELIGIBILITY_COL), FormulaRule(
+        formula=[f'LEFT(${le}2,13)="Check: no wo"'],
+        fill=CLOSING_SOON_FILL, font=CLOSING_SOON_FONT))
 
     lx = get_column_letter(EXPERIENCE_COL)
     ws.conditional_formatting.add(rng(EXPERIENCE_COL), FormulaRule(

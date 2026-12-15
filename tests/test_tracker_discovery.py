@@ -89,6 +89,25 @@ class TestTracker(unittest.TestCase):
             self.assertNotIn("CitizenCo", filtered_companies)
             self.assertIn("CitizenCo", not_fit_companies)
 
+    def test_govt_silent_workrights_flagged_check(self):
+        # Most govt ads state no work-rights terms in the ad body (the
+        # restriction lives in the application form): flag silence on govt
+        # ads instead of a quiet Pass; private ads stay Pass (16 Dec 2026).
+        silent = "Data Analyst wanted. SQL essential. Apply now."
+        self.assertEqual(
+            tr._eligibility_gate(silent, "open_work_visa", govt=True),
+            "Check: no work-rights wording in ad",
+        )
+        self.assertEqual(tr._eligibility_gate(silent, "open_work_visa"), "Pass")
+        ok = "You must have the legal right to work in New Zealand. SQL essential."
+        self.assertEqual(tr._eligibility_gate(ok, "open_work_visa", govt=True), "Pass")
+        self.assertEqual(
+            tr._eligibility_gate(
+                "Applicants must be New Zealand citizens or New Zealand permanent residents.",
+                "open_work_visa", govt=True),
+            "Blocked: citizen/PR only",
+        )
+
     def test_parked_role_goes_to_not_fit_not_filtered(self):
         # A role Rahul rules out (status Skipped) must land in Not Fit even
         # though its scores clear the thresholds, and must leave Filtered.

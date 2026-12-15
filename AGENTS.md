@@ -248,6 +248,12 @@ write it into this file in the same turn, then record a sync-log entry.
   (Pass / Check: … / Blocked: …) computed from JD text on every rebuild.
   It is a hard gate, not blended into Match/Priority — citizen/PR-only
   and Top-Secret-clearance roles show Blocked even if their scores are high.
+  Govt-board ads stating no work-rights wording at all show
+  `Check: no work-rights wording in ad` rather than Pass (16 Dec 2026):
+  most govt ads carry any citizenship/residency restriction only in the
+  application form, which the JD fetch does not capture (only 9 of 86
+  govt JD texts mention work rights). Check stays applyable; the amber
+  conditional formatting flags it for a human check at apply time.
 - Experience Fit + Salary Band flags (12 Dec 2026): categorical tracker
   columns computed from JD text on every rebuild, not blended into scores.
   Experience Fit = `Meets (3.5y)` / `Needs full 5y` (no JD cap/range
