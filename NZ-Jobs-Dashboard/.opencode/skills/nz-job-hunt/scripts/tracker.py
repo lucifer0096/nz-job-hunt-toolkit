@@ -29,6 +29,7 @@ from pathlib import Path
 try:
     from openpyxl import Workbook, load_workbook
     from openpyxl.styles import Alignment, Font, PatternFill
+    from openpyxl.formatting.rule import CellIsRule, FormulaRule
     from openpyxl.utils import get_column_letter
 except ImportError as exc:  # pragma: no cover
     raise SystemExit(
@@ -657,6 +658,60 @@ def _color_code_master_rows(ws) -> None:
             closing.fill, closing.font = hit
 
 
+def _apply_conditional_formatting(ws, last_row=None) -> None:
+    """Live Excel conditional-formatting rules (16 Dec 2026) so the key
+    warnings stay correct between rebuilds without Rahul sorting or
+    filtering columns by hand. Date Closing cells may hold ISO text or real
+    dates, hence the IFERROR(DATEVALUE(...), cell) normalisation."""
+    last = int(last_row or ws.max_row or 2)
+    if last < 2:
+        last = 2
+    try:  # master sheet persists across rebuilds: replace, never accumulate
+        ws.conditional_formatting._cf_rules.clear()
+    except Exception:  # noqa: BLE001
+        pass
+
+    def rng(col):
+        letter = get_column_letter(col)
+        return f"{letter}2:{letter}{last}"
+
+    lc = get_column_letter(CLOSING_COL)
+    due = f"IFERROR(DATEVALUE(${lc}2),${lc}2)"
+    ws.conditional_formatting.add(rng(CLOSING_COL), FormulaRule(
+        formula=[f'AND(${lc}2<>"",{due}>=TODAY(),{due}<=TODAY()+3)'],
+        fill=CLOSING_URGENT_FILL, font=CLOSING_URGENT_FONT))
+    ws.conditional_formatting.add(rng(CLOSING_COL), FormulaRule(
+        formula=[f'AND(${lc}2<>"",{due}>=TODAY()+4,{due}<=TODAY()+7)'],
+        fill=CLOSING_SOON_FILL, font=CLOSING_SOON_FONT))
+
+    le = get_column_letter(ELIGIBILITY_COL)
+    ws.conditional_formatting.add(rng(ELIGIBILITY_COL), FormulaRule(
+        formula=[f'LEFT(${le}2,7)="Blocked"'],
+        fill=CLOSING_URGENT_FILL, font=CLOSING_URGENT_FONT))
+
+    lx = get_column_letter(EXPERIENCE_COL)
+    ws.conditional_formatting.add(rng(EXPERIENCE_COL), FormulaRule(
+        formula=[f'OR(${lx}2="Cap-risk (<5y)",LEFT(${lx}2,5)="Short")'],
+        fill=CLOSING_SOON_FILL, font=CLOSING_SOON_FONT))
+
+    ls = get_column_letter(SALARY_BAND_COL)
+    ws.conditional_formatting.add(rng(SALARY_BAND_COL), FormulaRule(
+        formula=[f'${ls}2="Below floor"'],
+        fill=PatternFill("solid", fgColor="FCE4D6"),
+        font=Font(color="833C00", bold=True)))
+
+    ws.conditional_formatting.add(rng(PRIORITY_COL), CellIsRule(
+        operator="greaterThanOrEqual", formula=["90"],
+        fill=PatternFill("solid", fgColor="C6EFCE"),
+        font=Font(color="006100", bold=True)))
+
+    warn_font = Font(color="9C0006", bold=True)
+    ws.conditional_formatting.add(rng(MATCH_COL), CellIsRule(
+        operator="lessThan", formula=["60"], font=warn_font))
+    ws.conditional_formatting.add(rng(ATS_COL), CellIsRule(
+        operator="lessThan", formula=["70"], font=warn_font))
+
+
 def rebuild_workbook(wb, path) -> dict:
     """Rebuild the per-status group sheets from the master Applications sheet."""
     src = wb[MASTER_SHEET]
@@ -697,6 +752,7 @@ def rebuild_workbook(wb, path) -> dict:
     _ensure_eligibility_column(src, rows, Path(path).parent)
     _ensure_experience_salary_columns(src, rows, Path(path).parent)
     _color_code_master_rows(src)
+    _apply_conditional_formatting(src)
 
     src.freeze_panes = "A2"
     src.auto_filter.ref = f"A1:{get_column_letter(len(MASTER_COLUMNS))}{src.max_row}"
@@ -719,7 +775,20 @@ def rebuild_workbook(wb, path) -> dict:
             cell.fill = copy(scell.fill)
             cell.alignment = copy(scell.alignment)
             cell.border = copy(scell.border)
-        picked.sort(key=lambda r: datekey(r[0].value), reverse=True)
+        if name == "Ready (Not Submitted)":
+            # Apply-first order (16 Dec 2026): Priority Score descending
+            # (the freshness-weighted ranking), then Match, then Freshness.
+            def _n(v):
+                try:
+                    return float(v)
+                except (TypeError, ValueError):
+                    return 0.0
+            picked.sort(key=lambda r: (_n(r[PRIORITY_COL - 1].value if len(r) > PRIORITY_COL - 1 else None),
+                                       _n(r[MATCH_COL - 1].value if len(r) > MATCH_COL - 1 else None),
+                                       _n(r[FRESHNESS_COL - 1].value if len(r) > FRESHNESS_COL - 1 else None)),
+                        reverse=True)
+        else:
+            picked.sort(key=lambda r: datekey(r[0].value), reverse=True)
         for ri, r in enumerate(picked, 2):
             for ci, c in enumerate(r, 1):
                 n = ws.cell(ri, ci, datekey(c.value) if ci == 1 else c.value)
@@ -741,6 +810,7 @@ def rebuild_workbook(wb, path) -> dict:
             ws.column_dimensions[k].width = w
         ws.freeze_panes = "A2"
         ws.auto_filter.ref = f"A1:{get_column_letter(len(MASTER_COLUMNS))}{max(2, len(picked) + 1)}"
+        _apply_conditional_formatting(ws)
 
     # ---------- Filtered sheet (master list + filtered view) ----------
     # Master = Applications (all jobs); Filtered = next tab with only
@@ -815,8 +885,9 @@ def rebuild_workbook(wb, path) -> dict:
     filtered = [r for r in rows if _fit(r) >= FIT_THRESHOLD and _ats(r) >= ATS_THRESHOLD and not _citizen_blocked(r) and not _parked(r) and not _expired_unapplied(r)]
 
 
-    # Sort by Freshness first (newest ranks higher), then by Match Score
-    filtered.sort(key=lambda r: (_fresh(r), _fit(r)), reverse=True)
+    # Apply-first order (16 Dec 2026): Priority Score descending
+    # (freshness-weighted ranking), then Match Score, then Freshness.
+    filtered.sort(key=lambda r: (_priority(r), _fit(r), _fresh(r)), reverse=True)
     for ri, r in enumerate(filtered, 2):
         for ci, c in enumerate(r, 1):
             n = fs.cell(ri, ci, datekey(c.value) if ci == 1 else c.value)
@@ -838,6 +909,7 @@ def rebuild_workbook(wb, path) -> dict:
         fs.column_dimensions[k].width = w
     fs.freeze_panes = "A2"
     fs.auto_filter.ref = f"A1:{get_column_letter(len(MASTER_COLUMNS))}{max(2, len(filtered) + 1)}"
+    _apply_conditional_formatting(fs)
 
     # ---------- Not Fit sheet (below-threshold roles from the master) ----------
     # Complement of Filtered: every master row with Match < 60 or ATS < 70,
@@ -889,6 +961,7 @@ def rebuild_workbook(wb, path) -> dict:
         nfs.column_dimensions[k].width = w
     nfs.freeze_panes = "A2"
     nfs.auto_filter.ref = f"A1:{get_column_letter(len(MASTER_COLUMNS))}{max(2, len(not_fit) + 1)}"
+    _apply_conditional_formatting(nfs)
 
     # ---------- Expired sheet (closing date passed, still unapplied) ----------
     # These rows have left Filtered because the ad is no longer actionable
@@ -934,6 +1007,7 @@ def rebuild_workbook(wb, path) -> dict:
         exs.column_dimensions[k].width = w
     exs.freeze_panes = "A2"
     exs.auto_filter.ref = f"A1:{get_column_letter(len(MASTER_COLUMNS))}{max(2, len(expired) + 1)}"
+    _apply_conditional_formatting(exs)
 
     # Summary section (only if the user has kept that tab)
     if "Summary" in wb.sheetnames:

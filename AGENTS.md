@@ -204,7 +204,9 @@ write it into this file in the same turn, then record a sync-log entry.
   tab is the applyable list. Expired ads, eligibility-blocked roles, applied
   or submitted rows, parked (Skipped / Not fit) rows, and EY roles (already
   applied) are left alone. Being on Ready is not an application: the agent
-  never submits anything.
+  never submits anything. Ready and Filtered sort by Priority Score
+  descending (apply-first order, 16 Dec 2026); Submitted stays
+  Date-descending.
 - Expiry gate on Filtered (standing instruction, 13 Dec 2026): a role whose
   `Date Closing` has passed while Rahul has not applied leaves Filtered — an
   expired ad is not actionable. Applied/Submitted roles are exempt, and a
@@ -236,7 +238,12 @@ write it into this file in the same turn, then record a sync-log entry.
   filled red when the ad closes within 3 days and amber within 7 days (bold
   dark text), so an imminent deadline stands out from the Match Score row
   colour. Implemented in `tracker.py` as `closing_soon_fill()`; past and
-  unknown dates get no highlight.
+  unknown dates get no highlight. Live Excel conditional formatting rules
+  (`_apply_conditional_formatting`, 16 Dec 2026) mirror the same warnings
+  between rebuilds — Date Closing within 3/7 days, Eligibility Blocked,
+  Experience Fit cap-risk/short, Salary Band below floor, Priority ≥ 90,
+  Match < 60 and ATS < 70 — so the sheets stay correct without manual
+  sorting or filtering.
 - Eligibility gate (12 Dec 2026): final tracker column `Eligibility`
   (Pass / Check: … / Blocked: …) computed from JD text on every rebuild.
   It is a hard gate, not blended into Match/Priority — citizen/PR-only
