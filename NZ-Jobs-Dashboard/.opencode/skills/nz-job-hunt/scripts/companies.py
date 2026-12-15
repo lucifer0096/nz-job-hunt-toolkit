@@ -458,7 +458,7 @@ def _seek_discover(company: str) -> tuple[str, str] | None:
         n = _norm_name(cn)
         if not n:
             continue
-        if target in n or n in target or difflib.SequenceMatcher(None, target, n).ratio() >= 0.85:
+        if target in n or n in target or difflib.SequenceMatcher(None, target, n).ratio() >= 0.90:
             tally[adv] = tally.get(adv, 0) + 1
     if not tally:
         return None
@@ -648,7 +648,7 @@ def write_sheet(workspace: str | Path, records: dict) -> Path:
     ws.freeze_panes = "A2"
 
     def sort_key(rec):
-        rel = rec.get("relevant", 0)
+        rel = len([t for t in (rec.get("titles") or []) if is_relevant(t)])
         auto = 0 if rec.get("feed") in FETCHERS else 1
         return (auto, -rel, rec.get("company", "").lower())
 
@@ -660,24 +660,33 @@ def write_sheet(workspace: str | Path, records: dict) -> Path:
         rel_titles = [t for t in titles if is_relevant(t)]
         total = len(titles)
         approx = "" if rec.get("exact") else "~"
+        # A count is only shown when a board was actually read. A blank cell
+        # means "unknown", which is honest; a "0" would claim the employer has
+        # no openings.
+        readable = bool(rec.get("checked")) and not rec.get("error")
         notes = ""
         if feed == "html" and total < 3:
             # JS-rendered or empty listing page: a scraped count would be a
             # lie, so fall back to a plain link row.
-            total, approx = 0, ""
+            total, approx, readable = 0, "", False
             feed = "manual"
             notes = "No job-board feed found; check the careers page"
         elif rec.get("error"):
+            readable = False
             notes = f"Could not read the live board ({rec['error']})"
         elif feed == "seek":
-            notes = f"SEEK advertiser {rec.get('seek_id')}: ads this employer posts there"
+            adv = rec.get("seek_id") or (rec.get("params") or [None])[0]
+            notes = f"SEEK advertiser {adv}: ads this employer posts there"
         elif feed == "html":
             notes = "Approximate: counted from the careers page, not a job-board feed"
         elif feed == "unreachable":
+            readable = False
             notes = "Careers page did not respond"
         elif feed not in FETCHERS:
+            readable = False
             notes = "No job-board feed found; check the careers page"
         if not rec.get("checked"):
+            readable = False
             notes = "Not checked yet"
 
 
@@ -689,8 +698,8 @@ def write_sheet(workspace: str | Path, records: dict) -> Path:
             link.hyperlink = rec["careers"]
             link.font = Font(color="0563C1", underline="single")
         ws.cell(row, 4, feed)
-        ws.cell(row, 5, f"{approx}{total}" if rec.get("checked") else "")
-        ws.cell(row, 6, f"{approx}{len(rel_titles)}" if rec.get("checked") else "")
+        ws.cell(row, 5, f"{approx}{total}" if readable else "")
+        ws.cell(row, 6, f"{approx}{len(rel_titles)}" if readable else "")
         ws.cell(row, 7, "; ".join(rel_titles[:5]))
         ws.cell(row, 8, rec.get("checked", ""))
         ws.cell(row, 9, notes)

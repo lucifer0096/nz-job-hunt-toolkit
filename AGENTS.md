@@ -160,6 +160,10 @@ write it into this file in the same turn, then record a sync-log entry.
   = exact count from the employer's own board API; `html` = approximate,
   scraped from the careers page and shown with a leading `~`; `manual` =
   link only. The rebuild preserves the tab and keeps it last.
+  Blank Openings/Relevant means unknown (feed unreadable) — never `0`
+  (fixed 16 Dec 2026: the writer used to print `~0`/`0` for failed probes).
+  SEEK advertiser discovery needs a name ratio of at least 0.90 so near-names
+  do not match (16 Dec 2026: SBS Bank had matched ASB Bank's advertiser).
 - Company check frequency (standing instruction, 13 Dec 2026): a plain
   `--refresh` only re-probes companies that have not been checked within
   the last 7 days (`--max-age`, default 7). Pass `--max-age 0` for a
