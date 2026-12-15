@@ -277,6 +277,22 @@ SEED: list[tuple[str, str, str]] = [
     ("Oceania Healthcare", "Retirement", "https://www.oceaniahealthcare.co.nz/careers"),
     ("Bupa New Zealand", "Retirement", "https://www.bupa.co.nz/careers"),
     ("Arvida", "Retirement", "https://www.arvida.co.nz/careers"),
+    # ---- recruitment agencies (added 16 Dec 2026)
+    ("Hudson", "Recruitment", "https://www.hudson.com/nz/"),
+    ("Hays", "Recruitment", "https://www.hays.co.nz/"),
+    ("Robert Walters", "Recruitment", "https://www.robertwalters.co.nz/"),
+    ("Michael Page", "Recruitment", "https://www.michaelpage.co.nz/"),
+    ("Adecco", "Recruitment", "https://www.adecco.co.nz/"),
+    ("Randstad", "Recruitment", "https://www.randstad.co.nz/"),
+    ("Beyond Recruitment", "Recruitment", "https://www.beyondrecruitment.co.nz/"),
+    ("Absolute IT", "Recruitment", "https://www.absoluteit.co.nz/"),
+    ("Potentia", "Recruitment", "https://www.potentia.co.nz/"),
+    ("Tribe Group", "Recruitment", "https://www.tribe.co.nz/"),
+    ("Hunter Campbell", "Recruitment", "https://www.huntercampbell.co.nz/"),
+    ("Salt Recruitment", "Recruitment", "https://salt.co.nz/"),
+    ("Robert Half", "Recruitment", "https://www.roberthalf.com.au/nz"),
+    ("Talent", "Recruitment", "https://www.talent.com/"),
+    ("Niche Recruitment", "Recruitment", "https://www.nicherecruitment.co.nz/"),
 ]
 
 # Careers-page URL patterns that identify a hosted job board, with a regex
