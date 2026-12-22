@@ -667,6 +667,28 @@ def _color_code_master_rows(ws) -> None:
             closing.fill, closing.font = hit
 
 
+def _repair_url_hyperlinks(ws) -> None:
+    """Force Job URL hyperlink targets to equal the displayed URL (22 Dec 2026).
+
+    The master-sort snapshot rewrite could leave stale hyperlink targets
+    from pre-sort row positions, so clicking a row opened the wrong job.
+    The cell value is authoritative: reset the hyperlink from it whenever
+    they disagree or the hyperlink is missing. Styles are restored after
+    the assignment so link fonts survive.
+    """
+    headers = [c.value for c in ws[1]]
+    url_col = headers.index("Job URL") + 1 if "Job URL" in headers else 5
+    for r in range(2, ws.max_row + 1):
+        cell = ws.cell(row=r, column=url_col)
+        v = cell.value
+        if isinstance(v, str) and v.startswith("http"):
+            tgt = cell.hyperlink.target if cell.hyperlink else None
+            if tgt != v:
+                keep = (copy(cell.font), copy(cell.fill), copy(cell.alignment), copy(cell.border))
+                cell.hyperlink = v
+                cell.font, cell.fill, cell.alignment, cell.border = keep
+
+
 def _apply_conditional_formatting(ws, last_row=None) -> None:
     """Live Excel conditional-formatting rules (16 Dec 2026) so the key
     warnings stay correct between rebuilds without Rahul sorting or
@@ -764,6 +786,7 @@ def rebuild_workbook(wb, path) -> dict:
     _ensure_eligibility_column(src, rows, Path(path).parent)
     _ensure_experience_salary_columns(src, rows, Path(path).parent)
     _color_code_master_rows(src)
+    _repair_url_hyperlinks(src)
     _apply_conditional_formatting(src)
 
     src.freeze_panes = "A2"
@@ -1077,6 +1100,7 @@ def rebuild_workbook(wb, path) -> dict:
                 _cell.alignment = copy(_align)
                 _cell.border = copy(_border)
                 _cell.number_format = _nf
+    _repair_url_hyperlinks(src)  # snapshot moves can stale targets: re-force from values
 
     wb.save(path)
     _sync_tracker_mirrors(path)

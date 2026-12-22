@@ -248,7 +248,19 @@ write it into this file in the same turn, then record a sync-log entry.
 - Colour coding (12 Dec 2026): Applications master rows carry an entire-row
   light fill by Match Score, red (low, ~40) through yellow (~70) to green
   (100), re-applied on every rebuild in `tracker.py`
-  (`_color_code_master_rows`).
+  (`_color_code_master_rows`). Job URL hyperlink targets are re-forced from
+  the displayed URL on every rebuild (22 Dec 2026 fix: the master-sort
+  snapshot left stale targets from pre-sort row positions, so clicks opened
+  the wrong job — 456 wrong + 258 missing repaired; `_repair_url_hyperlinks`).
+- Link checks before adding (standing instruction, 22 Dec 2026): verify
+  every new Job URL in a browser (Playwright) BEFORE importing it into
+  the tracker — page loads, title/company match the scored item, no
+  closed/no-longer-accepting markers, Apply control present. Import only
+  verified-live links; unverifiable or blocked links stay out of Ready
+  until checked. Re-check links the same way before sending Rahul any
+  top-N list (ads close and board blocks rotate). Tool:
+  `/tmp/opencode/check_links.py` (recreate from AGENTS.md + sync log if
+  `/tmp` was cleaned).
 - Closing-soon colour (15 Dec 2026): the Date Closing cell in every tab is
   filled red when the ad closes within 3 days and amber within 7 days (bold
   dark text), so an imminent deadline stands out from the Match Score row

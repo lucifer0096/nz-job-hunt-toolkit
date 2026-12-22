@@ -109,6 +109,20 @@ class TestTracker(unittest.TestCase):
             "Blocked: citizen/PR only",
         )
 
+    def test_rebuild_repairs_wrong_url_hyperlink_targets(self):
+        # Stale hyperlink targets from row moves must be re-forced from the
+        # displayed URL on rebuild, or clicks open the wrong job (22 Dec 2026).
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp)
+            tr.init_workbook(ws, force=True)
+            tr.add_row(ws, "Shortlist", {"company": "Acme", "role": "Data Analyst", "fit": 85, "ats": 80, "url": "https://example.com/job/1", "status": "Shortlisted"})
+            wb = __import__("openpyxl").load_workbook(ws / "applications.xlsx")
+            wb["Applications"].cell(row=2, column=5).hyperlink = "https://example.com/job/999-wrong"
+            wb.save(ws / "applications.xlsx")
+            tr.rebuild_workbook(tr._open(ws)[0], ws / "applications.xlsx")
+            wb = __import__("openpyxl").load_workbook(ws / "applications.xlsx")
+            self.assertEqual(wb["Applications"].cell(row=2, column=5).hyperlink.target, "https://example.com/job/1")
+
     def test_parked_role_goes_to_not_fit_not_filtered(self):
         # A role Rahul rules out (status Skipped) must land in Not Fit even
         # though its scores clear the thresholds, and must leave Filtered.
