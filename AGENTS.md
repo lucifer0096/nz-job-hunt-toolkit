@@ -284,7 +284,9 @@ write it into this file in the same turn, then record a sync-log entry.
   that message. "Generated", "ready", and "applied" are different states.
 - Scoring weights live in code constants (freshness-weighted, see the
   11 Dec sync-log entries). Do not re-decide weights in chat; change the
-  constants only when Rahul asks.
+  constants only when Rahul asks. Seniority curve is asymmetric (22 Dec
+  2026, Rahul): ads senior to profile seniority lose Match points faster
+  than junior ads (`score.py` `_seniority_score`; weights unchanged).
 
 ## Memory and handoff rules
 

@@ -42,6 +42,17 @@ class TestScoring(unittest.TestCase):
     def test_weights_sum_100(self):
         self.assertEqual(sum(WEIGHTS.values()), 100)
 
+    def test_seniority_above_profile_penalised_harder_than_below(self):
+        # Asymmetric seniority curve (22 Dec 2026): an ad senior to the
+        # profile loses more Match points than an ad junior to it.
+        prof = dict(PROFILE, seniority="intermediate")
+        senior = score_job(prof, {"title": "Senior Data Analyst", "text": JD, "url": "u1"})
+        junior = score_job(prof, {"title": "Junior Data Analyst", "text": JD, "url": "u2"})
+        self.assertGreater(junior["fit_score"], senior["fit_score"])
+        self.assertLess(senior["components"]["seniority"], junior["components"]["seniority"])
+        self.assertLessEqual(senior["components"]["seniority"], 7.0)
+        self.assertTrue(any("seniority mismatch" in f for f in senior["flags"]))
+
     def test_missing_skills_detection(self):
         result = score_job(PROFILE, {"title": "X", "text": "data Snowflake Databricks Azure ETL machine learning required", "url": "u"})
         self.assertTrue(any("Snowflake" in s or "snowflake" in s.lower() for s in result["missing_skills"] + result["required_missing"]))

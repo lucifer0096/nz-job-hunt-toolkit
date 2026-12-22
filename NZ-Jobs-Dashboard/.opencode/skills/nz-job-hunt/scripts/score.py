@@ -23,6 +23,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from common import (
+    SENIORITY_ORDER,
     detect_seniority,
     extract_salary,
     extract_years,
@@ -215,14 +216,22 @@ def _title_match(jd_title: str, targets: list[str]) -> tuple[float, list[str]]:
 
 
 def _seniority_score(jd_level: str, profile_level: str) -> float:
+    """Seniority fit ratio. Asymmetric from 22 Dec 2026 (Rahul): ads senior
+    to the profile lose points faster than ads junior to it, because a
+    senior-titled panel filters on the title while junior ads stay
+    attainable. Weights unchanged (seniority still 15)."""
     from common import SENIORITY_ORDER
     try:
         jd_i = SENIORITY_ORDER.index(jd_level)
         pr_i = SENIORITY_ORDER.index(profile_level)
     except ValueError:
         return 0.5
-    gap = abs(jd_i - pr_i)
-    return {0: 1.0, 1: 0.7, 2: 0.35}.get(gap, 0.1)
+    diff = jd_i - pr_i
+    if diff == 0:
+        return 1.0
+    if diff > 0:  # ad senior to profile
+        return {1: 0.45, 2: 0.2, 3: 0.05}.get(diff, 0.0)
+    return {-1: 0.85, -2: 0.65, -3: 0.45}.get(diff, 0.3)
 
 
 def _location_score(profile: dict, jd_text: str, jd_location: str) -> float:
@@ -336,7 +345,10 @@ def score_job(profile: dict, jd: dict) -> dict:
         flags.append(f"{len(required_missing)} required skill(s) missing")
     if salary_ratio == 0.0:
         flags.append("advertised salary below your target")
-    if seniority_ratio <= 0.35:
+    _pr_level = str(profile.get("seniority", "intermediate"))
+    _jd_i = SENIORITY_ORDER.index(jd_level) if jd_level in SENIORITY_ORDER else -1
+    _pr_i = SENIORITY_ORDER.index(_pr_level) if _pr_level in SENIORITY_ORDER else -1
+    if seniority_ratio <= 0.35 or (_jd_i >= 0 and _pr_i >= 0 and _jd_i > _pr_i):
         flags.append(f"seniority mismatch (ad: {jd_level}, you: {profile.get('seniority')})")
     if location_ratio <= 0.3:
         flags.append("location/work-mode mismatch")
