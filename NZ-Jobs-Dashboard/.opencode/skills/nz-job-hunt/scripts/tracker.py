@@ -689,6 +689,24 @@ def _repair_url_hyperlinks(ws) -> None:
                 cell.font, cell.fill, cell.alignment, cell.border = keep
 
 
+def _seniority_tier(title) -> int:
+    """Preference tier by ad seniority (22 Dec 2026, Rahul): 0 = junior /
+    intermediate / normal analyst ads (the roles that work for him),
+    1 = senior ads, 2 = lead and above. Senior-titled ads sort below
+    tier-0 ads regardless of Priority Score."""
+    try:
+        from common import SENIORITY_ORDER, detect_seniority
+        idx = SENIORITY_ORDER.index(detect_seniority(str(title or "")))
+    except Exception:  # noqa: BLE001
+        return 0
+    inter = SENIORITY_ORDER.index("intermediate")
+    if idx <= inter:
+        return 0
+    if idx == inter + 1:  # senior
+        return 1
+    return 2
+
+
 def _shade_top10(ws, count: int = 10) -> None:
     """Graduated green row fills for the top-`count` ranked rows (22 Dec 2026):
     darkest green at rank 1 fading to pale at rank 10, so the apply-first
@@ -835,17 +853,18 @@ def rebuild_workbook(wb, path) -> dict:
             cell.alignment = copy(scell.alignment)
             cell.border = copy(scell.border)
         if name == "Ready (Not Submitted)":
-            # Apply-first order (16 Dec 2026): Priority Score descending
-            # (the freshness-weighted ranking), then Match, then Freshness.
+            # Apply-first order: seniority tier first (junior/intermediate/
+            # normal analyst ads ahead of senior, ahead of lead-and-above;
+            # 22 Dec 2026), then Priority Score descending within tier.
             def _n(v):
                 try:
                     return float(v)
                 except (TypeError, ValueError):
                     return 0.0
-            picked.sort(key=lambda r: (_n(r[PRIORITY_COL - 1].value if len(r) > PRIORITY_COL - 1 else None),
-                                       _n(r[MATCH_COL - 1].value if len(r) > MATCH_COL - 1 else None),
-                                       _n(r[FRESHNESS_COL - 1].value if len(r) > FRESHNESS_COL - 1 else None)),
-                        reverse=True)
+            picked.sort(key=lambda r: (_seniority_tier(r[2].value if len(r) > 2 else ""),
+                                       -_n(r[PRIORITY_COL - 1].value if len(r) > PRIORITY_COL - 1 else None),
+                                       -_n(r[MATCH_COL - 1].value if len(r) > MATCH_COL - 1 else None),
+                                       -_n(r[FRESHNESS_COL - 1].value if len(r) > FRESHNESS_COL - 1 else None)))
         else:
             picked.sort(key=lambda r: datekey(r[0].value), reverse=True)
         for ri, r in enumerate(picked, 2):
@@ -946,9 +965,10 @@ def rebuild_workbook(wb, path) -> dict:
     filtered = [r for r in rows if _fit(r) >= FIT_THRESHOLD and _ats(r) >= ATS_THRESHOLD and not _citizen_blocked(r) and not _parked(r) and not _expired_unapplied(r)]
 
 
-    # Apply-first order (16 Dec 2026): Priority Score descending
-    # (freshness-weighted ranking), then Match Score, then Freshness.
-    filtered.sort(key=lambda r: (_priority(r), _fit(r), _fresh(r)), reverse=True)
+    # Apply-first order: seniority tier first (22 Dec 2026), then
+    # Priority Score descending within tier.
+    filtered.sort(key=lambda r: (_seniority_tier(r[2].value if len(r) > 2 else ""),
+                                 -_priority(r), -_fit(r), -_fresh(r)))
     for ri, r in enumerate(filtered, 2):
         for ci, c in enumerate(r, 1):
             n = fs.cell(ri, ci, datekey(c.value) if ci == 1 else c.value)
@@ -1101,7 +1121,10 @@ def rebuild_workbook(wb, path) -> dict:
                 return float(cells[idx - 1][0])
             except (TypeError, ValueError, IndexError):
                 return 0.0
-        return (_n(PRIORITY_COL), _n(MATCH_COL), _n(FRESHNESS_COL))
+        # Negated tier: the snapshot sort is reverse=True, so tier 0
+        # (junior/intermediate/normal) must key highest (22 Dec 2026).
+        _title = cells[2][0] if len(cells) > 2 else ""
+        return (-_seniority_tier(_title), _n(PRIORITY_COL), _n(MATCH_COL), _n(FRESHNESS_COL))
 
     _snapshot = []
     for _r in range(2, src.max_row + 1):

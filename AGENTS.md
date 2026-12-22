@@ -221,9 +221,10 @@ write it into this file in the same turn, then record a sync-log entry.
   or submitted rows, parked (Skipped / Not fit) rows, and EY roles (already
   applied) are left alone. Being on Ready is not an application: the agent
   never submits anything. Applications (master), Ready and Filtered sort
-  by Priority Score descending (apply-first order, 16 Dec 2026; master
-  added 22 Dec 2026 so the dark-green Priority ≥ 90 rows sit at the top
-  wherever Rahul opens the workbook); Submitted stays Date-descending.
+  by seniority tier first (junior/intermediate/normal analyst ads ahead
+  of Senior ads, ahead of Lead/Principal/Manager/Head ads — 22 Dec 2026,
+  Rahul: senior-titled roles go down in preference), then Priority Score
+  descending within tier; Submitted stays Date-descending.
   The top 10 rows on Ready and Filtered carry graduated green row fills
   (darkest at #1 fading to pale at #10, 22 Dec 2026); closing-soon cell
   colours still overlay on top of the gradient.
