@@ -1041,6 +1041,43 @@ def rebuild_workbook(wb, path) -> dict:
     # Keep the user's spreadsheet formatting: autofit widths, centred cells.
     for ws in wb.worksheets:
         _autofit_center(ws)
+    # Master order (22 Dec 2026, Rahul): Priority Score descending so the
+    # dark-green (Priority >= 90) rows sit at the top of Applications too,
+    # not just on Ready/Filtered. Snapshot every data row's values, styles
+    # and hyperlinks, then rewrite the same rows in sorted order in place.
+    def _master_key(cells):
+        def _n(idx):
+            try:
+                return float(cells[idx - 1][0])
+            except (TypeError, ValueError, IndexError):
+                return 0.0
+        return (_n(PRIORITY_COL), _n(MATCH_COL), _n(FRESHNESS_COL))
+
+    _snapshot = []
+    for _r in range(2, src.max_row + 1):
+        _cells = []
+        for _c in range(1, len(MASTER_COLUMNS) + 1):
+            _cell = src.cell(row=_r, column=_c)
+            _cells.append((
+                _cell.value, copy(_cell.font), copy(_cell.fill),
+                copy(_cell.alignment), copy(_cell.border), _cell.number_format,
+                _cell.hyperlink.target if _cell.hyperlink else None,
+            ))
+        _snapshot.append((_master_key(_cells), _cells))
+    if _snapshot:
+        _snapshot.sort(key=lambda item: item[0], reverse=True)
+        for _i, (_, _cells) in enumerate(_snapshot, 2):
+            for _ci, (_val, _font, _fill, _align, _border, _nf, _tgt) in enumerate(_cells, 1):
+                _cell = src.cell(row=_i, column=_ci)
+                _cell.value = _val
+                if _tgt:
+                    _cell.hyperlink = _tgt
+                _cell.font = copy(_font)
+                _cell.fill = copy(_fill)
+                _cell.alignment = copy(_align)
+                _cell.border = copy(_border)
+                _cell.number_format = _nf
+
     wb.save(path)
     _sync_tracker_mirrors(path)
     counts = {g[0]: sum(1 for r in rows if str(r[STATUS_COL - 1].value or "").strip() in g[1]) for g in GROUPS}

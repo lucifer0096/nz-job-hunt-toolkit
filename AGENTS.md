@@ -218,9 +218,10 @@ write it into this file in the same turn, then record a sync-log entry.
   tab is the applyable list. Expired ads, eligibility-blocked roles, applied
   or submitted rows, parked (Skipped / Not fit) rows, and EY roles (already
   applied) are left alone. Being on Ready is not an application: the agent
-  never submits anything. Ready and Filtered sort by Priority Score
-  descending (apply-first order, 16 Dec 2026); Submitted stays
-  Date-descending.
+  never submits anything. Applications (master), Ready and Filtered sort
+  by Priority Score descending (apply-first order, 16 Dec 2026; master
+  added 22 Dec 2026 so the dark-green Priority ≥ 90 rows sit at the top
+  wherever Rahul opens the workbook); Submitted stays Date-descending.
 - Expiry gate on Filtered (standing instruction, 13 Dec 2026): a role whose
   `Date Closing` has passed while Rahul has not applied leaves Filtered — an
   expired ad is not actionable. Applied/Submitted roles are exempt, and a

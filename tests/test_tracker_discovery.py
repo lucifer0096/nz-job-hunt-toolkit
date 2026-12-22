@@ -18,10 +18,11 @@ PROFILE = {"skills": ["SQL","Python","Excel","Power BI"], "seniority": "senior",
 
 class TestTracker(unittest.TestCase):
     def test_schema_and_rebuild(self):
+        from datetime import date, timedelta
         with tempfile.TemporaryDirectory() as tmp:
             ws = Path(tmp)
             tr.init_workbook(ws, force=True)
-            tr.add_row(ws, "Shortlist", {"company": "Acme", "role": "Data Analyst", "fit": 85, "ats": 80, "url": "x/1", "status": "Shortlisted", "notes": "n", "date_posted": "2026-12-01", "date_closing": "2026-12-20"})
+            tr.add_row(ws, "Shortlist", {"company": "Acme", "role": "Data Analyst", "fit": 85, "ats": 80, "url": "x/1", "status": "Shortlisted", "notes": "n", "date_posted": "2026-12-01", "date_closing": (date.today() + timedelta(days=30)).isoformat()})
             tr.add_row(ws, "Shortlist", {"company": "Beta", "role": "Business Analyst", "fit": 50, "ats": 55, "url": "x/2", "status": "Shortlisted"})
             wb = __import__("openpyxl").load_workbook(ws / "applications.xlsx")
             headers = [c.value for c in wb["Applications"][1]]
