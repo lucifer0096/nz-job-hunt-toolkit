@@ -92,7 +92,9 @@ write it into this file in the same turn, then record a sync-log entry.
   that message (standing instruction, 12 Dec 2026). Default end-to-end work
   is tracker + scores updated for his review (Match/ATS/Freshness/Priority,
   Filtered/Ready views); updating the Master CVs with truthful keyword
-  rewording is allowed.
+  rewording is allowed. Reaffirmed 22 Dec 2026: ranking, shading, lists and
+  tracker updates never imply pack creation — build CV/cover-letter
+  packages only when Rahul asks for that specific role(s).
 - Header location (standing instruction, 12 Dec 2026): check the JD's
   stated location for each role and put **that** at the top of the CV and
   cover letter, formatted "`<Place>, New Zealand`" (e.g.
@@ -222,6 +224,9 @@ write it into this file in the same turn, then record a sync-log entry.
   by Priority Score descending (apply-first order, 16 Dec 2026; master
   added 22 Dec 2026 so the dark-green Priority ≥ 90 rows sit at the top
   wherever Rahul opens the workbook); Submitted stays Date-descending.
+  The top 10 rows on Ready and Filtered carry graduated green row fills
+  (darkest at #1 fading to pale at #10, 22 Dec 2026); closing-soon cell
+  colours still overlay on top of the gradient.
 - Expiry gate on Filtered (standing instruction, 13 Dec 2026): a role whose
   `Date Closing` has passed while Rahul has not applied leaves Filtered — an
   expired ad is not actionable. Applied/Submitted roles are exempt, and a

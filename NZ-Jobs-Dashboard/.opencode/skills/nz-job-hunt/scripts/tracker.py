@@ -689,6 +689,30 @@ def _repair_url_hyperlinks(ws) -> None:
                 cell.font, cell.fill, cell.alignment, cell.border = keep
 
 
+def _shade_top10(ws, count: int = 10) -> None:
+    """Graduated green row fills for the top-`count` ranked rows (22 Dec 2026):
+    darkest green at rank 1 fading to pale at rank 10, so the apply-first
+    block is visible at a glance. Closing-soon overlays are restored after."""
+    if ws.max_row < 2:
+        return
+    dark = (0x54, 0x82, 0x35)
+    light = (0xE2, 0xEF, 0xDA)
+    ncols = ws.max_column or len(MASTER_COLUMNS)
+    for i in range(count):
+        r = 2 + i
+        if r > ws.max_row:
+            break
+        t = i / (count - 1) if count > 1 else 0.0
+        rgb = tuple(round(dark[j] + (light[j] - dark[j]) * t) for j in range(3))
+        fill = PatternFill("solid", fgColor="".join(f"{c:02X}" for c in rgb))
+        for c in range(1, ncols + 1):
+            ws.cell(row=r, column=c).fill = fill
+        closing = ws.cell(row=r, column=CLOSING_COL)
+        hit = closing_soon_fill(closing.value)
+        if hit:
+            closing.fill, closing.font = hit
+
+
 def _apply_conditional_formatting(ws, last_row=None) -> None:
     """Live Excel conditional-formatting rules (16 Dec 2026) so the key
     warnings stay correct between rebuilds without Rahul sorting or
@@ -846,6 +870,8 @@ def rebuild_workbook(wb, path) -> dict:
         ws.freeze_panes = "A2"
         ws.auto_filter.ref = f"A1:{get_column_letter(len(MASTER_COLUMNS))}{max(2, len(picked) + 1)}"
         _apply_conditional_formatting(ws)
+        if name == "Ready (Not Submitted)":
+            _shade_top10(ws)
 
     # ---------- Filtered sheet (master list + filtered view) ----------
     # Master = Applications (all jobs); Filtered = next tab with only
@@ -945,6 +971,7 @@ def rebuild_workbook(wb, path) -> dict:
     fs.freeze_panes = "A2"
     fs.auto_filter.ref = f"A1:{get_column_letter(len(MASTER_COLUMNS))}{max(2, len(filtered) + 1)}"
     _apply_conditional_formatting(fs)
+    _shade_top10(fs)
 
     # ---------- Not Fit sheet (below-threshold roles from the master) ----------
     # Complement of Filtered: every master row with Match < 60 or ATS < 70,
