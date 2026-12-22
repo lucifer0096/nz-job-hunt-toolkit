@@ -145,6 +145,20 @@ write it into this file in the same turn, then record a sync-log entry.
   does not yet have one (one request at a time, 10s delay, to avoid LinkedIn
   ~429 rate limits). The script is idempotent: already-fetched URLs are
   skipped. The workflow timeout is 60 minutes to allow the sweep.
+- SEEK fetch fallback (standing instruction, 22 Dec 2026): if the SEEK
+  search API (`sync_nz_jobs.py` `fetch_seek_dataframe`) returns HTTP 403 in
+  a run, do not rely on the stale HF mirror and never run a SEEK-only sync
+  (it would overwrite the parquet). Pull SEEK through headless Chromium
+  instead (the `browser_sources.py` Playwright pattern): search pages embed
+  per-job JSON (jobId, title, advertiser, listingDate) and job pages render
+  full text. Implementation: `/tmp/opencode/seek_browser_run.py` — keywords
+  from `job_taxonomy.SEARCH_KEYWORDS`, 3 pages each; fetch full ads only for
+  listing dates on/after the last successful SEEK intake (or a 4-week
+  window) that are not already on disk; write fetch_jd-format JD files; stop
+  after 3 consecutive challenge/short pages; then the normal scoring →
+  import-scores → ATS → Ready pipeline. `/tmp` may be cleaned between
+  sessions — recreate the script from this description and the sync log
+  (22 Dec 2026 run: 620 stubs, 212 ads saved, 0 failures) if it is missing.
 - The daily CI job needs the repository secret `PROFILE_JSON_SECRET`
   (raw JSON of `profile.json`). The workflow writes it to a
   runner-local, git-ignored `profile.json`; the secret value is never
