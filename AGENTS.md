@@ -266,6 +266,16 @@ write it into this file in the same turn, then record a sync-log entry.
   top-N list (ads close and board blocks rotate). Tool:
   `/tmp/opencode/check_links.py` (recreate from AGENTS.md + sync log if
   `/tmp` was cleaned).
+- Date refresh every run (standing instruction, 22 Dec 2026): after each
+  hunt/import cycle and before mirroring, re-verify every row's Date Posted
+  and Date Closing against JD evidence (`/tmp/opencode/audit_dates.py
+  --apply`: explicit "Posted Xd ago" + fetched_at for posted dates;
+  structured valid_through for closings; text-extracted closings only when
+  not already past at fetch). Fix JD metas and tracker cells, then rebuild
+  so Freshness/Priority/Expiry recompute, and run the Ready audit.
+  Rationale: stored posted dates drift (fetch-date stamps overstated 121
+  rows on 22 Dec 2026, inflating Freshness and Priority). Recreate the
+  script from this description + sync log if `/tmp` was cleaned.
 - Closing-soon colour (15 Dec 2026): the Date Closing cell in every tab is
   filled red when the ad closes within 3 days and amber within 7 days (bold
   dark text), so an imminent deadline stands out from the Match Score row
