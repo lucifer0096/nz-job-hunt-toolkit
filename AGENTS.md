@@ -113,6 +113,10 @@ write it into this file in the same turn, then record a sync-log entry.
 - Destination: `E:\CV and Cover letter\<Company>\` (Linux:
   `/mnt/e/CV and Cover letter/<Company>/`), one folder per company, files
   replaced in place — never add a new versioned copy alongside last time's.
+  If a folder for that company already exists (including under a variant
+  name such as ANZ / ANZ New Zealand / ANZ Bank New Zealand Limited), add
+  the packets to the existing folder instead of creating a new one
+  (standing instruction, 22 Dec 2026).
   File names: `Rahul-Bhaskaran-<Role>-<Company>.docx` for the CV and
   `Rahul-Bhaskaran-<Role>-<Company>-cover-letter.docx` for the letter, unless
   the company folder already uses the established pattern.
