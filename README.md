@@ -203,6 +203,19 @@ This repo contains only the NZ Jobs Toolkit. The separate **data-portfolio** rep
 
 See [RUNBOOK.md](RUNBOOK.md).
 
+## Credits / Inspiration
+
+Some roadmap items were inspired by projects shared on
+[AI Lounge](https://ai.lounge.ai) (reviewed Dec 2026). Inspiration for
+planned features only — no code was copied.
+
+- [Lazy Apply](https://ai.lounge.ai/p/from-my-own-job-hunt-lazy-apply-an-agent-that-tailors-dec-21-2026)
+  by Ashish Shrivastava — local-first resume tailoring, ATS-safe DOCX/PDF
+  export, zero-retention privacy stance.
+- ResFlows by Akshay Palekar — zero-login CV + job-description match demo.
+- CareerShield AI — fake/scam job-posting detection.
+- JobHunt AI — one-click job-description capture via browser extension.
+
 ## License
 
 MIT - see [LICENSE](LICENSE).
