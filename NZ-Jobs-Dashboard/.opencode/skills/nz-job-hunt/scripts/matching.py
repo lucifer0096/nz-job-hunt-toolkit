@@ -489,7 +489,7 @@ def recommendations(df: pd.DataFrame, min_count: int = 2, top_n: int = 15) -> di
     if df is None or df.empty:
         return {"recurring_titles": [], "upskilling": [], "related_roles": [], "skills_matrix": [], "note": "no data"}
 
-    titles = df.get("Job Title", pd.Series(dtype="object")).astype(str)
+    titles = df.get("Job Title", pd.Series(dtype="object")).fillna("").astype(str)
     titles = titles[(titles.str.strip() != "") & (titles.str.lower() != "nan")]
 
     norm_titles = titles.map(normalize_title)

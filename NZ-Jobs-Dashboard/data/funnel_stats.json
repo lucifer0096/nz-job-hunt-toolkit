@@ -1,0 +1,70 @@
+{
+  "schema": "aggregate-funnel-v1",
+  "generated_from": "local applications.xlsx (local-only; never committed or published)",
+  "aggregate_only": true,
+  "min_cell_size": 5,
+  "sample_size": 25,
+  "sample_suppressed": false,
+  "date_range_months": "2026-12",
+  "band_definition": "Application Match Score bands: 85-100, 75-84, 60-74, <60, Unknown",
+  "outcome_definition": "Applied rows = tracker Status in applied/submitted/interview/offer/rejected/etc. Response/interview/offer flags come from the Status column or explicit wording in Notes (for example 'interview invite', 'rejected', 'offer received').",
+  "suppression_rule": "Fit-score bands with fewer than 5 applications are merged into an adjacent band; if the total applied sample is below 5, all rates and band rows are suppressed. No company names, job titles, URLs, locations, salaries, notes or exact dates are included.",
+  "privacy": {
+    "counts_and_rates_only": true,
+    "companies_included": false,
+    "titles_included": false,
+    "urls_included": false,
+    "notes_included": false,
+    "exact_dates_included": false,
+    "date_granularity": "month",
+    "small_cell_suppression": "merge or suppress below n=5",
+    "published_artifact": "NZ-Jobs-Dashboard/data/funnel_stats.json and the README aggregate table"
+  },
+  "overall": {
+    "applications": 25,
+    "responses": 0,
+    "interviews": 0,
+    "offers": 0,
+    "response_rate_percent": 0.0,
+    "interview_rate_percent": 0.0,
+    "offer_rate_percent": 0.0,
+    "rates_suppressed": false
+  },
+  "by_fit_band": [
+    {
+      "band": "85-100",
+      "applications": 15,
+      "responses": 0,
+      "interviews": 0,
+      "offers": 0,
+      "merged_small_bands": [],
+      "rates_suppressed": false,
+      "response_rate_percent": 0.0,
+      "interview_rate_percent": 0.0,
+      "offer_rate_percent": 0.0
+    },
+    {
+      "band": "75-84",
+      "applications": 10,
+      "responses": 0,
+      "interviews": 0,
+      "offers": 0,
+      "merged_small_bands": [
+        "60-74"
+      ],
+      "rates_suppressed": false,
+      "response_rate_percent": 0.0,
+      "interview_rate_percent": 0.0,
+      "offer_rate_percent": 0.0
+    }
+  ],
+  "caveats": [
+    "Small local sample from one person's job search; not representative of the NZ job market or any employer.",
+    "Counts reflect what is recorded in the local tracker; an employer response that was not logged is not counted.",
+    "A zero response rate here means no responses are recorded yet in this tracker, not that no responses exist.",
+    "Fit scores are the toolkit's own rule-based estimates, not employer/ATS outcomes.",
+    "This table is descriptive only; it cannot establish causation or predict outcomes.",
+    "The source tracker contains personal data and is never committed; only this aggregate summary is published."
+  ],
+  "refresh_command": "python3 NZ-Jobs-Dashboard/scripts/publish_funnel_stats.py"
+}

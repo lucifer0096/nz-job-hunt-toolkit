@@ -31,6 +31,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import cv_export  # noqa: E402  (ATS-safe DOCX + selectable-text PDF, issue #6)
+
 OUTPUT_DIR_NAME = "CV and Cover letter"
 
 
@@ -996,12 +998,16 @@ def generate_tailored_cv(
     extra_projects: list[list[str]] | None = None,
     remove_projects: list[str] | None = None,
     replacements: dict[str, str] | None = None,
+    ats_safe: bool = True,
 ) -> dict:
     """Full Section 3 tailored CV pipeline for one role.
 
     Steps: choose master CV; read original; score variants; tailor markdown;
-    output markdown + DOCX + PDF; honest gaps; diff-style 'what changed';
-    no fabricated content. Saves outputs under E drive CV and Cover letter when E drive is mounted; otherwise workspace CV and Cover letter; NZ_JOB_HUNT_OUTPUT_DIR overrides."""
+    output markdown + ATS-safe DOCX + selectable-text PDF (issue #6; clean
+    single column, standard headings, no tables/text-boxes/graphics); honest
+    gaps; preview/diff against the master; no fabricated content. Saves
+    outputs under E drive CV and Cover letter when E drive is mounted;
+    otherwise workspace CV and Cover letter; NZ_JOB_HUNT_OUTPUT_DIR overrides."""
     workspace = Path(workspace)
     output_formats = output_formats or ["markdown", "docx", "pdf"]
     match_skills = match_skills or _demanded_skills(profile or {}, jd_text)
@@ -1046,7 +1052,14 @@ def generate_tailored_cv(
     if "docx" in output_formats:
         docx_path = out_dir / f"{base}.docx"
         try:
-            if chosen.suffix.lower() == ".docx":
+            if ats_safe:
+                # Issue #6: export only what tailoring produced, clean ATS-safe
+                # single-column DOCX (no preserved tables/text-boxes/graphics).
+                cv_export.build_ats_docx(
+                    tailored["markdown"], docx_path,
+                    title=f"{role_title} - {company or ''}".strip(" -"),
+                )
+            elif chosen.suffix.lower() == ".docx":
                 project_changes = recommended_project_changes(role_title, company, jd_text)
                 selected_extra_projects = project_changes["extra_projects"] if extra_projects is None else extra_projects
                 selected_remove_projects = project_changes["remove_projects"] if remove_projects is None else remove_projects
@@ -1072,11 +1085,21 @@ def generate_tailored_cv(
 
     if "pdf" in output_formats:
         pdf_path = out_dir / f"{base}.pdf"
-        pdf_result = render_pdf(tailored["markdown"], pdf_path, title=f"{role_title} - {company or ''}".strip(" -"))
-        if pdf_result:
-            outputs["pdf"] = str(pdf_result)
+        if ats_safe:
+            try:
+                cv_export.build_ats_pdf(
+                    tailored["markdown"], pdf_path,
+                    title=f"{role_title} - {company or ''}".strip(" -"),
+                )
+                outputs["pdf"] = str(pdf_path)
+            except Exception as exc:
+                outputs["pdf_error"] = f"ATS-safe selectable-text PDF export failed honestly: {exc}"
         else:
-            outputs["pdf_error"] = "PDF rendering unavailable (Playwright/Chromium/pwlibs missing); Markdown + DOCX produced; no fake PDF claimed."
+            pdf_result = render_pdf(tailored["markdown"], pdf_path, title=f"{role_title} - {company or ''}".strip(" -"))
+            if pdf_result:
+                outputs["pdf"] = str(pdf_result)
+            else:
+                outputs["pdf_error"] = "PDF rendering unavailable (Playwright/Chromium/pwlibs missing); Markdown + DOCX produced; no fake PDF claimed."
 
     # Versioning
     version_id = save_cv_version(
@@ -1093,6 +1116,8 @@ def generate_tailored_cv(
         notes="Auto-tailored; reorder + reword-light; no fabricated experience.",
     )
 
+    preview = cv_export.preview_diff(read_cv_text(chosen), tailored["markdown"])
+
     return {
         "ok": True,
         "master_cv": chosen.name,
@@ -1103,6 +1128,8 @@ def generate_tailored_cv(
         "match_skills": match_skills,
         "missing_skills": missing_skills or [],
         "markdown": tailored["markdown"],
+        "preview": preview,
+        "ats_safe": bool(ats_safe),
         "version_id": version_id,
     }
 

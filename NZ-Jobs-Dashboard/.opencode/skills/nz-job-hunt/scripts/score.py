@@ -37,6 +37,7 @@ from common import (
     unique,
     apply_or_alternatives,
 )
+import scam_flags as _scam_flags
 
 WEIGHTS = {"skills": 40, "title": 15, "seniority": 15, "location": 15, "salary": 10, "rights": 5}
 
@@ -178,7 +179,7 @@ def master_cv_files() -> list[Path]:
     except Exception:
         return []
 
-def _profile_text(profile: dict) -> str:
+def _profile_text(profile: dict, include_master_cvs: bool = True) -> str:
     chunks = list(profile_skills(profile))
     chunks.append(profile.get("summary", ""))
     for exp in profile.get("experience", []):
@@ -188,12 +189,15 @@ def _profile_text(profile: dict) -> str:
         chunks.append(str(proj.get("description", "")))
         chunks.extend(str(t) for t in proj.get("tech", []))
     # Append master CV reference text for fit checks (Master CVs folder if present).
-    try:
-        cv_text = _master_cv_text()
-        if cv_text:
-            chunks.append(cv_text)
-    except Exception:
-        pass
+    # Callers such as the public zero-login demo pass include_master_cvs=False so
+    # they only evaluate text supplied in the current session.
+    if include_master_cvs:
+        try:
+            cv_text = _master_cv_text()
+            if cv_text:
+                chunks.append(cv_text)
+        except Exception:
+            pass
     return "\n".join(chunks)
 
 
@@ -303,10 +307,10 @@ def _eligibility(profile: dict, jd_text: str) -> dict:
     return {"status": "unknown", "reasons": []}
 
 
-def score_job(profile: dict, jd: dict) -> dict:
-    jd_text = jd.get("text", "")
+def score_job(profile: dict, jd: dict, include_master_cvs: bool = True, enable_semantic: bool = True) -> dict:
+    jd_text = jd.get("text", "") or ""
     jd_title = jd.get("title", "") or ""
-    profile_text = _profile_text(profile)
+    profile_text = _profile_text(profile, include_master_cvs=include_master_cvs)
 
     demanded = jd_skill_terms(profile, jd_text)
     required_text = required_section(jd_text)
@@ -370,8 +374,15 @@ def score_job(profile: dict, jd: dict) -> dict:
         total_rewards = _matching.extract_total_rewards(jd_text)
         title_synonyms = _matching.title_synonyms(jd_title)
         title_family = _matching.title_family(jd_title)
-        semantic = _matching.semantic_match(profile_text, jd_text)
-        rubric = _matching.scoring_rubric()
+        if enable_semantic:
+            semantic = _matching.semantic_match(profile_text, jd_text)
+        else:
+            semantic = {"available": False, "similarity": None,
+                        "note": "Semantic matching disabled; keyword rubric only."}
+        if enable_semantic:
+            rubric = _matching.scoring_rubric()
+        else:
+            rubric = {"version": "1.0", "weights": dict(WEIGHTS), "default_weights": dict(WEIGHTS)}
     except Exception:
         per_section = {}
         evidence = []
@@ -383,6 +394,21 @@ def score_job(profile: dict, jd: dict) -> dict:
         title_family = ""
         semantic = {"available": False, "similarity": None, "note": "matching module unavailable"}
         rubric = {"version": "1.0", "weights": {}}
+
+    # Heuristic scam / fake-posting flags (issue #7). Reasons are shown in the
+    # app and CLI; the role is never auto-deleted or hidden.
+    try:
+        scam_report = _scam_flags.detect_scam_flags(
+            jd_text, jd_title, jd.get("company", ""), jd.get("location", ""),
+            jd.get("source", ""), salary_info, jd.get("url", "") or jd.get("jd", ""),
+        )
+    except Exception:
+        scam_report = {"flags": [], "reasons": [], "labels": [], "has_flags": False}
+
+    for scam_flag in scam_report["flags"]:
+        message = "possible scam: " + scam_flag["reason"]
+        if message not in flags:
+            flags.append(message)
 
     return {
         "jd": jd.get("url") or jd.get("file", ""),
@@ -398,6 +424,8 @@ def score_job(profile: dict, jd: dict) -> dict:
         "salary": salary_info,
         "seniority": {"ad": jd_level, "you": profile.get("seniority")},
         "flags": flags,
+        "scam_flags": scam_report["flags"],
+        "scam_reasons": scam_report["reasons"],
         "summary": _summary(total, band, matched, missing, eligibility),
         # Section 2 additions
         "sections": per_section,

@@ -90,7 +90,14 @@ SENIORITY_ORDER = [
 # ---------------------------------------------------------------------------
 
 def normalize(text: str) -> str:
-    text = (text or "").lower().replace("\u2019", "'").replace("\u2013", "-")
+    if text is None:
+        return ""
+    try:
+        if text != text:  # NaN / NaT from pandas tracker or gold rows
+            return ""
+    except Exception:
+        pass
+    text = str(text).lower().replace("\u2019", "'").replace("\u2013", "-")
     text = text.replace("\u2014", "-").replace("\u00a0", " ")
     return re.sub(r"\s+", " ", text).strip()
 

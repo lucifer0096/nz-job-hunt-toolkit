@@ -326,6 +326,59 @@ def apply_link(
 
     recommended = result.get("band", "")
 
+    # Heuristic scam / fake-posting flags (issue #7) + repost check across
+    # captured JDs already in this workspace. Flags are informational only:
+    # the role is still added to the tracker unless the user chooses otherwise.
+    scam_mod = None
+    all_scam_flags: list[dict] = []
+    try:
+        import scam_flags as scam_mod  # type: ignore
+        all_scam_flags = list(result.get("scam_flags", []) or [])
+        jds_dir = workspace / "jds"
+        entries = []
+        if jds_dir.is_dir():
+            for p in sorted(jds_dir.glob("*.json")):
+                try:
+                    data = json.loads(p.read_text(encoding="utf-8", errors="ignore"))
+                except Exception:
+                    continue
+                entries.append({
+                    "key": canonical_key(data.get("url", "")) or p.stem,
+                    "company": data.get("company", ""),
+                    "text": data.get("text", ""),
+                })
+        new_key = canonical_key(url) or ("pasted-" + __import__("hashlib").sha1(jd_text.encode("utf-8", errors="ignore")).hexdigest()[:12])
+        entries.append({"key": new_key, "company": company or result.get("company", ""), "text": jd_text})
+        repost_map = scam_mod.detect_repost_flags(entries)
+        repost = repost_map.get(new_key, [])
+        if repost:
+            all_scam_flags = scam_mod.merge_repost_flags(all_scam_flags, repost)
+            for f in repost:
+                msg = "possible scam: " + f["reason"]
+                if msg not in result.setdefault("flags", []):
+                    result["flags"].append(msg)
+        result["scam_flags"] = all_scam_flags
+        if scam_mod is not None:
+            result["scam_reasons"] = [f.get("reason", "") for f in all_scam_flags]
+        # Persist the captured/pasted JD locally (workspace/jds/ is gitignored)
+        # so tracker enrichment, dedupe and repost checks can reuse it.
+        try:
+            jds_dir.mkdir(parents=True, exist_ok=True)
+            jd_record = {
+                "url": url or jd["url"],
+                "title": jd.get("title", ""),
+                "company": company or result.get("company", ""),
+                "location": location,
+                "source": source,
+                "text": jd_text,
+            }
+            (jds_dir / f"{new_key}.json").write_text(json.dumps(jd_record, indent=2), encoding="utf-8")
+        except Exception:
+            pass
+    except Exception:
+        result["scam_flags"] = all_scam_flags
+        result["scam_reasons"] = [f.get("reason", "") for f in all_scam_flags]
+
     row = {
         "company": result.get("company", "") or company,
         "role": result.get("title", "") or title or jd["title"],
