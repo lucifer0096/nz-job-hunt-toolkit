@@ -9,16 +9,21 @@ on:
 jobs:
   checks:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: { python-version: "3.11" }
-      - run: pip install -r NZ-Jobs-Dashboard/requirements.txt || pip install streamlit pandas openpyxl
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.12" }
+      # Canonical install (same files README/the test suite document):
+      # app subset + toolkit/test deps (openpyxl, python-docx, pytest).
+      - run: pip install -r NZ-Jobs-Dashboard/requirements.txt -r NZ-Jobs-Dashboard/requirements-jobhunt.txt
       - name: Compile app + scripts
         run: |
           python -m py_compile NZ-Jobs-Dashboard/app/app.py
           python -m py_compile daily_job_hunt.py
           python -m py_compile NZ-Jobs-Dashboard/.opencode/skills/nz-job-hunt/scripts/*.py
+      - name: Unit tests
+        run: python -m pytest -q
       - name: Render check
         run: python3 NZ-Jobs-Dashboard/scripts/render_check.py
       - name: Selftest

@@ -19,7 +19,8 @@ Fetches data-analytics, business-analytics, insights, reporting, BI, application
 1. **Overview** - KPIs, jobs by group/work/status/source, postings, freshness, about
 2. **Discovery** - source registry + status; apply-link (URL / paste JD / text + PDF if reader); canonical cross-board dedupe; saved searches + alerts; watch-list companies; honest stub + blocked sources
 3. **Job Market** - full filtered job table; sidebar filters; sort; source/board; work + location + type; rendered + applied scoring when available
-4. **Tracker**
+4. **Live Demo** - zero-login: paste a JD + CV (sample-data button included), fit + ATS rubric breakdown, matched/missing skills, heuristic posting flags, privacy statement; plus the aggregate funnel-by-fit-band view. In-memory only; no personal profile/tracker data in this path
+5. **Tracker** *(local-only, hidden on the public deployment)*
    - **Filtered matching** - match >= 60 + ATS >= 70, best-first
    - **Master list** - all scored roles from last 3 weeks
    - **Company insights** - name + repeat + hiring + size + rating + matching + work + salary + location + honest missing
@@ -28,9 +29,9 @@ Fetches data-analytics, business-analytics, insights, reporting, BI, application
    - **Applications workflow** - Kanban + per-stage counts + move + notes + attachments + reminders + interviews + outcomes + conversion + packages + local inbox scan + suggested responses
    - **Role detail + apply workflow** - per-role score + evidence + flags + match/missing + honest gaps + **CV match + recommended master CV + tailored CV + cover letter + ATS keywords + interview prep + recruiter outreach + follow-up + versions + profile suggestions + checklist + apply/status/notes + mailto**
    - Filters: search + full-text JD + match + ATS + recommended + company size + location + source + work mode + type + seniority + salary + closing + posted + remote + matching; sort + pagination; CSV + `.ics` + Markdown + DOCX + PDF + calendar + email; honest missing
-5. **Reporting** - weekly + monthly digest; new matching; closing; pipeline; source + board; company + repeat + hiring velocity + size + NZ + work + salary + location; location + work + salary + seniority dashboards; title + skill + salary + location trends; keyword emergence; per-day + per-week + per-run history + diffs; downloads; honest insufficient
-6. **Automation** - digest preview + channels + dry-run + send (Slack / Teams / Discord / Telegram / email); digest; GitHub Actions + scheduled + dispatch + outputs + rendered + secrets names; n8n / Make / Zapier + payload + templates + webhook + local-first + CRM + calendar + Slack; calendar per-role + combined + follow-up + interview + response + closing + posted + inbound + `.ics`; mobile + PWA + responsive + print + lightweight; voice note honest; no secrets printed + no synthetic + no pressure
-7. **Quality + Privacy** - **79 tests**; schema validation; rendering + filters; scoring + tracker rebuild; e2e screenshot; retry + backoff + rate + stale + source health + canary + rendered/API + screenshot; PII + secrets scan + masked; committed artifacts; verify `.gitignore`; no personal CVs committed verification; local-first; data retention + export + delete confirmation; `.env.example`; secrets in env + GitHub; **RUNBOOK.md**; pre-commit; branch protection; LFS guide; no remediation without explicit confirmation
+6. **Reporting** *(local-only)* - weekly + monthly digest; new matching; closing; pipeline; source + board; company + repeat + hiring velocity + size + NZ + work + salary + location; location + work + salary + seniority dashboards; title + skill + salary + location trends; keyword emergence; per-day + per-week + per-run history + diffs; downloads; honest insufficient
+7. **Automation** *(local-only)* - digest preview + channels + dry-run + send (Slack / Teams / Discord / Telegram / email); digest; GitHub Actions + scheduled + dispatch + outputs + rendered + secrets names; n8n / Make / Zapier + payload + templates + webhook + local-first + CRM + calendar + Slack; calendar per-role + combined + follow-up + interview + response + closing + posted + inbound + `.ics`; mobile + PWA + responsive + print + lightweight; voice note honest; no secrets printed + no synthetic + no pressure
+8. **Quality + Privacy** *(local-only)* - **96 pytest tests**; schema validation; rendering + filters; scoring + tracker rebuild; e2e screenshot; retry + backoff + rate + stale + source health + canary + rendered/API + screenshot; PII + secrets scan + masked; committed artifacts; verify `.gitignore`; no personal CVs committed verification; local-first; data retention + export + delete confirmation; `.env.example`; secrets in env + GitHub; **RUNBOOK.md**; pre-commit; branch protection; LFS guide; no remediation without explicit confirmation
 
 ## Tracker
 
@@ -153,16 +154,17 @@ Open http://localhost:8501. `streamlit cache clear` if stale. Copy `.env.example
 ## Tests + checks
 
 ```bash
-python3 -m unittest discover -s tests -p "test_*.py"   # 59 tests
+pip install -r NZ-Jobs-Dashboard/requirements.txt -r NZ-Jobs-Dashboard/requirements-jobhunt.txt
+python -m pytest -q   # 96 tests, hermetic: no personal profile.json needed
 python3 NZ-Jobs-Dashboard/.opencode/skills/nz-job-hunt/scripts/selftest.py
 python3 NZ-Jobs-Dashboard/scripts/render_check.py
 ```
 
-**79 tests run + OK.** Unit + integration + rendering + filters + scoring + tracker rebuild + discovery + CV + apply + reporting + automation + quality; test fixtures separate from personal data. Schema + PII + secret + runbook checks. Screenshot e2e.
+**96 tests pass** (also run in CI by the Run Checks workflow). Unit + integration + rendering + filters + scoring + tracker rebuild + discovery + CV + apply + reporting + automation + quality; test fixtures separate from personal data. Schema + PII + secret + runbook checks. Screenshot e2e.
 
 ## Deploy online (Streamlit Community Cloud)
 
-1. Push repo to GitHub
+1. This repo is already published on GitHub (fork it first only if deploying your own copy)
 2. https://share.streamlit.io - connect `lucifer0096/nz-job-hunt-toolkit`
 3. Branch `main`
 4. **Main file path:** `NZ-Jobs-Dashboard/app/app.py`

@@ -475,6 +475,37 @@ def format_date(value) -> str:
     return pd.to_datetime(value).strftime("%Y-%m-%d")
 
 
+def _dedupe_at_load(df: pd.DataFrame) -> pd.DataFrame:
+    """Cross-board dedupe at load (#15 reconciling the #3 patch): collapse
+    repeats across boards via discovery.dedupe_jobs (canonical URL/content/
+    role key, keeps Duplicate Sources/Count) so every public tab works on
+    unique roles. Any failure leaves df unchanged -- dedupe must never
+    blank the dashboard."""
+    try:
+        import importlib.util
+
+        path = (
+            PROJECT_DIR
+            / ".opencode"
+            / "skills"
+            / "nz-job-hunt"
+            / "scripts"
+            / "discovery.py"
+        )
+        spec = importlib.util.spec_from_file_location("_discovery", str(path))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)  # type: ignore[union-attr]
+        out = mod.dedupe_jobs(
+            df,
+            url_col="Application Link",
+            title_col="Job Title",
+            company_col="Company",
+        )
+        return out if out is not None and not out.empty else df
+    except Exception:
+        return df
+
+
 @st.cache_data
 def load_data(path_str: str, file_mtime: float) -> pd.DataFrame:
     _ = file_mtime
@@ -500,7 +531,7 @@ def load_data(path_str: str, file_mtime: float) -> pd.DataFrame:
         if col in df.columns:
             df[col] = df[col].fillna("").astype(str)
 
-    return df
+    return _dedupe_at_load(df)
 
 
 JOB_HUNT_SCORES_PATH = Path(os.environ.get("NZ_JOBS_SCORES", str(PROJECT_DIR / "nz-job-hunt" / "scores.json")))
@@ -793,17 +824,17 @@ def render_header():
     st.markdown(
         """
         <div class="hero">
-            <div class="hero-pill"><span class="dot"></span>Live data | NZ job boards | updated daily</div>
+            <div class="hero-pill"><span class="dot"></span>NZ job boards | scheduled pipeline refresh</div>
             <h1>Find your next analytics role</h1>
             <p>
                 Data analyst, business analytics, insights, reporting, BI,
                 application specialist and related roles across New Zealand -
                 synced from SEEK NZ, Trade Me Jobs, LinkedIn NZ and NZ
-                Government. <strong>Master list</strong> on <em>Applications</em>,
-                <strong>Filtered</strong> tab shows roles matching
-                <strong>Match >= 60</strong> + <strong>ATS >= 70</strong>. Scan of
-                jobs posted in the previous <strong>3 weeks</strong>, refreshed
-                4x daily.
+                Government. Public tabs: <strong>Overview</strong>,
+                <strong>Discovery</strong>, <strong>Job Market</strong> and a
+                zero-login <strong>Live Demo</strong> (paste a JD + CV, get the
+                rubric score in memory). The Overview KPI cards show the
+                latest posting date actually in the current data.
             </p>
         </div>
         """,
@@ -897,9 +928,25 @@ def jobs_by_group_chart(df: pd.DataFrame):
 
 
 def work_setup_chart(df: pd.DataFrame):
-    chart_df = top_n_with_other(df, "Work Setup", top_n=10)
-    if chart_df.empty:
+    # Most listings do not state a work setup; charting "Unknown" as if it
+    # were a value would invent a trend. Show only disclosed values and
+    # say plainly how many listings state one (#15/#3 honesty fix).
+    if "Work Setup" not in df.columns or df.empty:
         st.markdown('<div class="chart-empty">No Work Setup values available.</div>')
+        return
+    disclosed = df[
+        ~df["Work Setup"].astype(str).str.strip().str.lower().isin(
+            {"", "unknown", "nan", "none"}
+        )
+    ]
+    st.caption(
+        f"Work setup is disclosed for {len(disclosed)} of {len(df)} listings; "
+        "the rest do not state one."
+    )
+    if disclosed.empty:
+        return
+    chart_df = top_n_with_other(disclosed, "Work Setup", top_n=10)
+    if chart_df.empty:
         return
     st.bar_chart(chart_df, x="Work Setup", y="Jobs", color="#60a5fa", horizontal=True, width="stretch")
 
@@ -2001,6 +2048,175 @@ def render_role_detail(df: pd.DataFrame):
         else:
             st.error("Could not update tracker row. Check Job URL key + tracker file.")
 
+
+
+def _demo_mode_module():
+    """Load demo_mode.py (zero-login scoring) the same way discovery.py is
+    loaded for the Discovery tab. Returns None if unavailable -- the demo
+    tab then says so instead of failing the whole app."""
+    try:
+        import importlib.util
+
+        path = (
+            PROJECT_DIR
+            / ".opencode"
+            / "skills"
+            / "nz-job-hunt"
+            / "scripts"
+            / "demo_mode.py"
+        )
+        spec = importlib.util.spec_from_file_location("_demo_mode", str(path))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)  # type: ignore[union-attr]
+        return mod
+    except Exception:
+        return None
+
+
+def _render_funnel_stats():
+    """Aggregate funnel-by-fit-band view (#12): counts/rates only, from the
+    published aggregate JSON (small cells merged/suppressed at source).
+    Nothing personal is read -- the local tracker this came from is never
+    opened here."""
+    st.markdown("### Application funnel by fit-score band")
+    path = PROJECT_DIR / "data" / "funnel_stats.json"
+    if not path.exists():
+        st.info(
+            "No published funnel statistics yet (aggregate-only; small "
+            "samples are suppressed rather than shown)."
+        )
+        return
+    try:
+        stats = json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        st.info("Published funnel statistics are unreadable; nothing shown.")
+        return
+    if stats.get("sample_suppressed") or stats.get("sample_size", 0) < 5:
+        st.info(
+            "Funnel rates are suppressed: the recorded sample is below the "
+            "minimum cell size."
+        )
+        return
+    overall = stats.get("overall", {})
+    metric_cols = st.columns(4)
+    for c, label, key in zip(
+        metric_cols,
+        ["Applications", "Responses recorded", "Interviews recorded", "Offers recorded"],
+        ["applications", "responses", "interviews", "offers"],
+    ):
+        with c:
+            st.metric(label, overall.get(key, 0))
+    bands = stats.get("by_fit_band") or []
+    if bands:
+        st.dataframe(pd.DataFrame(bands), hide_index=True, width="stretch")
+    st.caption(
+        f"Sample: {stats.get('sample_size')} applications ({stats.get('date_range_months')}). "
+        "Aggregate counts only -- no companies, titles, URLs or exact dates. "
+        + " ".join(str(x) for x in (stats.get("caveats") or []))
+    )
+
+
+def render_demo():
+    """Live Demo tab (#12): zero-login paste JD + CV scoring via
+    demo_mode.evaluate() -- in memory only, no files, no network, no login,
+    no personal profile/tracker data in this path."""
+    demo = _demo_mode_module()
+    st.markdown(
+        '<div class="section-note">Live Demo: paste a job description and your CV '
+        "to see the same fit + ATS rubric scores and posting flags this toolkit uses. "
+        "Nothing is saved and no account is needed.</div>",
+        unsafe_allow_html=True,
+    )
+    if demo is None:
+        st.error("The demo scoring module is unavailable in this deployment.")
+        return
+
+    st.caption(demo.PRIVACY_STATEMENT)
+
+    if st.button("Load sample JD + CV"):
+        st.session_state["demo_jd"] = demo.SAMPLE_JD
+        st.session_state["demo_cv"] = demo.SAMPLE_CV
+        st.session_state.pop("demo_result", None)
+
+    jd_text = st.text_area(
+        "Job description", key="demo_jd", height=240,
+        placeholder="Paste the full job ad text...",
+    )
+    cv_text = st.text_area(
+        "Your CV (plain text)", key="demo_cv", height=240,
+        placeholder="Paste your CV text...",
+    )
+    c1, c2 = st.columns(2)
+    with c1:
+        title = st.text_input("Job title (optional)", key="demo_title")
+    with c2:
+        company = st.text_input("Company (optional)", key="demo_company")
+
+    if st.button("Score my CV against this JD", type="primary"):
+        try:
+            st.session_state["demo_result"] = demo.evaluate(
+                jd_text, cv_text, title=title, company=company
+            )
+        except Exception as exc:  # honest empty state, never a stack trace
+            st.error(f"Scoring failed in this session: {exc}")
+
+    result = st.session_state.get("demo_result")
+    if result:
+        if not result.get("ok"):
+            st.warning(result.get("error") or "Paste both a JD and a CV to score.")
+        else:
+            fit, ats = result["fit"], result["ats"]
+            cols = st.columns(3)
+            with cols[0]:
+                st.metric("Fit score", fit.get("score"), fit.get("band"))
+            with cols[1]:
+                st.metric("ATS-style score", ats.get("score"), ats.get("band"))
+            with cols[2]:
+                flags = result.get("scam_flags") or []
+                st.metric("Posting flags", len(flags))
+
+            st.markdown("#### Fit rubric breakdown")
+            if fit.get("signals"):
+                st.dataframe(
+                    pd.DataFrame(fit["signals"])[["signal", "earned", "max", "percent"]],
+                    hide_index=True, width="stretch",
+                )
+            st.markdown("#### ATS rubric breakdown")
+            if ats.get("signals"):
+                st.dataframe(
+                    pd.DataFrame(ats["signals"])[["signal", "earned", "max", "percent"]],
+                    hide_index=True, width="stretch",
+                )
+
+            c1, c2 = st.columns(2)
+            with c1:
+                st.markdown("**Fit: matched skills**")
+                st.write(", ".join(fit.get("matched_skills") or []) or "—")
+                st.markdown("**Fit: missing skills**")
+                st.write(", ".join(fit.get("missing_skills") or []) or "—")
+            with c2:
+                st.markdown("**ATS: matched**")
+                st.write(", ".join(ats.get("matched") or []) or "—")
+                st.markdown("**ATS: missing (can be added honestly)**")
+                st.write(", ".join(ats.get("missing_can_add") or []) or "—")
+
+            st.markdown("#### Posting flags (heuristic, never blocks)")
+            reasons = result.get("scam_reasons") or [
+                f.get("reason") or f.get("label") for f in (result.get("scam_flags") or [])
+            ]
+            if reasons:
+                for reason in reasons:
+                    st.warning(str(reason))
+            else:
+                st.success(
+                    "No scam/false-posting flags detected by the heuristics. "
+                    "Heuristics only check the pasted text; they cannot prove "
+                    "a listing is genuine."
+                )
+            for note in result.get("notes") or []:
+                st.caption(note)
+
+    _render_funnel_stats()
 
 
 def _discovery_module():
@@ -4125,10 +4341,10 @@ def main():
     # Tracker, Reporting, Automation and Quality + Privacy are personal/local
     # and stay on the user's machine; they are not shown on the public deployment.
     # Always hide these tabs so the UI only shows shared data.
-    tab_labels = ["Overview", "Discovery", "Job Market"]
+    tab_labels = ["Overview", "Discovery", "Job Market", "Live Demo"]
     tabs = st.tabs(tab_labels)
 
-    tab_overview, tab_discovery, tab_market = tabs[0], tabs[1], tabs[2]
+    tab_overview, tab_discovery, tab_market, tab_demo = tabs[0], tabs[1], tabs[2], tabs[3]
 
     with tab_overview:
         render_overview(filtered_df, file_updated_text)
@@ -4138,6 +4354,9 @@ def main():
 
     with tab_market:
         render_explorer(filtered_df)
+
+    with tab_demo:
+        render_demo()
 
     render_footer()
 
