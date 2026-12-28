@@ -151,6 +151,24 @@ write it into this file in the same turn, then record a sync-log entry.
   does not yet have one (one request at a time, 10s delay, to avoid LinkedIn
   ~429 rate limits). The script is idempotent: already-fetched URLs are
   skipped. The workflow timeout is 60 minutes to allow the sweep.
+- Daily unattended pull (standing instruction, 28 Dec 2026, Rahul: the hunt
+  must pull every day even when Rahul is not physically running it): systemd
+  user timer `nz-job-hunt-daily.timer` fires
+  `~/.local/share/nz-job-hunt-daily/run_daily.sh` daily at 08:15 NZDT
+  (`Persistent=true`, so a missed run catches up at next login/boot). The
+  runner and its persistent pipeline scripts (SEEK browser pull, link
+  checker, scope import, ATS pass, mark_ready/audit_ready, audit_dates,
+  mirror) live in `~/.local/share/nz-job-hunt-daily/scripts/` — not in
+  `/tmp/opencode/` (wiped between sessions) and not in the repo. Logs:
+  `~/.local/state/nz-job-hunt/daily-YYYY-MM-DD.log`. Runner order: refresh
+  CI parquet → daily hunt → SEEK browser fallback on API 403 → JD sweep →
+  full scoring → browser link-check of in-scope missing candidates (import
+  only verified LIVE) → ATS pass → Ready mark/audit → date refresh →
+  E-drive mirror + hash verify → restore CI-owned parquet → sync-log note.
+  EY detection in the pipeline scripts must match `EY NZ` variants, not only
+  exact `EY` (fixed 28 Dec 2026 after an EY NZ row reached Ready). The
+  dashboard parquet comes from CI's 07:00 NZDT sync; the tracker xlsx from
+  this local run; both update daily without a manual run.
 - SEEK fetch fallback (standing instruction, 22 Dec 2026): if the SEEK
   search API (`sync_nz_jobs.py` `fetch_seek_dataframe`) returns HTTP 403 in
   a run, do not rely on the stale HF mirror and never run a SEEK-only sync
