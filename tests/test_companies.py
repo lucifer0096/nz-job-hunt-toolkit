@@ -5,7 +5,8 @@ from datetime import datetime, timedelta
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, "/home/rahul/repos/nz-job-hunt-toolkit/NZ-Jobs-Dashboard/.opencode/skills/nz-job-hunt/scripts")
+REPO = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO / "NZ-Jobs-Dashboard/.opencode/skills/nz-job-hunt/scripts"))
 
 import companies as co  # noqa: E402
 import tracker as tr  # noqa: E402

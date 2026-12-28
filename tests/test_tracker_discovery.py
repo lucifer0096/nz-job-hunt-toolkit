@@ -343,9 +343,14 @@ class TestDiscovery(unittest.TestCase):
     def test_apply_link_paste(self):
         with tempfile.TemporaryDirectory() as tmp:
             ws = Path(tmp); tr.init_workbook(ws, force=True)
+            # Hermetic: use the synthetic PROFILE above written into the
+            # temp workspace, never the personal profile.json (absent on a
+            # fresh clone by design -- see issue #1).
+            fake_profile = ws / "profile.json"
+            fake_profile.write_text(json.dumps(PROFILE))
             result = d.apply_link(
                 ws, jd_text="Senior Data Analyst. Required SQL Python. $90k. NZ citizen. Auckland hybrid.",
-                title="Senior Data Analyst", company="TestCo", profile_path=REPO / "profile.json" if (REPO / "profile.json").exists() else None,
+                title="Senior Data Analyst", company="TestCo", profile_path=fake_profile,
             )
             self.assertTrue(result["ok"], result)
             wb = __import__("openpyxl").load_workbook(ws / "applications.xlsx")
