@@ -108,6 +108,27 @@ def _is_remote(text: str) -> int:
     return 1 if re.search(r"\bremote\b|work from home|wfh", str(text), re.I) else 0
 
 
+def _strip_html(text: str) -> str:
+    return re.sub(r"<[^>]+>", " ", str(text or ""))
+
+
+def classify_work_setup(text: str) -> str:
+    """Classify a stated work setup from free text: Remote / Hybrid / On-site.
+
+    Returns "" when the text states none of these (honest unknown, never
+    guessed). Hybrid is checked first because hybrid ads usually also
+    mention remote days and office days.
+    """
+    t = str(text or "").lower()
+    if re.search(r"\bhybrid\b", t):
+        return "Hybrid"
+    if re.search(r"\b(remote|work from home|work remotely|fully remote|wfh)\b", t):
+        return "Remote"
+    if re.search(r"\b(on[- ]site|in[- ]office|office[- ]based|workplace[- ]based)\b", t):
+        return "On-site"
+    return ""
+
+
 def _parse_day(value: str):
     """Parse '09-Dec-2026' / '2026-12-02' style dates into a date."""
     text = str(value or "").strip()
@@ -193,6 +214,8 @@ def fetch_trademe_dataframe(keywords: list[str] | None = None) -> pd.DataFrame:
                         region = str(address.get("addressRegion") or "").strip()
                         location = ", ".join(part for part in (locality, region) if part)
                         title = str(item.get("title") or "").strip()
+                        setup_text = f"{title} {location} {_strip_html(item.get('description') or '')}"
+                        workplace_type = classify_work_setup(setup_text)
                         rows.append({
                             "id": f"trademe-{job_id}",
                             "job_id": job_id,
@@ -202,9 +225,9 @@ def fetch_trademe_dataframe(keywords: list[str] | None = None) -> pd.DataFrame:
                             "title": title,
                             "department": "",
                             "employment_type": _employment_from_url(link),
-                            "workplace_type": "Remote" if _is_remote(f"{title} {location}") else "",
+                            "workplace_type": workplace_type,
                             "country": "New Zealand",
-                            "is_remote": _is_remote(f"{title} {location}"),
+                            "is_remote": 1 if workplace_type == "Remote" else 0,
                             "posted_at": posted,
                             "apply_url": link,
                             "fetched_time": None,
@@ -306,6 +329,7 @@ def fetch_govt_dataframe() -> pd.DataFrame:
                         continue
                     title = str(item.get("title") or "").strip()
                     location = re.sub(r"\s+", " ", str(item.get("location") or "")).strip()
+                    workplace_type = classify_work_setup(f"{title} {location} {item.get('kind') or ''}")
                     rows.append({
                         "id": f"govt-{job_id}",
                         "job_id": job_id,
@@ -315,9 +339,9 @@ def fetch_govt_dataframe() -> pd.DataFrame:
                         "title": title,
                         "department": "",
                         "employment_type": str(item.get("kind") or ""),
-                        "workplace_type": "Remote" if _is_remote(f"{title} {location}") else "",
+                        "workplace_type": workplace_type,
                         "country": "New Zealand",
-                        "is_remote": _is_remote(f"{title} {location}"),
+                        "is_remote": 1 if workplace_type == "Remote" else 0,
                         "posted_at": posted,
                         "apply_url": url,
                         "fetched_time": None,
@@ -392,6 +416,7 @@ def fetch_linkedin_dataframe(keywords: list[str] | None = None) -> pd.DataFrame:
                             continue
                         title = re.sub(r"\s+", " ", str(item.get("title") or "")).strip()
                         location = re.sub(r"\s+", " ", str(item.get("location") or "")).strip()
+                        workplace_type = classify_work_setup(f"{title} {location}")
                         rows.append({
                             "id": f"linkedin-{job_id}",
                             "job_id": job_id,
@@ -401,9 +426,9 @@ def fetch_linkedin_dataframe(keywords: list[str] | None = None) -> pd.DataFrame:
                             "title": title,
                             "department": "",
                             "employment_type": "",
-                            "workplace_type": "Remote" if _is_remote(f"{title} {location}") else "",
+                            "workplace_type": workplace_type,
                             "country": "New Zealand",
-                            "is_remote": _is_remote(f"{title} {location}"),
+                            "is_remote": 1 if workplace_type == "Remote" else 0,
                             "posted_at": posted,
                             "apply_url": link,
                             "fetched_time": None,

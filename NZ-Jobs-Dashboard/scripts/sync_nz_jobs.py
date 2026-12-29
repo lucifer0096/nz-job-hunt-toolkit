@@ -1,12 +1,16 @@
-from huggingface_hub import HfFileSystem
-import pandas as pd
-from pathlib import Path
 import json
 import os
 import re
 import urllib.request
-from urllib.parse import urlencode
 from datetime import datetime
+from pathlib import Path
+from typing import TYPE_CHECKING
+from urllib.parse import urlencode
+
+import pandas as pd
+
+if TYPE_CHECKING:
+    from huggingface_hub import HfFileSystem
 
 BUCKET_PREFIX = "buckets/Invicto69/Jobs-Dataset-bucket"
 CHANGES_DIR = f"{BUCKET_PREFIX}/data/minimal/changes"
@@ -20,7 +24,8 @@ BASE_DIR = PROJECT_DIR / "data"
 
 SEEK_BASE_URL = "https://www.seek.co.nz/api/jobsearch/v5/search"
 
-from job_taxonomy import (  # noqa: E402  (local module next to this script)
+from browser_sources import classify_work_setup
+from job_taxonomy import (
     SEARCH_KEYWORDS,
     classify_job_group,
 )
@@ -220,7 +225,7 @@ def fetch_seek_dataframe() -> "pd.DataFrame":
     return df.sort_values("posted_at", ascending=False, na_position="last").reset_index(drop=True)
 
 
-def list_remote_change_files(fs: HfFileSystem):
+def list_remote_change_files(fs: "HfFileSystem"):
     files = sorted(fs.glob(f"{CHANGES_DIR}/*.parquet"))
 
     filtered = []
@@ -232,7 +237,7 @@ def list_remote_change_files(fs: HfFileSystem):
     return filtered
 
 
-def download_remote_files(fs: HfFileSystem, remote_files):
+def download_remote_files(fs: "HfFileSystem", remote_files):
     local_files = []
 
     for remote_file in remote_files:
@@ -348,7 +353,63 @@ def standardize_status(value: str) -> str:
     return "Unknown"
 
 
-def build_analyst_roles(df: pd.DataFrame) -> pd.DataFrame:
+def _load_dedupe_jobs():
+    """Load the skill-side cross-board dedupe (discovery.dedupe_jobs) the
+    same way the dashboard does (importlib from its known path). Returns
+    None when unavailable so ingest falls back to a plain drop_duplicates."""
+    import importlib.util
+
+    path = PROJECT_DIR / ".opencode" / "skills" / "nz-job-hunt" / "scripts" / "discovery.py"
+    if not path.exists():
+        return None
+    try:
+        spec = importlib.util.spec_from_file_location("_discovery_ingest", str(path))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)  # type: ignore[union-attr]
+        return getattr(mod, "dedupe_jobs", None)
+    except Exception:  # noqa: BLE001 - ingest must never fail because dedupe is unavailable
+        return None
+
+
+def dedupe_cross_board(df: pd.DataFrame) -> pd.DataFrame:
+    """Collapse cross-board repeats at ingest, preserving Duplicate
+    Sources/Count (discovery.dedupe_jobs). Falls back to the previous
+    title+URL drop_duplicates when the dedupe helper cannot be loaded --
+    ingest must never fail because dedupe is unavailable."""
+    dedupe_jobs = _load_dedupe_jobs()
+    if dedupe_jobs is None:
+        return df.drop_duplicates(subset=["Job Title", "Application Link"], keep="first").reset_index(drop=True)
+    out = dedupe_jobs(
+        df,
+        url_col="Application Link",
+        title_col="Job Title",
+        company_col="Company",
+    )
+    return out if out is not None and not out.empty else df
+
+
+def jd_records_by_url(jds_dir) -> dict:
+    """Map normalised apply URL -> JD record (fetch_jd JSON files).
+
+    Empty when the JD store is absent (e.g. in CI, where jds/ is not
+    committed) -- enrichment then simply does not happen, honestly.
+    """
+    out: dict = {}
+    jd_dir = Path(jds_dir)
+    if not jd_dir.is_dir():
+        return out
+    for p in jd_dir.glob("*.json"):
+        try:
+            data = json.loads(p.read_text(encoding="utf-8", errors="ignore"))
+        except (OSError, ValueError):
+            continue
+        key = str(data.get("url", "") or "").strip().lower().rstrip("/")
+        if key and key not in out:
+            out[key] = data
+    return out
+
+
+def build_analyst_roles(df: pd.DataFrame, jd_records: dict | None = None) -> pd.DataFrame:
     out = df.copy()
 
     out["Job Group"] = col_or_default(out, "title").fillna("").astype(str).apply(standardize_job_group)
@@ -372,6 +433,35 @@ def build_analyst_roles(df: pd.DataFrame) -> pd.DataFrame:
     out["Job Status"] = col_or_default(out, "status").apply(standardize_status)
     out["Application Link"] = col_or_default(out, "apply_url").fillna("").astype(str).str.strip()
 
+    # JD-text enrichment (Muse #16): where the source board did not state a
+    # work setup, look at the fetched JD text and fill in only what the text
+    # actually states. Location/Salary come from the JD record's structured
+    # fields when present; otherwise they stay blank (honest "not disclosed",
+    # never invented).
+    out["Location"] = ""
+    out["Salary"] = ""
+    if jd_records:
+        for idx, row in out.iterrows():
+            rec = jd_records.get(str(row["Application Link"]).strip().lower().rstrip("/"))
+            if not rec:
+                continue
+            out.at[idx, "Location"] = str(rec.get("location") or "").strip()
+            out.at[idx, "Salary"] = str(rec.get("salary") or "").strip()
+            if str(row["Work Setup"]) == "Unknown":
+                text = " ".join(
+                    part for part in (
+                        str(row.get("Job Title", "") or ""),
+                        str(rec.get("location") or ""),
+                        str(rec.get("text") or ""),
+                    ) if part
+                )
+                setup = classify_work_setup(text)
+                if setup:
+                    out.at[idx, "Work Setup"] = setup
+                    out.at[idx, "Remote"] = standardize_remote(
+                        1 if setup == "Remote" else 0, setup
+                    )
+
     final_cols = [
         "Source",
         "Company",
@@ -381,6 +471,8 @@ def build_analyst_roles(df: pd.DataFrame) -> pd.DataFrame:
         "Job Type",
         "Work Setup",
         "Remote",
+        "Location",
+        "Salary",
         "Date Posted",
         "Date Closed",
         "Job Status",
@@ -388,7 +480,37 @@ def build_analyst_roles(df: pd.DataFrame) -> pd.DataFrame:
     ]
     out = out[final_cols].copy()
     out = out.sort_values(["Date Posted", "Job Title"], ascending=[False, True], na_position="last")
-    out = out.drop_duplicates(subset=["Job Title", "Application Link"], keep="first").reset_index(drop=True)
+
+    # Snapshot the best-known enriched fields per role BEFORE dedupe: dedupe
+    # keeps one row per role (the newest), which may be a board copy without
+    # a JD record, while a collapsed copy may carry the stated fields.
+    def _role_key(row):
+        return (normalize_text(row["Job Title"]).lower(), normalize_text(row["Company"]).lower())
+
+    best_by_role: dict = {}
+    for _, row in out.iterrows():
+        key = _role_key(row)
+        cur = best_by_role.get(key, {})
+        for field in ("Work Setup", "Location", "Salary"):
+            val = str(row.get(field) or "").strip()
+            if val and val.lower() != "unknown" and not cur.get(field):
+                cur[field] = val
+        best_by_role[key] = cur
+
+    # Cross-board dedupe at ingest (Duplicate Sources/Count preserved).
+    out = dedupe_cross_board(out.reset_index(drop=True))
+
+    # Backfill any still-unknown fields from the collapsed copies.
+    for idx, row in out.iterrows():
+        best = best_by_role.get(_role_key(row), {})
+        for field in ("Work Setup", "Location", "Salary"):
+            cur_val = str(row.get(field) or "").strip()
+            if (not cur_val or cur_val.lower() == "unknown") and best.get(field):
+                out.at[idx, field] = best[field]
+                if field == "Work Setup":
+                    out.at[idx, "Remote"] = standardize_remote(
+                        1 if best[field] == "Remote" else 0, best[field]
+                    )
     return out
 
 
@@ -430,6 +552,10 @@ def build_readme() -> pd.DataFrame:
                 "Date Closed",
                 "Job Status",
                 "Application Link",
+                "Location",
+                "Salary",
+                "Duplicate Sources",
+                "Duplicate Count",
             ],
             "Meaning": [
                 "Job board the listing came from: seek, trademe, govt, linkedin, or hf (cached mirror).",
@@ -443,6 +569,10 @@ def build_readme() -> pd.DataFrame:
                 "When the job was marked closed, if available.",
                 "Whether the job is currently Active or Closed.",
                 "Direct link to the job listing.",
+                "Location stated in the fetched JD record, blank when not disclosed.",
+                "Salary stated in the fetched JD record, blank when not disclosed.",
+                "Other boards the same role also appeared on (cross-board dedupe at ingest).",
+                "How many extra boards carried the same role (0 = unique).",
             ],
         }
     )
@@ -526,6 +656,11 @@ SOURCE_ADAPTERS = [(name, ALL_ADAPTERS[name]) for name in REQUESTED_SOURCES if n
 
 
 def fetch_hf_fallback_dataframe() -> "pd.DataFrame":
+    # Lazy import: huggingface_hub is only needed by this fallback path, and
+    # keeping it out of module import lets the pure helpers (dedupe,
+    # enrichment) be tested in environments without it.
+    from huggingface_hub import HfFileSystem
+
     fs = HfFileSystem()
 
     # Fallback for when the public SEEK endpoint is unreachable: use the
@@ -606,7 +741,8 @@ def main():
         raw_df["country"].fillna("").astype(str).str.contains(r"new zealand|^nz$", case=False, regex=True)
     ].reset_index(drop=True)
 
-    analyst_df = build_analyst_roles(raw_df)
+    jd_records = jd_records_by_url(PROJECT_DIR / "nz-job-hunt" / "jds")
+    analyst_df = build_analyst_roles(raw_df, jd_records=jd_records or None)
     summary_df = build_summary(raw_df, analyst_df)
     readme_df = build_readme()
 
@@ -617,7 +753,13 @@ def main():
 
     print(f"Sources: {source_names}")
     print(f"Rows pulled: {len(raw_df)}")
-    print(f"Analyst rows: {len(analyst_df)}")
+    print(f"Analyst rows (after ingest dedupe): {len(analyst_df)}")
+    if "Work Setup" in analyst_df.columns:
+        disclosed = int((analyst_df["Work Setup"].astype(str).str.strip().str.lower() != "unknown").sum())
+        print(f"Work Setup disclosed: {disclosed}/{len(analyst_df)}")
+    if "Duplicate Count" in analyst_df.columns:
+        dupes = int(pd.to_numeric(analyst_df["Duplicate Count"], errors="coerce").fillna(0).sum())
+        print(f"Cross-board repeats collapsed: {dupes}")
     print(f"Saved master parquet: {MASTER_PATH}")
     print(f"Saved analyst parquet: {ANALYST_PATH}")
     print(f"Saved master workbook: {MASTER_XLSX_PATH}")
