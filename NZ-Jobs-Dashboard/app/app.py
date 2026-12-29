@@ -466,6 +466,9 @@ def inject_custom_css():
                 .kpi-card { min-height: 84px; }
                 .filtered-banner { font-size: 0.85rem; }
                 .block-container { padding-top: 0.8rem; }
+                /* Keep the main content reachable beside the sidebar overlay */
+                section[data-testid="stSidebar"] { min-width: 240px !important; max-width: 78vw !important; }
+                section[data-testid="stSidebar"] > div { width: 78vw !important; max-width: 78vw !important; }
             }
 
             /* Print-friendly */
@@ -714,7 +717,7 @@ def render_sidebar_filters(df: pd.DataFrame) -> dict:
     st.sidebar.subheader("Source")
     st.sidebar.markdown(f"[OpenJobData]({DATASET_URL})")
     st.sidebar.markdown(f"[Documentation]({DOCS_URL})")
-    st.sidebar.markdown("**Live boards:** SEEK NZ, Trade Me Jobs, LinkedIn NZ and NZ Government jobs are synced daily. Indeed (Cloudflare) and ZEIL (unreachable) are not yet automated, but any role you find there works through the apply-link workflow.")
+    st.sidebar.markdown("**Live boards:** Trade Me Jobs, LinkedIn NZ and NZ Government jobs are synced daily via headless browser. SEEK's search API is currently blocked (HTTP 403; browser fallback + apply-link intake instead) and Indeed (Cloudflare) / ZEIL are not automated, but any role you find there works through the apply-link workflow.")
     st.sidebar.button("Reset filters", on_click=_reset_filters, width="stretch")
 
     return {
@@ -780,8 +783,9 @@ def render_header():
             <p>
                 Data analyst, business analytics, insights, reporting, BI,
                 application specialist and related roles across New Zealand -
-                synced from SEEK NZ, Trade Me Jobs, LinkedIn NZ and NZ
-                Government. Public tabs: <strong>Overview</strong>,
+                synced from Trade Me Jobs, LinkedIn NZ and NZ Government
+                (SEEK's search API is currently blocked - see Discovery).
+                Public tabs: <strong>Overview</strong>,
                 <strong>Discovery</strong>, <strong>Job Market</strong> and a
                 zero-login <strong>Live Demo</strong> (paste a JD + CV, get the
                 rubric score in memory). The Overview KPI cards show the

@@ -12,7 +12,50 @@ Automated NZ job hunt toolkit with multi-board NZ job data (SEEK search API curr
 
 ## What it does
 
-Fetches data-analytics, business-analytics, insights, reporting, BI, application-specialist, implementation, systems, and related roles across New Zealand. Scans jobs posted in the **previous 3 weeks** (configurable `--weeks-back`) across SEEK NZ, Trade Me Jobs, LinkedIn NZ, NZ Government, plus **apply-link** intake for any listing. Scores roles against `profile.json` + your **Master CVs** with match score, ATS score, recommended fit, match/missing skills, seniority, salary, eligibility, location, work mode, company, dates, company size, scoring evidence, flags. Maintains `applications.xlsx` master + filtered + group sheets. Renders a multi-tab dashboard. Runs scheduled automation + digests + calendar + checks. No invented claims, salary, company size, dates, sources, results, or experience.
+Fetches data-analytics, business-analytics, insights, reporting, BI, application-specialist, implementation, systems, and related roles across New Zealand. Scans jobs posted in the **previous 3 weeks** (configurable `--weeks-back`) across Trade Me Jobs, LinkedIn NZ and NZ Government (SEEK's search API is currently blocked — see Discovery), plus **apply-link** intake for any listing. Scores roles against `profile.json` + your **Master CVs** with match score, ATS score, recommended fit, match/missing skills, seniority, salary, eligibility, location, work mode, company, dates, company size, scoring evidence, flags. Maintains `applications.xlsx` master + filtered + group sheets. Renders a multi-tab dashboard. Runs scheduled automation + digests + calendar + checks. No invented claims, salary, company size, dates, sources, results, or experience.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    TM["Trade Me<br/>headless browser"]
+    LI["LinkedIn NZ<br/>headless browser"]
+    GOV["NZ Govt Jobs<br/>headless browser"]
+    SEEK["SEEK NZ<br/>search API (blocked, HTTP 403)"]
+    AL["Apply-link intake<br/>URL / JD paste"]
+    SYNC["sync_nz_jobs.py<br/>fetch, silver master"]
+    GOLD["gold parquet<br/>analyst_roles, deduped at ingest"]
+    JD["fetch_jd.py<br/>JD text store"]
+    SCORE["score.py + tracker.py<br/>Match + ATS scoring"]
+    APP["Streamlit dashboard<br/>Overview · Discovery · Job Market · Live Demo"]
+    XLSX["applications.xlsx<br/>tracker (local only, never committed)"]
+    TM --> SYNC
+    LI --> SYNC
+    GOV --> SYNC
+    SEEK -.-> SYNC
+    AL --> SCORE
+    SYNC --> GOLD
+    SYNC --> JD
+    JD --> SCORE
+    GOLD --> APP
+    SCORE --> APP
+    SCORE --> XLSX
+```
+
+![Dashboard Overview](docs/assets/dashboard-overview.png)
+
+*Real capture of the public deployment view (29 Dec 2026): Overview tab, KPIs,
+jobs-by-group and the honest work-setup disclosure note. The personal
+Tracker/Reporting/Automation tabs are not shown on the public deployment.*
+
+**Mobile:** at phone widths the filter sidebar overlays (capped at 78vw) and
+collapses via its « control; tab labels and KPIs remain untruncated with no
+horizontal scrolling (verified at 400px width). Capture:
+`docs/assets/dashboard-mobile.png`.
+
+**Cold start (local machine, 29 Dec 2026):** `import app` 0.73s,
+`load_data` on the gold parquet 0.05s, full `render_check.py` 2.6s wall —
+measured before any optimisation; no optimisation was needed.
 
 ## App tabs
 
