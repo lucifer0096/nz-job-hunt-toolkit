@@ -4,7 +4,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![GitHub repo](https://img.shields.io/badge/repo-lucifer0096%2Fnz--job--hunt--toolkit-181717)](https://github.com/lucifer0096/nz-job-hunt-toolkit)
 
-Automated NZ job hunt toolkit with live SEEK data, profile-driven matching, ATS scoring, an Excel tracker, a Streamlit dashboard, automation, reporting, and quality checks.
+Automated NZ job hunt toolkit with multi-board NZ job data (SEEK search API currently blocked — see Sources), profile-driven matching, ATS scoring, an Excel tracker, a Streamlit dashboard, automation, reporting, and quality checks.
 
 **Repository:** [lucifer0096/nz-job-hunt-toolkit](https://github.com/lucifer0096/nz-job-hunt-toolkit)
 
@@ -57,7 +57,7 @@ Filtered + group sheets are rebuilt from master. Filtered shows only matching ro
 
 ## Scanning + scoring
 
-Sources (active / fallback / stub / blocked registered honestly): SEEK NZ (primary); Trade Me Jobs; LinkedIn NZ; NZ Government; OpenJobData mirror fallback; Indeed blocked (apply-link); WowJobs / Jora / Hays / Robert Half / Randstad / SI News / company careers stubs. **Apply-link** intake scores any pasted or fetched job. Canonical matching keys normalize SEEK `/job/NNNN`, `nz.seek.com` vs `www.seek.co.nz`, query/fragment, trailing slash.
+Sources (active / fallback / stub / blocked registered honestly): SEEK NZ (search API currently blocked — HTTP 403 verified Dec 2026; browser fallback in the local daily runner, apply-link intake); Trade Me Jobs; LinkedIn NZ; NZ Government; OpenJobData mirror fallback; Indeed blocked (apply-link); WowJobs / Jora / Hays / Robert Half / Randstad / SI News / company careers stubs. **Apply-link** intake scores any pasted or fetched job. Canonical matching keys normalize SEEK `/job/NNNN`, `nz.seek.com` vs `www.seek.co.nz`, query/fragment, trailing slash.
 
 **Scoring rubric v1.0:** skills 40 · title 15 · seniority 15 · location 15 · salary 10 · rights 5; match/fit threshold 60; ATS + matching threshold 70; master CV + profile evidence; match/missing/required; required / preferred / nice-to-have sections; per-skill evidence; honest gaps; no fabricated keyword insertion; keyword presence cannot substitute verified experience. Master CVs in `NZ-Jobs-Dashboard/Master CVs/` (or `Master CVs/`, env `NZ_MASTER_CVS`) - **not committed**; supported `.docx` `.md` `.txt` `.html` `.pdf` (PDF needs `pypdf`); master variants (Data Analyst / Business Analyst / Application Specialist / Implementation Consultant); local Ollama optional.
 

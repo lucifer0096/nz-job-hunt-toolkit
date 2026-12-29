@@ -336,6 +336,20 @@ class TestDiscovery(unittest.TestCase):
         ])
         out = d.dedupe_jobs(df); self.assertEqual(len(out), 2)
 
+    def test_source_registry_seek_is_honest_blocked(self):
+        reg = d.source_registry()
+        # SEEK's search API returns HTTP 403 (verified Dec 2026 sync runs):
+        # the registry must say blocked, not active, and say why.
+        self.assertEqual(reg["seek"]["status"], "blocked")
+        self.assertIn("403", reg["seek"]["notes"])
+        # Govt adapter verified returning rows (Dec 2026).
+        self.assertEqual(reg["govt"]["status"], "active")
+        self.assertIn("Verified", reg["govt"]["notes"])
+        # No source may claim "active" without evidence notes.
+        for key, entry in reg.items():
+            if entry["status"] == "active":
+                self.assertTrue(entry.get("notes"), key)
+
     def test_recruiter(self):
         info = d.extract_recruiter_info("Recruiter: Jane Smith\nContact: jane@hays.net.nz", company="Hays")
         self.assertIn("Jane Smith", info["recruiter_name"]); self.assertEqual(info["contact_email"], "jane@hays.net.nz"); self.assertTrue(info["recruiter_posted"])
@@ -366,6 +380,9 @@ class TestDiscovery(unittest.TestCase):
 
     def test_source_registry_honest(self):
         reg = d.source_registry()
-        self.assertEqual(reg["seek"]["status"], "active")
+        # SEEK search API returns HTTP 403 (verified Dec 2026): honest status
+        # is blocked, with the browser fallback + apply-link paths named.
+        self.assertEqual(reg["seek"]["status"], "blocked")
+        self.assertIn("403", reg["seek"]["notes"])
         self.assertEqual(reg["indeed"]["status"], "blocked")
         self.assertEqual(reg["wowjobs"]["status"], "stub")

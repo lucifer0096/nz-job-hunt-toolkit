@@ -48,8 +48,11 @@ RECRUITER_COMPANY_PAT = re.compile(
 
 SOURCE_REGISTRY = {
     "seek": {
-        "label": "SEEK NZ", "url": "https://www.seek.co.nz", "status": "active",
-        "type": "scraper", "notes": "Primary; rendered + synced daily; keyword scan",
+        "label": "SEEK NZ", "url": "https://www.seek.co.nz", "status": "blocked",
+        "type": "scraper",
+        "notes": "Search API returns HTTP 403 (verified in Dec 2026 sync runs); "
+                 "the headless-browser fallback runs in the local daily runner, "
+                 "not repo CI. Use apply-link intake for SEEK listings.",
     },
     "trademe": {
         "label": "Trade Me Jobs", "url": "https://www.trademe.co.nz/jobs", "status": "active",
@@ -61,7 +64,9 @@ SOURCE_REGISTRY = {
     },
     "govt": {
         "label": "NZ Government Jobs", "url": "https://jobs.govt.nz", "status": "active",
-        "type": "browser", "notes": "Playwright rendered listings; AJAX; _govt_apply_url",
+        "type": "browser",
+        "notes": "Verified Dec 2026: returns rows (5 in the latest dashboard gold). "
+                 "Playwright rendered listings; pages up to 8, 45-day window; AJAX",
     },
     "indeed": {
         "label": "Indeed NZ", "url": "https://www.indeed.co.nz", "status": "blocked",
