@@ -542,6 +542,50 @@ def check_saved_searches(workspace: str | Path, df: pd.DataFrame) -> list[dict]:
     return out
 
 
+# Known NZ employer name variants that refer to the same company. Entries
+# are normalised through normalize_company() before comparison, so
+# punctuation/casing/suffix differences do not matter -- but tokens must
+# match exactly (never substring): "EY" must not match "Worley" or
+# "Beyond Recruitment" (Muse #18 false positives).
+COMPANY_ALIAS_GROUPS = [
+    {"one nz", "one new zealand", "vodafone nz", "vodafone new zealand"},
+    {"ey", "ey new zealand", "ey nz", "ey oceania", "ernst and young", "ernst & young"},
+    {"anz", "anz bank", "anz new zealand", "anz bank new zealand", "australia and new zealand banking group"},
+    {"spark", "spark nz", "spark new zealand"},
+    {"ird", "inland revenue", "inland revenue department"},
+    {"stats nz", "statistics new zealand"},
+]
+
+_LEGAL_SUFFIX_TOKENS = {"ltd", "limited", "inc", "llc", "pty", "co", "corp", "corporation", "company"}
+
+
+def normalize_company(name) -> str:
+    """Normalise a company name for comparison: lowercase, punctuation to
+    spaces, whitespace collapsed, trailing legal-suffix tokens dropped
+    ('Acme Ltd' -> 'acme'). Empty when nothing usable remains."""
+    tokens = re.sub(r"[^a-z0-9]+", " ", str(name or "").lower()).split()
+    while tokens and tokens[-1] in _LEGAL_SUFFIX_TOKENS:
+        tokens.pop()
+    return " ".join(tokens)
+
+
+def company_matches(entry, company) -> bool:
+    """True when a watch-list entry and a listing company are the same
+    employer under exact normalised-token matching or a known alias group.
+    Substring matches never count."""
+    wanted = normalize_company(entry)
+    actual = normalize_company(company)
+    if not wanted or not actual:
+        return False
+    if wanted == actual or sorted(wanted.split()) == sorted(actual.split()):
+        return True
+    for group in COMPANY_ALIAS_GROUPS:
+        normalised = {normalize_company(member) for member in group}
+        if wanted in normalised and actual in normalised:
+            return True
+    return False
+
+
 def load_watchlist(workspace: str | Path) -> list[str]:
     p = _saved_path(workspace, "watchlist.json")
     if not p.exists():
@@ -562,7 +606,7 @@ def add_watchlist_company(workspace: str | Path, company: str) -> list[str]:
     p.parent.mkdir(parents=True, exist_ok=True)
     companies = load_watchlist(workspace)
     company = (company or "").strip()
-    if company and company.lower() not in [c.lower() for c in companies]:
+    if company and not any(company_matches(company, existing) for existing in companies):
         companies.append(company)
     p.write_text(json.dumps({"companies": companies}, indent=2), encoding="utf-8")
     return companies
@@ -573,10 +617,9 @@ def check_watchlist(workspace: str | Path, df: pd.DataFrame) -> list[dict]:
     if not companies or df is None or df.empty:
         return [{"company": c, "matches": [], "count": 0} for c in companies]
     out = []
+    company_col = df.get("Company", pd.Series(dtype="object")).astype(str)
     for c in companies:
-        cl = c.lower()
-        mask = df.get("Company", pd.Series(dtype="object")).astype(str).str.lower().str.contains(cl, regex=False, na=False)
-        matching = [row for _, row in df[mask].iterrows()] if mask.any() else []
+        matching = [row for _, row in df[company_col.map(lambda v, entry=c: company_matches(entry, v))].iterrows()]
         out.append({"company": c, "matches": matching, "count": len(matching)})
     return out
 

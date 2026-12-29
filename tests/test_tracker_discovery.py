@@ -350,6 +350,46 @@ class TestDiscovery(unittest.TestCase):
             if entry["status"] == "active":
                 self.assertTrue(entry.get("notes"), key)
 
+    def test_company_matching_no_substring_false_positives(self):
+        # The reported #18 false positives: an "EY" watch-list entry must not
+        # sweep up unrelated employers whose names merely contain the letters.
+        self.assertTrue(d.company_matches("EY", "EY"))
+        self.assertTrue(d.company_matches("EY", "EY New Zealand"))
+        self.assertTrue(d.company_matches("EY", "EY NZ"))
+        self.assertTrue(d.company_matches("EY", "Ernst & Young"))
+        self.assertFalse(d.company_matches("EY", "Worley"))
+        self.assertFalse(d.company_matches("EY", "Beyond Recruitment"))
+        self.assertFalse(d.company_matches("EY", "Sydney Water"))
+        self.assertFalse(d.company_matches("EY", "MoneyHub"))
+        # Name variants for known NZ employers match each other.
+        self.assertTrue(d.company_matches("One NZ", "One New Zealand"))
+        self.assertTrue(d.company_matches("One New Zealand", "One NZ"))
+        self.assertTrue(d.company_matches("ANZ", "ANZ Bank New Zealand Limited"))
+        # Legal suffixes and casing do not matter; extra tokens do.
+        self.assertTrue(d.company_matches("Acme", "ACME Ltd"))
+        self.assertFalse(d.company_matches("Acme", "Acme Widgets"))
+        self.assertFalse(d.company_matches("", "Acme"))
+        self.assertFalse(d.company_matches("Acme", ""))
+
+    def test_check_watchlist_counts_only_exact_employers(self):
+        df = pd.DataFrame([
+            {"Company": "EY New Zealand", "Job Title": "Analyst"},
+            {"Company": "EY", "Job Title": "Consultant"},
+            {"Company": "Worley", "Job Title": "Engineer"},
+            {"Company": "Beyond Recruitment", "Job Title": "Consultant"},
+            {"Company": "One New Zealand", "Job Title": "Analyst"},
+        ])
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp)
+            d.add_watchlist_company(ws, "EY")
+            d.add_watchlist_company(ws, "One NZ")
+            # Alias dedupe: adding the variant again must not duplicate.
+            companies = d.add_watchlist_company(ws, "One New Zealand")
+            self.assertEqual(len(companies), 2)
+            checks = {c["company"]: c for c in d.check_watchlist(ws, df)}
+            self.assertEqual(checks["EY"]["count"], 2)
+            self.assertEqual(checks["One NZ"]["count"], 1)
+
     def test_recruiter(self):
         info = d.extract_recruiter_info("Recruiter: Jane Smith\nContact: jane@hays.net.nz", company="Hays")
         self.assertIn("Jane Smith", info["recruiter_name"]); self.assertEqual(info["contact_email"], "jane@hays.net.nz"); self.assertTrue(info["recruiter_posted"])
