@@ -11,6 +11,23 @@ python3 daily_job_hunt.py --limit 9999 --min-fit 60 --weeks-back 3
 streamlit run NZ-Jobs-Dashboard/app/app.py
 ```
 
+## Data freshness SLA
+
+`NZ-Jobs-Dashboard/scripts/freshness_check.py` fails loudly (exit 1, red job)
+when either signal is older than **48 hours**: the latest `Date Posted` in
+`NZ-Jobs-Dashboard/data/gold/analyst_roles.parquet`, or the sync marker
+(newest `fetched_time` in `data/silver/nz_master.parquet`, falling back to
+the gold parquet's file mtime). It runs in the `sync-nz-jobs` workflow's
+`check_app` job after dataset validation. Locally:
+
+```bash
+python3 NZ-Jobs-Dashboard/scripts/freshness_check.py --threshold-hours 48
+```
+
+Output is dates/counts only -- no personal data. A stale failure means the
+scheduled sync stopped producing fresh rows; check the `Sync data` job log
+and source adapters before assuming the boards are quiet.
+
 ## Checks
 
 ```bash

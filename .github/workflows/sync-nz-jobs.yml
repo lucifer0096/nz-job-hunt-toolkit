@@ -157,6 +157,11 @@ jobs:
               f.write(f"rows_on_latest_posted_day,{latest_day_rows}\n")
           PY
 
+      - name: Freshness SLA check (>48h = loud failure)
+        # Muse #20: scheduled syncs can be delayed/dropped; fail loudly
+        # when the latest Date Posted or the sync marker is >48h old.
+        run: python NZ-Jobs-Dashboard/scripts/freshness_check.py --threshold-hours 48
+
       - name: Compile app
         run: python -m py_compile NZ-Jobs-Dashboard/app/app.py
 
