@@ -55,7 +55,7 @@ def inject_custom_css():
     st.markdown(
         """
         <style>
-            @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+            @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap');
 
             .stApp {
                 background: #0a0f1c;
@@ -475,6 +475,29 @@ def inject_custom_css():
             @media print {
                 section[data-testid="stSidebar"], .stTabs [data-baseweb="tab-list"], .stButton, .stDownloadButton { display: none !important; }
                 .block-container { max-width: 100%; }
+            }
+
+            /* Muse #22 UI kit: proof strip, freshness badge, chips, skeleton, footer */
+            :focus-visible { outline: 3px solid #2dd4bf !important; outline-offset: 2px; }
+            .nz-proof-strip { display:flex; flex-wrap:wrap; gap:10px; margin: 4px 0 14px 0; }
+            .nz-proof-chip { border:1px solid rgba(45,212,191,0.35); border-radius:999px; padding:7px 14px; font-size:0.82rem; font-weight:600; background: rgba(45,212,191,0.08); color:#cbd5e1; }
+            .nz-proof-chip .nz-proof-label { opacity:0.72; font-weight:700; text-transform:uppercase; font-size:0.68rem; letter-spacing:0.04em; margin-right:6px; }
+            .nz-fresh-badge { border-radius:999px; padding:7px 14px; font-size:0.82rem; font-weight:700; border:1px solid rgba(45,212,191,0.55); background: rgba(45,212,191,0.14); display:inline-flex; align-items:center; gap:7px; color:#e6eaf2; }
+            .nz-fresh-badge.is-stale { border-color: rgba(251,191,36,0.7); background: rgba(251,191,36,0.16); }
+            .nz-fresh-dot { width:9px; height:9px; border-radius:50%; background:#2dd4bf; display:inline-block; }
+            .nz-fresh-badge.is-stale .nz-fresh-dot { background:#fbbf24; }
+            .nz-empty-state { border:1.5px dashed rgba(148,163,184,0.35); border-radius:14px; padding:22px 18px; text-align:center; margin:10px 0; color:#e6eaf2; }
+            .nz-empty-title { font-weight:800; font-size:1.02rem; margin-bottom:4px; }
+            .nz-empty-hint { opacity:0.78; font-size:0.9rem; }
+            .nz-skill-chips { display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 10px 0; }
+            .nz-chip { display:inline-block; border-radius:999px; padding:5px 12px; font-size:0.78rem; font-weight:600; }
+            .nz-chip-ok { background: rgba(45,212,191,0.14); border:1px solid rgba(45,212,191,0.45); color:#5eead4; }
+            .nz-chip-miss { background: rgba(251,191,36,0.10); border:1px solid rgba(251,191,36,0.45); color:#fcd34d; }
+            .nz-footer { margin-top: 26px; padding-top: 14px; border-top: 1px solid rgba(148,163,184,0.25); font-size: 0.82rem; color:#94a3b8; display:flex; flex-wrap:wrap; gap:6px 18px; }
+            .nz-footer a { color:#60a5fa; font-weight:700; text-decoration:none; }
+            @media (max-width: 640px) {
+                .stButton > button, .stDownloadButton > button { min-height: 44px; }
+                .nz-proof-chip, .nz-fresh-badge { font-size: 0.78rem; padding: 9px 12px; }
             }
         </style>
         """,
@@ -1805,20 +1828,20 @@ def _render_funnel_stats():
     st.markdown("### Application funnel by fit-score band")
     path = PROJECT_DIR / "data" / "funnel_stats.json"
     if not path.exists():
-        st.info(
-            "No published funnel statistics yet (aggregate-only; small "
-            "samples are suppressed rather than shown)."
+        render_empty_state(
+            "No published funnel statistics yet",
+            "Aggregate-only; small samples are suppressed rather than shown.",
         )
         return
     try:
         stats = json.loads(path.read_text(encoding="utf-8"))
     except Exception:
-        st.info("Published funnel statistics are unreadable; nothing shown.")
+        render_empty_state("Funnel statistics are unreadable", "Nothing shown (file could not be read).")
         return
     if stats.get("sample_suppressed") or stats.get("sample_size", 0) < 5:
-        st.info(
-            "Funnel rates are suppressed: the recorded sample is below the "
-            "minimum cell size."
+        render_empty_state(
+            "Funnel rates suppressed",
+            "The recorded sample is below the minimum cell size (n < 5).",
         )
         return
     overall = stats.get("overall", {})
@@ -1832,9 +1855,23 @@ def _render_funnel_stats():
             st.metric(label, overall.get(key, 0))
     bands = stats.get("by_fit_band") or []
     if bands:
-        st.dataframe(pd.DataFrame(bands), hide_index=True, width="stretch")
+        bdf = pd.DataFrame(bands).copy()
+        # Honest sample-size labeling per band.
+        if "applications" in bdf.columns:
+            bdf["band_label"] = bdf.apply(
+                lambda r: f"{r.get('band','?')} (n={int(r.get('applications',0))})", axis=1
+            )
+        else:
+            bdf["band_label"] = bdf.get("band", "")
+        chart_df = bdf.set_index("band_label")[[c for c in ["applications", "responses", "interviews", "offers"] if c in bdf.columns]]
+        st.bar_chart(chart_df, horizontal=True, height=220)
+        st.caption(
+            f"Funnel by fit-score band (aggregate). Sample: n={stats.get('sample_size')} applications ({stats.get('date_range_months')}). "
+            "Bars show counts (not rates) by band; small cells were merged/suppressed at source."
+        )
+        with st.expander("Funnel table (aggregate)"):
+            st.dataframe(pd.DataFrame(bands), hide_index=True, width="stretch")
     st.caption(
-        f"Sample: {stats.get('sample_size')} applications ({stats.get('date_range_months')}). "
         "Aggregate counts only -- no companies, titles, URLs or exact dates. "
         + " ".join(str(x) for x in (stats.get("caveats") or []))
     )
@@ -1901,28 +1938,32 @@ def render_demo():
 
             st.markdown("#### Fit rubric breakdown")
             if fit.get("signals"):
-                st.dataframe(
-                    pd.DataFrame(fit["signals"])[["signal", "earned", "max", "percent"]],
-                    hide_index=True, width="stretch",
-                )
+                fit_df = pd.DataFrame(fit["signals"])[["signal", "earned", "max", "percent"]].copy()
+                fit_df["percent"] = pd.to_numeric(fit_df["percent"], errors="coerce").fillna(0)
+                st.bar_chart(fit_df.set_index("signal")[["percent"]], horizontal=True, height=220)
+                st.caption("Fit score breakdown (% of max per signal). Values come from the same explainable rubric; no model/black box.")
+                with st.expander("Fit breakdown (table)"):
+                    st.dataframe(fit_df, hide_index=True, width="stretch")
             st.markdown("#### ATS rubric breakdown")
             if ats.get("signals"):
-                st.dataframe(
-                    pd.DataFrame(ats["signals"])[["signal", "earned", "max", "percent"]],
-                    hide_index=True, width="stretch",
-                )
+                ats_df = pd.DataFrame(ats["signals"])[["signal", "earned", "max", "percent"]].copy()
+                ats_df["percent"] = pd.to_numeric(ats_df["percent"], errors="coerce").fillna(0)
+                st.bar_chart(ats_df.set_index("signal")[["percent"]], horizontal=True, height=220)
+                st.caption("ATS-style score breakdown (% of max per signal). Heuristic only — not an employer ATS.")
+                with st.expander("ATS breakdown (table)"):
+                    st.dataframe(ats_df, hide_index=True, width="stretch")
 
             c1, c2 = st.columns(2)
             with c1:
                 st.markdown("**Fit: matched skills**")
-                st.write(", ".join(fit.get("matched_skills") or []) or "—")
+                _render_skill_chips(fit.get("matched_skills") or [], "ok")
                 st.markdown("**Fit: missing skills**")
-                st.write(", ".join(fit.get("missing_skills") or []) or "—")
+                _render_skill_chips(fit.get("missing_skills") or [], "miss")
             with c2:
                 st.markdown("**ATS: matched**")
-                st.write(", ".join(ats.get("matched") or []) or "—")
+                _render_skill_chips(ats.get("matched") or [], "ok")
                 st.markdown("**ATS: missing (can be added honestly)**")
-                st.write(", ".join(ats.get("missing_can_add") or []) or "—")
+                _render_skill_chips(ats.get("missing_can_add") or [], "miss")
 
             st.markdown("#### Posting flags (heuristic, never blocks)")
             reasons = result.get("scam_reasons") or [
@@ -4033,10 +4074,113 @@ def render_tracker():
 
     render_role_detail(master)
 
-def render_footer():
-    st.markdown("---")
+def _nz_load_funnel_stats():
+    path = PROJECT_DIR / "data" / "funnel_stats.json"
+    if not path.exists():
+        return None
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _nz_freshness_status():
+    """Freshness badge wired to the 48h SLA check (#20). Returns (label, stale, detail)."""
+    gold = PROJECT_DIR / "data" / "gold" / "analyst_roles.parquet"
+    silver = PROJECT_DIR / "data" / "silver" / "nz_master.parquet"
+    now = pd.Timestamp.now(tz="UTC")
+    try:
+        # Reuse the shipped freshness_check logic (#20).
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "_freshness_check",
+            PROJECT_DIR / "scripts" / "freshness_check.py",
+        )
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)  # type: ignore
+        gold_df = pd.read_parquet(gold) if gold.exists() else pd.DataFrame()
+        silver_max = mod.silver_fetched_max(silver)
+        fresh, messages = mod.evaluate(gold_df, silver_max, gold.stat().st_mtime if gold.exists() else None, now.to_pydatetime(), threshold_hours=48.0)
+        # age label from sync marker / latest posted
+        age_label = "unknown age"
+        stamp = None
+        if len(gold_df) and "Date Posted" in gold_df.columns:
+            posted = pd.to_datetime(gold_df["Date Posted"], errors="coerce", utc=True).dropna()
+            if len(posted):
+                stamp = posted.max()
+        if stamp is None and gold.exists():
+            stamp = pd.Timestamp(gold.stat().st_mtime, tz="UTC", unit="s")
+        if stamp is not None:
+            seconds = max(0, int((now - stamp).total_seconds()))
+            if seconds < 3600:
+                age_label = f"{seconds // 60}m ago"
+            elif seconds < 48 * 3600:
+                age_label = f"{seconds // 3600}h ago"
+            else:
+                age_label = f"{seconds // 86400}d ago"
+        detail = " | ".join(str(m) for m in messages[:2])
+        return (f"Updated {age_label}", (not fresh), detail)
+    except Exception:  # noqa: BLE001
+        # Honest fallback: file mtime only.
+        if gold.exists():
+            seconds = max(0, int((now - pd.Timestamp(gold.stat().st_mtime, tz="UTC", unit="s")).total_seconds()))
+            age_label = f"{seconds // 3600}h ago" if seconds < 48 * 3600 else f"{seconds // 86400}d ago"
+            stale = seconds > 48 * 3600
+            return (f"Updated {age_label}", stale, "freshness_check unavailable; used gold mtime")
+        return ("Updated unknown", True, "no gold parquet")
+
+
+def render_proof_strip(df: pd.DataFrame):
+    """Hero proof numbers (Muse #22): real numbers only."""
+    sources = 0
+    if "Source" in df.columns and not df.empty:
+        sources = int(df["Source"].dropna().nunique())
+    jobs = len(df) if df is not None else 0
+    funnel = _nz_load_funnel_stats() or {}
+    sample = funnel.get("sample_size")
+    sample_chip = f"sample n={sample}" if sample else "aggregate only"
+    chips = [
+        f'<span class="nz-proof-chip"><span class="nz-proof-label">Sources synced</span>{sources} boards</span>',
+        f'<span class="nz-proof-chip"><span class="nz-proof-label">Jobs in view</span>{jobs:,}</span>',
+        '<span class="nz-proof-chip"><span class="nz-proof-label">Scoring</span>explainable fit + ATS rubric</span>',
+        f'<span class="nz-proof-chip"><span class="nz-proof-label">Demo privacy</span>nothing stored ({sample_chip})</span>',
+    ]
+    label, stale, detail = _nz_freshness_status()
+    stale_cls = " is-stale" if stale else ""
+    state = "stale (&gt;48h SLA)" if stale else "within 48h SLA"
+    chips.append(
+        f'<span class="nz-fresh-badge{stale_cls}" title="{detail}"><span class="nz-fresh-dot"></span>{label} · {state}</span>'
+    )
+    st.markdown(f'<div class="nz-proof-strip">{"".join(chips)}</div>', unsafe_allow_html=True)
+
+
+def render_empty_state(title: str, hint: str = "") -> None:
+    hint_html = f'<div class="nz-empty-hint">{hint}</div>' if hint else ""
     st.markdown(
-        f'<div class="footer-note">Source: OpenJobData | <a href="{DATASET_URL}" target="_blank">openjobdata.com</a> | <a href="{DOCS_URL}" target="_blank">documentation</a></div>',
+        f'<div class="nz-empty-state"><div class="nz-empty-title">{title}</div>{hint_html}</div>',
+        unsafe_allow_html=True,
+    )
+
+
+def _render_skill_chips(items, kind: str):
+    cls = "nz-chip-ok" if kind == "ok" else "nz-chip-miss"
+    items = [str(x) for x in (items or []) if str(x).strip()]
+    if not items:
+        st.caption("None")
+        return
+    chips = "".join(f'<span class="nz-chip {cls}">{x}</span>' for x in items)
+    st.markdown(f'<div class="nz-skill-chips">{chips}</div>', unsafe_allow_html=True)
+
+
+def render_footer():
+    st.markdown(
+        """
+        <div class="nz-footer">
+            <span><a href="https://github.com/lucifer0096/nz-job-hunt-toolkit" target="_blank" rel="noopener">GitHub — nz-job-hunt-toolkit</a></span>
+            <span><a href="https://ai.lounge.ai" target="_blank" rel="noopener">AI Lounge</a></span>
+            <span>Data: OpenJobData (SEEK/Trade Me/LinkedIn NZ/Govt) · demo scoring runs in-memory only</span>
+        </div>
+        """,
         unsafe_allow_html=True,
     )
 
@@ -4061,14 +4205,20 @@ def main():
     filtered_df = apply_scores(filtered_df, load_job_hunt_scores())
 
     render_header()
+    # Muse #22 hero proof numbers + freshness badge (wired to #20 48h SLA check).
+    render_proof_strip(filtered_df)
 
     # Tracker, Reporting, Automation and Quality + Privacy are personal/local
     # and stay on the user's machine; they are not shown on the public deployment.
     # Always hide these tabs so the UI only shows shared data.
-    tab_labels = ["Overview", "Discovery", "Job Market", "Live Demo"]
+    # Live Demo is the default landing (demo is the hook) — Muse #22.
+    tab_labels = ["Live Demo", "Overview", "Discovery", "Job Market"]
     tabs = st.tabs(tab_labels)
 
-    tab_overview, tab_discovery, tab_market, tab_demo = tabs[0], tabs[1], tabs[2], tabs[3]
+    tab_demo, tab_overview, tab_discovery, tab_market = tabs[0], tabs[1], tabs[2], tabs[3]
+
+    with tab_demo:
+        render_demo()
 
     with tab_overview:
         render_overview(filtered_df, file_updated_text)
@@ -4078,9 +4228,6 @@ def main():
 
     with tab_market:
         render_explorer(filtered_df)
-
-    with tab_demo:
-        render_demo()
 
     render_footer()
 
