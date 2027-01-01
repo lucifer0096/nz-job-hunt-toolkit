@@ -38,6 +38,45 @@ DATA_PATH = PROJECT_DIR / "data" / "gold" / "analyst_roles.parquet"
 DATASET_URL = "https://openjobdata.com"
 DOCS_URL = "https://openjobdata.com/documentation"
 
+# --- Public/personal mode gate (Muse #24, fail-closed) ---
+# Default is PUBLIC: the deployed build must never read profile.json /
+# scores.json / the tracker, never write saved searches or watchlists,
+# and never fetch arbitrary URLs (SSRF). Personal workflows (Discovery
+# apply-link intake, tracker scoring) are reachable ONLY when the
+# operator explicitly runs with NZ_JOBS_MODE=local on their own machine.
+APP_MODE = os.environ.get("NZ_JOBS_MODE", "public").strip().lower()
+PUBLIC_MODE = APP_MODE != "local"
+
+
+def public_tab_labels() -> list:
+    """Tab labels for the public build (#24 P1 restructure)."""
+    return ["Decide", "Score a role", "Market", "Methods & proof"]
+
+
+def local_tab_labels() -> list:
+    """Legacy tab set, reachable only in explicit local mode."""
+    return ["Live Demo", "Overview", "Discovery", "Job Market"]
+
+
+def decide_verdict(fit_score, ats_score, eligible) -> str:
+    """Pure verdict gates for the Decide queue (#24): Apply now needs
+    Match >= 60 AND ATS >= 70 AND eligibility not blocked."""
+    try:
+        fit = float(fit_score)
+    except (TypeError, ValueError):
+        return "Skip"
+    try:
+        ats = float(ats_score)
+    except (TypeError, ValueError):
+        ats = 0.0
+    if eligible is False:
+        return "Skip"
+    if fit >= 60 and ats >= 70:
+        return "Apply now"
+    if fit >= 40:
+        return "Decide"
+    return "Skip"
+
 SOURCE_LABELS = {
     "seek": "SEEK NZ",
     "trademe": "Trade Me Jobs",
@@ -619,7 +658,16 @@ def load_job_hunt_scores() -> dict:
 
 
 def apply_scores(df: pd.DataFrame, scores: dict) -> pd.DataFrame:
-    if df.empty and not scores:
+    # Public mode (#24): with no personal scores available, add ONLY the
+    # freshness column computed from posting dates -- never empty
+    # Match/ATS/Recommended columns full of blanks.
+    if not scores:
+        scored = df.copy()
+        posted_col = "Date Posted" if "Date Posted" in scored.columns else None
+        if posted_col and not scored.empty:
+            scored["Freshness Score"] = scored[posted_col].apply(freshness_score)
+        return scored
+    if df.empty:
         return df
     scored = df.copy()
     match_values: list = []
@@ -707,16 +755,33 @@ def render_sidebar_filters(df: pd.DataFrame) -> dict:
             sorted([x for x in df["Job Type"].unique() if x]) if "Job Type" in df.columns else [],
             key="job_types",
         )
-        work_setups = st.multiselect(
-            "Work Setup",
-            sorted([x for x in df["Work Setup"].unique() if x]) if "Work Setup" in df.columns else [],
-            key="work_setups",
-        )
-        remote_values = st.multiselect(
-            "Remote",
-            sorted([x for x in df["Remote"].unique() if x]) if "Remote" in df.columns else [],
-            key="remote_values",
-        )
+        # Coverage-gated filters (#24): only offer a field as a filter when
+        # listings actually state it (informative = filled and not
+        # "Unknown"). Work Setup is "Unknown" for the majority of rows in
+        # the public dataset, so its widget is omitted there instead of
+        # pretending a filter on blanks decides anything.
+        def _informative(col: str) -> float:
+            if col not in df.columns or df.empty:
+                return 0.0
+            vals = df[col].astype(str).str.strip().str.lower()
+            return float((~vals.isin({"", "unknown", "nan", "none"})).mean())
+
+        if _informative("Work Setup") >= 0.5:
+            work_setups = st.multiselect(
+                "Work Setup",
+                sorted([x for x in df["Work Setup"].unique() if x]),
+                key="work_setups",
+            )
+        else:
+            work_setups = []
+        if _informative("Remote") >= 0.5:
+            remote_values = st.multiselect(
+                "Remote",
+                sorted([x for x in df["Remote"].unique() if x]),
+                key="remote_values",
+            )
+        else:
+            remote_values = []
 
         statuses_available = (
             sorted([x for x in df["Job Status"].unique() if x]) if "Job Status" in df.columns else []
@@ -807,12 +872,12 @@ def render_header():
                 Data analyst, business analytics, insights, reporting, BI,
                 application specialist and related roles across New Zealand -
                 synced from Trade Me Jobs, LinkedIn NZ and NZ Government
-                (SEEK's search API is currently blocked - see Discovery).
-                Public tabs: <strong>Overview</strong>,
-                <strong>Discovery</strong>, <strong>Job Market</strong> and a
-                zero-login <strong>Live Demo</strong> (paste a JD + CV, get the
-                rubric score in memory). The Overview KPI cards show the
-                latest posting date actually in the current data.
+                (SEEK's search API is currently blocked - see Methods &amp; proof).
+                Public tabs: <strong>Decide</strong> (verdict queue),
+                <strong>Score a role</strong> (zero-login paste JD + CV, rubric
+                score in memory, nothing stored), <strong>Market</strong> and
+                <strong>Methods &amp; proof</strong>. The Market KPI cards show
+                the latest posting date actually in the current data.
             </p>
         </div>
         """,
@@ -1927,6 +1992,28 @@ def render_demo():
             st.warning(result.get("error") or "Paste both a JD and a CV to score.")
         else:
             fit, ats = result["fit"], result["ats"]
+            # Verdict first (#24 P0): the decision, then the working.
+            _elig = fit.get("eligibility") or {}
+            _elig_blocked = False
+            if isinstance(_elig, dict):
+                _elig_blocked = any(
+                    v is False or str(v).lower() in {"blocked", "ineligible", "no"}
+                    for v in _elig.values()
+                )
+            _verdict = decide_verdict(fit.get("score"), ats.get("score"), not _elig_blocked)
+            if _verdict == "Apply now":
+                st.success(f"**Verdict: Apply now** (sample scoring) — Fit {fit.get('score')} (>=60), ATS {ats.get('score')} (>=70), eligibility not blocked.")
+            elif _verdict == "Decide":
+                st.info(f"**Verdict: Decide** (sample scoring) — Fit {fit.get('score')}, ATS {ats.get('score')}. Gates not fully met; read the working below.")
+            else:
+                st.warning(f"**Verdict: Skip** (sample scoring) — Fit {fit.get('score')}, ATS {ats.get('score')} below gates.")
+            st.caption(
+                "Verdict uses public sample gates (Match>=60, ATS>=70, eligibility). "
+                "Neutral assumptions: target title/location/salary/work-rights signals "
+                "stay neutral (50%) unless your pasted CV states them -- see signal explanations."
+            )
+            if fit.get("summary"):
+                st.caption(f"Fit summary: {fit['summary']}")
             cols = st.columns(3)
             with cols[0]:
                 st.metric("Fit score", fit.get("score"), fit.get("band"))
@@ -1938,7 +2025,8 @@ def render_demo():
 
             st.markdown("#### Fit rubric breakdown")
             if fit.get("signals"):
-                fit_df = pd.DataFrame(fit["signals"])[["signal", "earned", "max", "percent"]].copy()
+                _sig_cols = ["signal", "earned", "max", "percent"] + (["explanation"] if fit["signals"] and "explanation" in fit["signals"][0] else [])
+                fit_df = pd.DataFrame(fit["signals"])[_sig_cols].copy()
                 fit_df["percent"] = pd.to_numeric(fit_df["percent"], errors="coerce").fillna(0)
                 st.bar_chart(fit_df.set_index("signal")[["percent"]], horizontal=True, height=220)
                 st.caption("Fit score breakdown (% of max per signal). Values come from the same explainable rubric; no model/black box.")
@@ -1965,6 +2053,21 @@ def render_demo():
                 st.markdown("**ATS: missing (can be added honestly)**")
                 _render_skill_chips(ats.get("missing_can_add") or [], "miss")
 
+            if fit.get("required_missing"):
+                st.markdown("**Required but missing in your CV** (gaps to address honestly):")
+                _render_skill_chips(fit.get("required_missing") or [], "miss")
+            if _elig:
+                st.markdown("**Eligibility (from the rubric)**")
+                if isinstance(_elig, dict):
+                    for _k, _v in _elig.items():
+                        st.caption(f"- {_k}: {_v}")
+                else:
+                    st.caption(str(_elig))
+            if fit.get("flags"):
+                st.markdown("**Fit flags**")
+                for _f in fit.get("flags") or []:
+                    st.caption(f"- {_f}")
+
             st.markdown("#### Posting flags (heuristic, never blocks)")
             reasons = result.get("scam_reasons") or [
                 f.get("reason") or f.get("label") for f in (result.get("scam_flags") or [])
@@ -1981,7 +2084,8 @@ def render_demo():
             for note in result.get("notes") or []:
                 st.caption(note)
 
-    _render_funnel_stats()
+    if not PUBLIC_MODE:
+        _render_funnel_stats()
 
 
 def _discovery_module():
@@ -4136,14 +4240,26 @@ def render_proof_strip(df: pd.DataFrame):
     if "Source" in df.columns and not df.empty:
         sources = int(df["Source"].dropna().nunique())
     jobs = len(df) if df is not None else 0
-    funnel = _nz_load_funnel_stats() or {}
-    sample = funnel.get("sample_size")
-    sample_chip = f"sample n={sample}" if sample else "aggregate only"
+    # Revised proof strip (#24): dynamic counts only -- unique active
+    # roles, boards synced (+ freshness SLA badge below), deduped rows,
+    # deterministic rubric, demo stores nothing. The funnel sample size
+    # is NEVER headlined here (zero-outcome micro-samples are anti-proof);
+    # funnel rates live only in Methods & proof.
+    active = jobs
+    if "Job Status" in df.columns and not df.empty:
+        active = int((df["Job Status"].astype(str).str.strip().str.lower() == "active").sum())
+    deduped = ""
+    if "Duplicate Count" in df.columns and not df.empty:
+        try:
+            extra = int(pd.to_numeric(df["Duplicate Count"], errors="coerce").fillna(0).sum())
+            deduped = f" · {extra:,} duplicate copies collapsed"
+        except Exception:
+            deduped = ""
     chips = [
+        f'<span class="nz-proof-chip"><span class="nz-proof-label">Active roles</span>{active:,} unique{deduped}</span>',
         f'<span class="nz-proof-chip"><span class="nz-proof-label">Sources synced</span>{sources} boards</span>',
-        f'<span class="nz-proof-chip"><span class="nz-proof-label">Jobs in view</span>{jobs:,}</span>',
-        '<span class="nz-proof-chip"><span class="nz-proof-label">Scoring</span>explainable fit + ATS rubric</span>',
-        f'<span class="nz-proof-chip"><span class="nz-proof-label">Demo privacy</span>nothing stored ({sample_chip})</span>',
+        '<span class="nz-proof-chip"><span class="nz-proof-label">Scoring</span>deterministic fit + ATS rubric</span>',
+        '<span class="nz-proof-chip"><span class="nz-proof-label">Demo privacy</span>nothing stored</span>',
     ]
     label, stale, detail = _nz_freshness_status()
     stale_cls = " is-stale" if stale else ""
@@ -4185,6 +4301,160 @@ def render_footer():
     )
 
 
+
+def render_decide(df: pd.DataFrame):
+    """Decide home (#24 P1): verdict queue Apply now / Decide / Skip.
+
+    Public mode runs NO personal scoring: the public dataset carries no
+    JD text, so Match/ATS percentages cannot be computed in bulk without
+    inventing them. The queue therefore gates on what the public data
+    honestly supports -- closing date (<=7d gate) -- and routes scoring
+    to Score a role (in-memory sample profile, labelled). In local mode
+    (explicit NZ_JOBS_MODE=local, own scores loaded) the full gates
+    (Match>=60, ATS>=70, eligibility) apply to every row.
+    """
+    st.markdown('<div class="section-note">Decide: what needs a decision first. Gates: Match>=60, ATS>=70, eligibility clear, closing within 7 days.</div>', unsafe_allow_html=True)
+    if PUBLIC_MODE:
+        st.caption(
+            "Public sample mode: no personal profile, scores or tracker are read. "
+            "Bulk Match/ATS cannot be computed here without JD text in the public "
+            "dataset -- score any role in **Score a role** (in-memory only, nothing stored)."
+        )
+    work = df.copy()
+    if "Job Status" in work.columns:
+        work = work[work["Job Status"].astype(str).str.strip().str.lower() == "active"]
+    closing = pd.to_datetime(work.get("Date Closed"), errors="coerce") if "Date Closed" in work.columns else pd.Series(dtype="datetime64[ns]", index=work.index)
+    today = pd.Timestamp.now(tz="UTC").normalize().tz_localize(None)
+    days_to_close = (closing - pd.Series(today, index=work.index)).dt.days if len(work) else pd.Series(dtype=float)
+    has_match = "Match Score" in work.columns and work["Match Score"].notna().any()
+    rows = []
+    for idx, row in work.iterrows():
+        d = days_to_close.get(idx) if len(work) else None
+        rec = {
+            "Job Title": row.get("Job Title", ""),
+            "Company": row.get("Company", ""),
+            "Source": row.get("Source", ""),
+            "Closing": (closing.get(idx).date().isoformat() if pd.notna(closing.get(idx)) else "unknown"),
+            "Days to closing": int(d) if pd.notna(d) else "unknown",
+            "Link": row.get("Application Link", ""),
+        }
+        if has_match:
+            rec["Match"] = row.get("Match Score")
+            rec["ATS"] = row.get("ATS Score")
+            rec["Verdict"] = decide_verdict(row.get("Match Score"), row.get("ATS Score"), True)
+        elif pd.notna(d) and not pd.isna(d) and int(d) <= 7:
+            rec["Verdict"] = "Decide — closing soon; score in Score a role"
+        else:
+            rec["Verdict"] = "Browse in Market"
+        rows.append(rec)
+    q = pd.DataFrame(rows)
+    if q.empty:
+        render_empty_state("No active roles in view", "Adjust filters, or check back after the next daily sync.")
+        return
+    for verdict in ("Apply now", "Decide"):
+        sub = q[q["Verdict"].astype(str).str.startswith(verdict)]
+        st.markdown(f"### {verdict} ({len(sub)})")
+        if sub.empty:
+            st.caption("None right now." + (" Scores need JD text -- use Score a role." if verdict == "Apply now" and PUBLIC_MODE else ""))
+        else:
+            st.dataframe(sub, hide_index=True, width="stretch")
+    rest = q[~q["Verdict"].astype(str).str.startswith(("Apply now", "Decide"))]
+    st.markdown(f"### Skip / browse ({len(rest)})")
+    st.dataframe(rest.head(25), hide_index=True, width="stretch")
+
+
+def render_methods_proof(df: pd.DataFrame):
+    """Methods & proof (#24 P1): rubric, pipeline, coverage, funnel-as-rates,
+    calibration status, privacy. The ONLY place the funnel appears in public."""
+    st.markdown('<div class="section-note">Methods &amp; proof: how scoring works, what the data covers, and what it cannot prove.</div>', unsafe_allow_html=True)
+
+    st.markdown("### Rubric (deterministic, rule-based)")
+    demo = _demo_mode_module()
+    if demo is not None:
+        for name, info in (("Fit", getattr(demo, "FIT_SIGNAL_INFO", {})), ("ATS-style", getattr(demo, "ATS_SIGNAL_INFO", {}))):
+            if info:
+                st.markdown(f"**{name} signals**")
+                st.dataframe(pd.DataFrame([
+                    {"signal": k, "label": v[0], "max_points": v[1], "meaning": v[2]}
+                    for k, v in info.items()
+                ]), hide_index=True, width="stretch")
+    st.caption(
+        "Same inputs always produce the same scores (no model, no randomness). "
+        "Work-rights/eligibility is one small signal and never a hard cap in the "
+        "demo rubric; in local scoring an explicit eligibility block caps the "
+        "recommendation instead of the points."
+    )
+
+    st.markdown("### Pipeline & dedupe")
+    st.markdown(
+        "- Boards are collected daily (Trade Me Jobs, LinkedIn NZ, NZ Government; SEEK search API blocked -- see below), "
+        "normalised into one table, then deduped on company + title + link so the same role from two boards counts once.\n"
+        "- The public dataset carries listing metadata only (no JD text), which is why bulk Match/ATS is not computed in public mode."
+    )
+
+    st.markdown("### Coverage & limitations")
+    if not df.empty:
+        total = len(df)
+        def _cov(col):
+            if col not in df.columns:
+                return "column absent"
+            vals = df[col].astype(str).str.strip().str.lower()
+            filled = float((~vals.isin({"", "unknown", "nan", "none"})).mean()) if total else 0.0
+            return f"{filled*100:.0f}% stated"
+        st.markdown(
+            f"- Location: {_cov('Location')}. Salary: {_cov('Salary')} (rarely advertised -- no salary charts are drawn from it). "
+            f"Work Setup: {_cov('Work Setup')} (mostly 'Unknown' -- its filter is omitted until coverage improves).\n"
+            "- SEEK's search API is currently blocked (HTTP 403): SEEK roles arrive via the daily sync's browser fallback "
+            "or apply-link intake, so SEEK coverage skews recent.\n"
+            "- LinkedIn NZ skews to larger employers; niche/public-sector coverage is thinner. Treat board mix as a sample, not the market."
+        )
+
+    st.markdown("### Funnel (rates, with suppression)")
+    fpath = PROJECT_DIR / "data" / "funnel_stats.json"
+    if fpath.exists():
+        try:
+            stats = json.loads(fpath.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            stats = {}
+        overall = stats.get("overall") or {}
+        n_app = int(overall.get("applications") or 0)
+        if stats.get("sample_suppressed") or n_app < 5:
+            st.warning(
+                "Funnel suppressed: the recorded sample is below the minimum cell size (n<5), "
+                "so no rates are shown. A zero-outcome micro-sample is never headlined as performance."
+            )
+        else:
+            def _rate(key):
+                return f"{(100.0 * float(overall.get(key) or 0) / n_app):.0f}%" if n_app else "—"
+            st.dataframe(pd.DataFrame([{
+                "Applications (n)": n_app,
+                "Response rate": _rate("responses"),
+                "Interview rate": _rate("interviews"),
+                "Offer rate": _rate("offers"),
+                "Sample": f"n={stats.get('sample_size')} ({stats.get('date_range_months')})",
+            }]), hide_index=True, width="stretch")
+            st.caption(
+                "Rates over the recorded aggregate sample; small cells merged/suppressed at source. "
+                "Zero recorded outcomes in a small sample proves nothing about the rubric."
+            )
+    _render_funnel_stats()
+
+    st.markdown("### Calibration status")
+    st.caption(
+        "No outcome calibration is active in the public build: scores are the deterministic "
+        "rubric above, uncalibrated against outcomes. Local calibration code runs only in "
+        "explicit local mode on the operator's own machine and is not shipped here."
+    )
+
+    st.markdown("### Privacy (public mode)")
+    st.markdown(
+        "- Fail-closed: public mode never reads profile.json, scores.json or the tracker, "
+        "never writes saved searches/watchlists, and fetches no arbitrary URLs.\n"
+        "- The demo scorer runs in memory only; nothing is stored, logged or sent anywhere.\n"
+        "- The funnel above is aggregate-only (small cells suppressed); no companies, titles or outcomes are exposed."
+    )
+
+
 def main():
     inject_custom_css()
 
@@ -4202,32 +4472,41 @@ def main():
 
     filters = render_sidebar_filters(df)
     filtered_df = apply_filters(df, filters)
-    filtered_df = apply_scores(filtered_df, load_job_hunt_scores())
+    # Fail-closed mode gate (#24 P0): public mode never even opens
+    # scores.json -- apply_scores({}) adds freshness only, no personal
+    # Match/ATS columns. Local mode (explicit opt-in) loads them as before.
+    filtered_df = apply_scores(filtered_df, {} if PUBLIC_MODE else load_job_hunt_scores())
 
     render_header()
-    # Muse #22 hero proof numbers + freshness badge (wired to #20 48h SLA check).
+    # Hero proof numbers + freshness badge (wired to the 48h SLA check).
     render_proof_strip(filtered_df)
 
-    # Tracker, Reporting, Automation and Quality + Privacy are personal/local
-    # and stay on the user's machine; they are not shown on the public deployment.
-    # Always hide these tabs so the UI only shows shared data.
-    # Live Demo is the default landing (demo is the hook) — Muse #22.
-    tab_labels = ["Live Demo", "Overview", "Discovery", "Job Market"]
-    tabs = st.tabs(tab_labels)
-
-    tab_demo, tab_overview, tab_discovery, tab_market = tabs[0], tabs[1], tabs[2], tabs[3]
-
-    with tab_demo:
-        render_demo()
-
-    with tab_overview:
-        render_overview(filtered_df, file_updated_text)
-
-    with tab_discovery:
-        render_discovery(df)
-
-    with tab_market:
-        render_explorer(filtered_df)
+    # Tracker/Reporting/Automation/Discovery are personal/local workflows:
+    # unreachable in public mode (fail-closed default), preserved for
+    # explicit local mode only -- not deleted (see #24 P2 note).
+    if PUBLIC_MODE:
+        tabs = st.tabs(public_tab_labels())
+        tab_decide, tab_score, tab_market, tab_methods = tabs[0], tabs[1], tabs[2], tabs[3]
+        with tab_decide:
+            render_decide(filtered_df)
+        with tab_score:
+            render_demo()
+        with tab_market:
+            render_overview(filtered_df, file_updated_text)
+            render_explorer(filtered_df)
+        with tab_methods:
+            render_methods_proof(filtered_df)
+    else:
+        tabs = st.tabs(local_tab_labels())
+        tab_demo, tab_overview, tab_discovery, tab_market = tabs[0], tabs[1], tabs[2], tabs[3]
+        with tab_demo:
+            render_demo()
+        with tab_overview:
+            render_overview(filtered_df, file_updated_text)
+        with tab_discovery:
+            render_discovery(df)
+        with tab_market:
+            render_explorer(filtered_df)
 
     render_footer()
 

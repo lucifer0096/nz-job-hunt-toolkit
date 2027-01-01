@@ -27,7 +27,7 @@ flowchart LR
     GOLD["gold parquet<br/>analyst_roles, deduped at ingest"]
     JD["fetch_jd.py<br/>JD text store"]
     SCORE["score.py + tracker.py<br/>Match + ATS scoring"]
-    APP["Streamlit dashboard<br/>Overview · Discovery · Job Market · Live Demo"]
+    APP["Streamlit dashboard (public)<br/>Decide · Score a role · Market · Methods &amp; proof"]
     XLSX["applications.xlsx<br/>tracker (local only, never committed)"]
     TM --> SYNC
     LI --> SYNC
@@ -60,9 +60,11 @@ measured before any optimisation; no optimisation was needed.
 ## App tabs
 
 1. **Overview** - KPIs, jobs by group/work/status/source, postings, freshness, about
-2. **Discovery** - source registry + status; apply-link (URL / paste JD / text + PDF if reader); canonical cross-board dedupe; saved searches + alerts; watch-list companies; honest stub + blocked sources
-3. **Job Market** - full filtered job table; sidebar filters; sort; source/board; work + location + type; rendered + applied scoring when available
-4. **Live Demo** - zero-login: paste a JD + CV (sample-data button included), fit + ATS rubric breakdown, matched/missing skills, heuristic posting flags, privacy statement; plus the aggregate funnel-by-fit-band view. In-memory only; no personal profile/tracker data in this path
+2. **Score a role** - zero-login: paste a JD + CV (sample-data button included), verdict-first (Match>=60 / ATS>=70 / eligibility gates), fit + ATS rubric breakdown with signal explanations, matched/missing + required-missing skills, eligibility, flags, posting flags, neutral-assumption disclosure. In-memory only; no personal profile/tracker data in this path
+3. **Market** - merged overview + explorer: KPIs, coverage-laelled charts (blank-field charts omitted), full filtered job table; sidebar filters only on fields with coverage. No empty Match/ATS columns in public mode
+4. **Methods & proof** - rubric weights/bands, pipeline + dedupe, coverage/limitations (SEEK blocked, LinkedIn skew), funnel as rates with n + suppression + zero-outcome caveat, calibration status, privacy
+
+Public mode is fail-closed (default): it never reads `profile.json`/`scores.json`/tracker, never writes saved searches/watchlists, and fetches no arbitrary URLs. The Discovery apply-link workflow (URL fetch) and tracker scoring are reachable only with explicit `NZ_JOBS_MODE=local` on the operator's own machine; that code is preserved for local mode, not deleted.
 5. **Tracker** *(local-only, hidden on the public deployment)*
    - **Filtered matching** - match >= 60 + ATS >= 70, best-first
    - **Master list** - all scored roles from last 3 weeks
@@ -198,12 +200,12 @@ Open http://localhost:8501. `streamlit cache clear` if stale. Copy `.env.example
 
 ```bash
 pip install -r NZ-Jobs-Dashboard/requirements.txt -r NZ-Jobs-Dashboard/requirements-jobhunt.txt
-python -m pytest -q   # 96 tests, hermetic: no personal profile.json needed
+python -m pytest -q   # 116 tests, hermetic: no personal profile.json needed
 python3 NZ-Jobs-Dashboard/.opencode/skills/nz-job-hunt/scripts/selftest.py
 python3 NZ-Jobs-Dashboard/scripts/render_check.py
 ```
 
-**96 tests pass** (also run in CI by the Run Checks workflow). Unit + integration + rendering + filters + scoring + tracker rebuild + discovery + CV + apply + reporting + automation + quality; test fixtures separate from personal data. Schema + PII + secret + runbook checks. Screenshot e2e.
+**116 tests pass** (also run in CI by the Run Checks workflow). Unit + integration + rendering + filters + scoring + tracker rebuild + discovery + CV + apply + reporting + automation + quality; test fixtures separate from personal data. Schema + PII + secret + runbook checks. Screenshot e2e (`docs/assets/nz-decide-home.png`, `docs/assets/nz-score-verdict.png`, `docs/assets/nz-methods-proof.png`).
 
 ## Deploy online (Streamlit Community Cloud)
 
