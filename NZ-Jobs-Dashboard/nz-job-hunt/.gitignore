@@ -1,5 +1,5 @@
-# Personal job-hunt data - never committed (see repo-root .gitignore too)
-# These files live only on this machine and in the E: drive copy the user opens.
+# Personal job-hunt data - never tracked in this public repo (see repo-root .gitignore too)
+# Live copies: this machine, the E: drive copy, and the private nz-job-hunt-tracker repo (tracker-private/ submodule).
 
 profile.json
 scores.json

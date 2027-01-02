@@ -184,7 +184,13 @@ write it into this file in the same turn, then record a sync-log entry.
   receives only submodule pointer bumps (`.gitmodules`) — never tracker
   contents. `profile.json` is never synced (CI secret). GitHub has no
   per-folder privacy: do not commit tracker files directly to this public
-  repo.
+  repo. Each sync also exports the Ready sheet to `ready.csv`/`ready.json`
+  in the private repo (`export_ready.py`, #30 — Muse reads those), and
+  every tracker rebuild ingests `applied-log.csv` from the private repo
+  (`tracker.py` `_ingest_applied_log`, #31): log rows matched by URL in
+  notes or normalised company+role are marked Submitted with the log date
+  and channel so applied roles leave Ready; ambiguous/unmatched rows are
+  reported, never silently dropped.
 - SEEK fetch fallback (standing instruction, 22 Dec 2026): if the SEEK
   search API (`sync_nz_jobs.py` `fetch_seek_dataframe`) returns HTTP 403 in
   a run, do not rely on the stale HF mirror and never run a SEEK-only sync

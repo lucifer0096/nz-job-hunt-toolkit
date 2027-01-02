@@ -19,9 +19,12 @@ aussie-job-hunt source workflow (group_tracker.py).
 from __future__ import annotations
 
 import argparse
+import csv
 import json
+import re
 import shutil
 import sys
+import unicodedata
 from copy import copy
 from datetime import date, datetime
 from pathlib import Path
@@ -788,6 +791,104 @@ def _apply_conditional_formatting(ws, last_row=None) -> None:
         operator="lessThan", formula=["70"], font=warn_font))
 
 
+def _applied_log_norm(value) -> str:
+    text = unicodedata.normalize("NFKD", str(value or ""))
+    text = text.encode("ascii", "ignore").decode("ascii").lower()
+    text = re.sub(r"[^a-z0-9]+", " ", text)
+    return " ".join(text.split())
+
+
+def _ingest_applied_log(src, xlsx_path) -> dict:
+    """Ingest applied-log.csv (private tracker repo) into master rows (#31).
+
+    Muse appends every submission to applied-log.csv in the private repo
+    (date,company,role,channel,source_thread,notes). Each rebuild matches log
+    rows to master rows (URL in notes first, else normalised company+role;
+    conservative on ambiguity) and marks matches Submitted with the log date
+    and channel, so applied roles leave Ready/Filtered. A missing log is a
+    no-op; duplicate/already-applied rows are idempotent; unmatched rows are
+    reported in the summary and printed, never silently dropped.
+    """
+    summary = {"rows": 0, "matched": 0, "already_applied": 0, "unmatched": []}
+    base = Path(xlsx_path).parent
+    log_path = None
+    for cand in (base / "tracker-private" / "applied-log.csv", base / "applied-log.csv"):
+        if cand.is_file():
+            log_path = cand
+            break
+    if log_path is None:
+        return summary
+    try:
+        with log_path.open(newline="", encoding="utf-8-sig") as fh:
+            entries = list(csv.DictReader(fh))
+    except Exception as exc:
+        print(f"applied-log ingest: cannot read {log_path}: {exc}")
+        return summary
+    if not entries:
+        return summary
+    header = {c.value: i for i, c in enumerate(src[1]) if c.value}
+    need = {"Date", "Company", "Job Title", "Job URL", "Status", "Notes"}
+    if not need.issubset(header):
+        print(f"applied-log ingest: master sheet missing columns {sorted(need - set(header))}; skipped")
+        return summary
+    col = {k: header[k] + 1 for k in need}
+    url_index, pair_index = {}, {}
+    for rno in range(2, src.max_row + 1):
+        url = src.cell(rno, col["Job URL"]).value
+        if url:
+            url_index.setdefault(_norm_key(url), []).append(rno)
+        pair = (_applied_log_norm(src.cell(rno, col["Company"]).value),
+                _applied_log_norm(src.cell(rno, col["Job Title"]).value))
+        if pair[0] and pair[1]:
+            pair_index.setdefault(pair, []).append(rno)
+    for e in entries:
+        summary["rows"] += 1
+        company = str(e.get("company") or "").strip()
+        role = str(e.get("role") or "").strip()
+        rowno, why = None, ""
+        urls = [u.rstrip(').;"') for u in re.findall(r"https?://[^\s,;]+", str(e.get("notes") or ""))]
+        for u in urls:
+            hits = url_index.get(_norm_key(u), [])
+            if len(hits) == 1:
+                rowno = hits[0]
+                break
+            if len(hits) > 1:
+                why = f"ambiguous: {len(hits)} rows match URL in notes"
+                break
+        if rowno is None and not why:
+            key = (_applied_log_norm(company), _applied_log_norm(role))
+            hits = pair_index.get(key, []) if key[0] and key[1] else []
+            if len(hits) == 1:
+                rowno = hits[0]
+            elif len(hits) > 1:
+                why = f"ambiguous: {len(hits)} rows match company+role"
+            else:
+                why = "no match"
+        if rowno is None:
+            summary["unmatched"].append((company, role, why or "no match"))
+            continue
+        status = str(src.cell(rowno, col["Status"]).value or "").strip()
+        if status in APPLIED_STATUSES:
+            summary["already_applied"] += 1
+            continue
+        when = str(e.get("date") or "").strip()
+        channel = str(e.get("channel") or "").strip() or "applied-log"
+        thread = str(e.get("source_thread") or "").strip()
+        marker = f"Applied {when} via {channel}" + (f" ({thread})" if thread else "") + " [applied-log]"
+        src.cell(rowno, col["Status"]).value = "Submitted"
+        if when:
+            src.cell(rowno, col["Date"]).value = when[:10] if re.match(r"\d{4}-\d{2}-\d{2}", when) else when
+        notes = str(src.cell(rowno, col["Notes"]).value or "")
+        src.cell(rowno, col["Notes"]).value = (notes.rstrip(" |") + " | " + marker).strip(" |") if notes else marker
+        summary["matched"] += 1
+    print(f"applied-log ingest ({log_path.name}): {summary['rows']} rows, "
+          f"{summary['matched']} matched, {summary['already_applied']} already-applied, "
+          f"{len(summary['unmatched'])} unmatched")
+    for company, role, why in summary["unmatched"]:
+        print(f"  unmatched: {company} | {role} | {why}")
+    return summary
+
+
 def rebuild_workbook(wb, path) -> dict:
     """Rebuild the per-status group sheets from the master Applications sheet."""
     src = wb[MASTER_SHEET]
@@ -822,6 +923,7 @@ def rebuild_workbook(wb, path) -> dict:
             src.column_dimensions[get_column_letter(_ci)].width = _hdr_width
     header = [c for c in src[1]]
     widths = {k: v.width for k, v in src.column_dimensions.items()}
+    _ingest_applied_log(src, path)
     rows = [r for r in src.iter_rows(min_row=2) if any(c.value not in (None, "") for c in r)]
     _ensure_freshness_column(src, rows, Path(path).parent)
     _ensure_priority_column(src, rows)

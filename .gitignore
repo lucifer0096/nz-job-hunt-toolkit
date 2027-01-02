@@ -9,8 +9,9 @@ letter_versions.json
 # NZ Jobs Dashboard subdirectory (personal tracker data)
 nz-job-hunt/NZ-Jobs-Dashboard/
 
-# Application tracker Excel: local-only (repo working copy + E-drive copy),
-# never tracked in git (standing instruction, 12 Dec 2026)
+# Application tracker Excel: private-repo-only (local working copy + E-drive
+# copy + the private nz-job-hunt-tracker submodule), never tracked in this
+# public repo (standing instruction, 12 Dec 2026; private sync 2 Jan 2027)
 NZ-Jobs-Dashboard/nz-job-hunt/applications.xlsx
 
 # Streamlit cache
@@ -34,7 +35,7 @@ NZ-Jobs-Dashboard/nz-job-hunt/tailored_cvs/
 NZ-Jobs-Dashboard/nz-job-hunt/runs/
 NZ-Jobs-Dashboard/nz-job-hunt/company_boards.json
 
-# Personal data: local-only, never tracked in the public repo (remediated 2026-12-13)
+# Personal data: private-repo-only (local copies), never tracked in the public repo (remediated 2026-12-13; private sync 2 Jan 2027)
 /NZ-Jobs-Dashboard/nz-job-hunt/profile.json
 /NZ-Jobs-Dashboard/nz-job-hunt/scores.json
 /NZ-Jobs-Dashboard/nz-job-hunt/jds/

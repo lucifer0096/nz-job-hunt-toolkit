@@ -84,6 +84,8 @@ Public mode is fail-closed (default): it never reads `profile.json`/`scores.json
 
 **Always kept in sync (both copies):** the repo copy above and the local E-drive copy you open in Excel (`E:\NZ-Jobs-Dashboard\nz-job-hunt\applications.xlsx`; WSL `/mnt/e/NZ-Jobs-Dashboard/nz-job-hunt/applications.xlsx`). Every tracker rebuild automatically mirrors the saved file (plus sibling `scores.json`) to the other canonical location when present, so the two copies stay identical. If you edit the Excel file by hand, save it, then copy/trigger a rebuild so the repo copy catches up — never leave the copies diverged.
 
+**Private tracker repo (optional):** the tracker also syncs daily to a private GitHub repo (`nz-job-hunt-tracker`), mounted here as the `NZ-Jobs-Dashboard/nz-job-hunt/tracker-private/` submodule so the Ready list is readable without the operator's laptop. It is not needed for the public app: clone normally (without `--recurse-submodules`) and the submodule folder simply stays empty without access — that is expected, not a broken clone. The public app and CI never initialise it.
+
 **Sheets:** Summary, Applications, Filtered, Submitted, Needs User Input, Ready (Not Submitted), Skipped, Interviews & Outcomes.
 
 **Applications (master) columns:**

@@ -52,6 +52,38 @@ class TestTracker(unittest.TestCase):
             not_fit = [r for r in wb["Not Fit"].iter_rows(min_row=2, values_only=True) if any(r)]
             self.assertEqual([r for r in not_fit if r[4] == "https://nz.seek.com/job/96365755"], [])
 
+    def test_applied_log_ingest_moves_role_to_submitted_idempotently(self):
+        # applied-log.csv (private repo, #31): a matched role leaves Filtered
+        # and lands in Submitted with log date + channel; ambiguous and
+        # unknown log rows change nothing; a second rebuild is a no-op.
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp); tr.init_workbook(ws, force=True)
+            tr.add_row(ws, "Shortlist", {"company": "Acme", "role": "Data Analyst", "fit": 85, "ats": 80, "url": "https://example.com/job/1", "status": "Shortlisted"})
+            tr.add_row(ws, "Shortlist", {"company": "DupCo", "role": "Data Analyst", "fit": 85, "ats": 80, "url": "https://example.com/job/2", "status": "Shortlisted"})
+            tr.add_row(ws, "Shortlist", {"company": "DupCo", "role": "Data Analyst", "fit": 86, "ats": 81, "url": "https://example.com/job/3", "status": "Shortlisted"})
+            priv = ws / "tracker-private"; priv.mkdir()
+            (priv / "applied-log.csv").write_text(
+                "date,company,role,channel,source_thread,notes\n"
+                "2027-01-02, acme ,Data Analyst,seek,seek-sweep,\n"
+                "2027-01-02,DupCo,Data Analyst,linkedin,linkedin-sweep,\n"
+                "2027-01-02,GhostCo,Ghost Role,seek,seek-sweep,\n", encoding="utf-8")
+            tr.rebuild_workbook(tr._open(ws)[0], ws / "applications.xlsx")
+            wb = __import__("openpyxl").load_workbook(ws / "applications.xlsx")
+            hdr = [c.value for c in wb["Applications"][1]]
+            st, nt, dt = hdr.index("Status"), hdr.index("Notes"), hdr.index("Date")
+            master = {r[4]: r for r in wb["Applications"].iter_rows(min_row=2, values_only=True) if any(r)}
+            self.assertEqual(master["https://example.com/job/1"][st], "Submitted")
+            self.assertIn("[applied-log]", str(master["https://example.com/job/1"][nt]))
+            self.assertEqual(str(master["https://example.com/job/1"][dt])[:10], "2027-01-02")
+            self.assertNotEqual(master["https://example.com/job/2"][st], "Submitted")  # ambiguous, untouched
+            self.assertIn("https://example.com/job/1", [r[4] for r in wb["Submitted"].iter_rows(min_row=2, values_only=True) if any(r)])
+            self.assertNotIn("https://example.com/job/1", [r[4] for r in wb["Ready (Not Submitted)"].iter_rows(min_row=2, values_only=True) if any(r)])
+            tr.rebuild_workbook(tr._open(ws)[0], ws / "applications.xlsx")
+            wb = __import__("openpyxl").load_workbook(ws / "applications.xlsx")
+            master = {r[4]: r for r in wb["Applications"].iter_rows(min_row=2, values_only=True) if any(r)}
+            self.assertEqual(str(master["https://example.com/job/1"][nt]).count("[applied-log]"), 1)
+            self.assertEqual(master["https://example.com/job/1"][st], "Submitted")
+
     def test_fetch_jd_read_urls_accepts_repeated_url_flags(self):
         # daily_job_hunt passes every new link; repeated --url flags must
         # not collapse to only the last URL (argparse append+nargs flatten).
