@@ -23,6 +23,17 @@ write it into this file in the same turn, then record a sync-log entry.
 - Default agent: `job-hunter` on `muse-ember-1.1-free`. Do not switch models
   mid-task; quota fallbacks are handled by the model-fallback plugin, and
   after any switch the Start ritual above applies again.
+- GitHub issue-picker agent (`issue-picker` subagent, muse-ember-1.1-free;
+  noted 2 Jan 2027, Rahul): in automatic mode
+  (`AUTOMATIC_GITHUB_ISSUE_WATCH`) it watches this repo among others and
+  implements the oldest ready open `[Muse]`/muse-labelled issue, one per
+  run, in an isolated worktree off `origin/main` (claim marker + lockdir),
+  verifying then pushing `HEAD:main` (never force-push) and closing with
+  evidence. Job-hunter must not duplicate a claimed (marker <3h old) or
+  in-flight picker issue, and must `git fetch` + rebase before pushing code
+  because picker commits land on main independently. The picker never
+  needs the private tracker submodule; an issue requiring it is treated as
+  blocked per its rules.
 - Personal data (profile, tracker, tailored documents, Master CVs) stays
   local. Never commit personal data, never push it, and never submit an
   application — Rahul submits every application personally.
