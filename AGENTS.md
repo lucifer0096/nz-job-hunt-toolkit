@@ -169,6 +169,13 @@ write it into this file in the same turn, then record a sync-log entry.
   exact `EY` (fixed 28 Dec 2026 after an EY NZ row reached Ready). The
   dashboard parquet comes from CI's 07:00 NZDT sync; the tracker xlsx from
   this local run; both update daily without a manual run.
+- Tracker routine moving forward (standing instruction, 2 Jan 2027, Rahul):
+  just run the pipeline and keep the jobs list (Applications / Filtered /
+  Ready) updated. Rahul uses Muse to apply for jobs from the Ready
+  (Not Submitted) list, so Ready accuracy (gate, expiry demotions,
+  verified-live imports) is the priority. Do not refresh or maintain the
+  Appendix - Companies tab unless Rahul explicitly asks — routine daily
+  runs skip `companies.py` entirely.
 - SEEK fetch fallback (standing instruction, 22 Dec 2026): if the SEEK
   search API (`sync_nz_jobs.py` `fetch_seek_dataframe`) returns HTTP 403 in
   a run, do not rely on the stale HF mirror and never run a SEEK-only sync
