@@ -176,6 +176,15 @@ write it into this file in the same turn, then record a sync-log entry.
   verified-live imports) is the priority. Do not refresh or maintain the
   Appendix - Companies tab unless Rahul explicitly asks — routine daily
   runs skip `companies.py` entirely.
+- Tracker GitHub sync (standing instruction, 2 Jan 2027, Rahul): the tracker
+  syncs to a **private** GitHub repo (`lucifer0096/nz-job-hunt-tracker`),
+  mounted in this public repo as a submodule at
+  `NZ-Jobs-Dashboard/nz-job-hunt/tracker-private/`. The daily runner copies
+  `applications.xlsx` + `scores.json` there and pushes; the public repo
+  receives only submodule pointer bumps (`.gitmodules`) — never tracker
+  contents. `profile.json` is never synced (CI secret). GitHub has no
+  per-folder privacy: do not commit tracker files directly to this public
+  repo.
 - SEEK fetch fallback (standing instruction, 22 Dec 2026): if the SEEK
   search API (`sync_nz_jobs.py` `fetch_seek_dataframe`) returns HTTP 403 in
   a run, do not rely on the stale HF mirror and never run a SEEK-only sync

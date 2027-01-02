@@ -1,0 +1,3 @@
+[submodule "NZ-Jobs-Dashboard/nz-job-hunt/tracker-private"]
+	path = NZ-Jobs-Dashboard/nz-job-hunt/tracker-private
+	url = https://github.com/lucifer0096/nz-job-hunt-tracker.git
